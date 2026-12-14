@@ -2120,16 +2120,15 @@ const KanaCore = (() => {
     }).join('');
     show(
       '<div class="home"><section class="today">' +
-      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开，并经常“导出进度”。</div>') +
+      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
       '<div class="card"><p class="task">' + task + '</p>' +
       '<div class="btns"><button class="pri go" data-act="flash">开始今日学习（闪卡）</button></div>' +
       '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
       '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
       '<p class="muted" data-voice style="margin:14px 0 0">' + voiceText() + '</p></div></section>' +
       '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div></section>' +
-      '<section class="data"><h2>进度数据</h2><div class="card"><div class="muted">进度只存在本浏览器（localStorage），清理浏览器数据或换浏览器会丢失，建议定期导出备份。</div>' +
-      '<div class="btns two"><button data-act="export">导出进度</button><button data-act="import">导入进度</button></div>' +
-      '<button class="link" data-act="reset" style="color:var(--ng-text)">重置单词进度</button><input type="file" id="file" accept="application/json,.json" hidden>' + syncMini() + '</div>' +
+      '<section class="data"><h2>进度数据</h2><div class="card"><div class="muted">进度只存在本浏览器（localStorage），清理浏览器数据或换浏览器会丢失。连接 Gist 同步可以在设备间保留进度。</div>' +
+      '<button class="link" data-act="reset" style="color:var(--ng-text)">重置单词进度</button>' + syncMini() + '</div>' +
       '<footer>共 ' + words.length + ' 词（第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课' + (words.length > vocabWords.length ? '，含自加 ' + (words.length - vocabWords.length) + ' 词' : '') + '）' + (skipped.length ? '，' + skipped.length + ' 行无法解析已跳过' : '') +
       '。间隔：1/3/7/14/30 天；中→日到 5 级且答对为“掌握”。</footer></section></div>'
     );
@@ -2283,34 +2282,6 @@ const KanaCore = (() => {
       '<div class="list">' + items + '</div></div>');
   }
 
-  // ---------- 导出 / 导入 / 重置 ----------
-  function exportData() {
-    const blob = new Blob([JSON.stringify(KanaCore.buildBackup(state, kana, new Date().toISOString(), custom), null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'minna-progress-' + Core.dayStr(today()) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  }
-  function importFile(file) {
-    const fr = new FileReader();
-    fr.onload = () => {
-      let r;
-      try { r = KanaCore.parseBackup(JSON.parse(fr.result), kana, custom); } catch (e) { alert('导入失败：' + e.message); return; }
-      const n = Object.keys(r.state.cards).length;
-      if (!confirm((r.hasKana
-        ? '导入将覆盖当前进度：单词 ' + n + ' 个词、假名 ' + Object.keys(r.kana.cards).length + ' 个假名的记录'
-        : '这是旧版备份，只含单词进度。导入将覆盖单词进度（' + n + ' 个词的记录），假名进度保持不变') +
-        (r.hasCustom ? '；自加单词换成文件里的 ' + r.custom.filter(c => !c.deleted).length + ' 个' : '') + '。继续？')) return;
-      state = r.state; save();
-      if (r.hasKana) { kana = r.kana; kseg = null; saveKana(); }
-      if (r.hasCustom) { custom = r.custom; saveCustom(); rebuildWords(); }
-      goHome(); scheduleSync(300);
-    };
-    fr.onerror = () => alert('读取文件失败');
-    fr.readAsText(file);
-  }
 
   // ---------- 事件 ----------
   const actions = {
@@ -2330,9 +2301,7 @@ const KanaCore = (() => {
     pick: d => { const q = S.queue[S.i]; S.picked = +d.k; if (q.opts[S.picked] === q.w) S.ok++; else S.ng++; renderListen(); },
     listenNext: () => { S.i++; S.picked = null; if (S.i >= S.queue.length) return summary(); renderListen(); say(S.queue[S.i].w); },
     browse: d => browse(+d.l),
-    export: exportData,
-    import: () => document.getElementById('file').click(),
-    reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销（建议先导出）。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); home(); scheduleSync(300); } },
+    reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); home(); scheduleSync(300); } },
     tab: d => {
       if (d.tab === tab) views[tab] = ROOT[tab]; // 再点当前标签回到该标签首页
       tab = d.tab === 'kana' ? 'kana' : 'vocab';
@@ -2359,7 +2328,7 @@ const KanaCore = (() => {
       document.querySelector('.sw').setAttribute('aria-checked', kana.prefs.romaji);
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
-    kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销（建议先导出）。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); kanaHome(); scheduleSync(300); } },
+    kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); kanaHome(); scheduleSync(300); } },
     furi: toggleFuri,
     copy: (d, b) => {
       const box = document.getElementById('copy');
@@ -2432,9 +2401,6 @@ const KanaCore = (() => {
     if (S.revealed && (k === 'ArrowLeft' || k === '1')) return act('grade', { ok: '0' });
     if (S.revealed && (k === 'ArrowRight' || k === '2')) return act('grade', { ok: '1' });
   });
-  document.addEventListener('change', e => {
-    if (e.target.id === 'file' && e.target.files[0]) { importFile(e.target.files[0]); e.target.value = ''; }
-  });
 
   // ---------- 添加单词（表单 sheet）----------
   function addWord(L) {
@@ -2501,7 +2467,7 @@ const KanaCore = (() => {
       '<h3>iPhone 与 iPad 同步</h3>' +
       '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
       (sync.token
-        ? '<p>已连接。令牌只保存在本设备的浏览器里，不会写进导出文件。</p>' +
+        ? '<p>已连接。令牌只保存在本设备的浏览器里，不会写进同步数据。</p>' +
           '<div class="btns two"><button class="pri" data-act="syncNow">立即同步</button><button data-act="syncOff">断开</button></div>' + syncSt() +
           '<p class="muted">“断开”只删除本设备上的令牌；gist 和其中的进度保留在 GitHub。</p>'
         : '<form data-form="token" autocomplete="off"><div class="field"><label for="tok">GitHub 令牌</label>' +
@@ -2655,7 +2621,7 @@ const KanaCore = (() => {
       : u.length === KG.length ? '所有组都已开始学习。' : '下一组还未解锁：当前组 ≥80% 的假名认读到 2 级即可解锁。';
     show(
       '<div class="home"><section class="today">' +
-      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开，并经常“导出进度”。</div>') +
+      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
       '<div class="card"><p class="task">' + task + '</p><p class="muted" style="margin:0">' + nextLine + '</p>' +
       '<div class="btns"><button class="pri go" data-act="kstart">开始今日假名</button></div>' +
       '<div class="modes btns"><button data-act="kdir" data-dir="read">' + icon('eye') + '认读闪卡</button><button data-act="kdir" data-dir="listen">' + icon('listen') + '听音选假名</button>' +
@@ -2668,9 +2634,8 @@ const KanaCore = (() => {
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
       '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。</footer></section>' +
-      '<section class="data"><h2>假名进度数据</h2><div class="card"><div class="muted">假名进度与单词进度分开保存；“导出进度”的文件同时包含两者。</div>' +
-      '<div class="btns two"><button data-act="export">导出进度</button><button data-act="import">导入进度</button></div>' +
-      '<button class="link" data-act="kreset" style="color:var(--ng-text)">重置假名进度</button><input type="file" id="file" accept="application/json,.json" hidden>' + syncMini() + '</div>' +
+      '<section class="data"><h2>假名进度数据</h2><div class="card"><div class="muted">假名进度与单词进度分开保存；Gist 同步时两者一起同步。</div>' +
+      '<button class="link" data-act="kreset" style="color:var(--ng-text)">重置假名进度</button>' + syncMini() + '</div>' +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
   }

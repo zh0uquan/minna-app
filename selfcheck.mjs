@@ -472,7 +472,8 @@ t('UI script compiles; storage keys unchanged; token kept only under minna-sync-
   new Function(ui); // 只编译不运行
   for (const k of ["'minna-srs-v1'", "'minna-tab'", "'minna-custom-v1'", "'minna-sync-v1'"]) assert.ok(ui.includes(k), k);
   assert.ok(!/console\.(log|info|debug)/.test(ui), 'no logging in UI');
-  assert.ok(!/payload\([^)]*sync/.test(ui) && /buildBackup\(state, kana, new Date\(\)\.toISOString\(\), custom\)/.test(ui), 'export built without sync data');
+  assert.ok(!/payload\([^)]*sync/.test(ui), 'sync payload built without sync token');
+  assert.ok(!/data-act="(export|import)"|exportData|importFile/.test(ui), 'export/import removed');
 });
 
 console.log('\nselfcheck passed: ' + n + ' checks');
