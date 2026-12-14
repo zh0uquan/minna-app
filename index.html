@@ -1,0 +1,2830 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大家的日语 初级Ⅰ 背单词</title>
+<style>
+/* 调色板 token：Apple 系统色（apple-design skill 的 assets/apple-style.css）。跟随系统浅色/深色；每个自定义色都有 浅色 / 深色 / 增强对比度 三种值（color.md › Best practices）。
+   语义：--accent 系统蓝（焦点环、图形点缀）；--accent-fill 主按钮底色（白字 ≥4.5:1）；--accent-text 蓝色文字（≥4.5:1）；
+   --green/--red/--orange 系统绿/红/橙原值只用于图形，不衬白字：白字在 #34c759 上 2.2:1、#ff3b30 上 3.6:1。--bar 进度条：深色用系统绿；浅色系统绿对灰色轨道只有 1.75:1，改用加深的 #248a3d（3.5:1）。
+   --ok-fill/--ng-fill 是加深的绿/红，专门衬白字；--ok-text/--ng-text/--warn-text 是放在浅色底或 *-bg 着色底上的彩色文字。所有文字对比度见 selfcheck 报告的对比度表。 */
+:root{color-scheme:light dark;
+  --bg-grouped:#f2f2f7;--bg-cell:#fff;--label:#000;--label-2:rgba(60,60,67,.73);--separator:rgba(60,60,67,.29);
+  --fill:rgba(120,120,128,.2);--fill-2:rgba(120,120,128,.12);--placeholder:rgba(60,60,67,.76);
+  --accent:#007aff;--accent-fill:#0071ec;--accent-text:#0062ce;--on-accent:#fff;
+  --green:#34c759;--red:#ff3b30;--orange:#ff9500;
+  --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
+  --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
+  --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
+  --glass-bg:rgba(242,242,247,.72);--bar:#248a3d;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
+  --ink:#000;--guide:rgba(60,60,67,.3);
+  --r-sm:10px;--r-md:14px;--r-lg:22px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
+  --dur:.25s}
+@media (prefers-color-scheme:dark){:root{
+  --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
+  --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
+  --accent:#0a84ff;--accent-fill:#0974df;--accent-text:#3f9eff;
+  --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:var(--green);
+  --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
+  --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
+  --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
+  --glass-bg:rgba(28,28,30,.72);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
+  --ink:#fff;--guide:rgba(235,235,245,.3)}}
+/* 增强对比度（系统“增强对比度”/ prefers-contrast:more）：文字目标 ≥7:1，图形更深/更亮 */
+@media (prefers-contrast:more){:root{
+  --label-2:rgba(60,60,67,.9);--separator:rgba(60,60,67,.7);--placeholder:rgba(60,60,67,.9);
+  --accent:#0040dd;--accent-fill:#0040dd;--accent-text:#0034b8;
+  --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#145c29;
+  --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
+  --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
+  --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
+  --glass-bg:rgba(242,242,247,.96);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{
+  --label-2:rgba(235,235,245,.85);--separator:rgba(235,235,245,.5);--placeholder:rgba(235,235,245,.85);
+  --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
+  --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:var(--green);
+  --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
+  --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
+  --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
+  --glass-bg:rgba(28,28,30,.96);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55)}}
+/* 备选：曾经的低饱和配色（深蓝 #3d5a80/#8fa9cc、绿 #2f6f55、红 #a2463c）见 index.v2-kana.html；换回只需替换上面四个 :root 块。 */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-size:100%}
+@supports (-webkit-touch-callout:none){html{font:-apple-system-body}} /* iPhone/iPad Safari：跟随系统“文字大小” */
+body{margin:0;background:var(--bg-grouped);color:var(--label);font-family:var(--font);font-size:1.0625rem;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[lang="ja"]{font-family:var(--font-ja)}
+svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+
+/* 顶部工具栏和标签栏：只有它们用半透明材质（内容层不用）。材质画在 ::before 上：backdrop-filter 会让 position:fixed 的子元素（手机底部标签栏）改为相对工具栏定位 */
+.top{position:sticky;top:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.top::before,.tabbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass-bg);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--separator)}
+@media (prefers-reduced-transparency:reduce){.top::before,.tabbar::before{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 标签栏「单词｜假名」：手机在底部（避开 Home 指示条），iPad 宽度（≥744px）在工具栏正中；学习会话中隐藏（会话相当于全屏模态，有“结束”出口） */
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tabbar::before{border-bottom:0;border-top:.5px solid var(--separator)}
+.tabbar button{flex:1;max-width:220px;flex-direction:column;gap:2px;min-height:50px;padding:6px 4px 4px;background:none;border-radius:var(--r-sm);color:var(--label-2);font-size:.6875rem;font-weight:600}
+.tabbar svg.i{width:24px;height:24px}
+.tabbar [aria-current="page"]{color:var(--accent-text)}
+.tabbar [aria-current="page"] svg.i{fill:currentColor}
+body.in-session .tabbar{display:none}
+@media (max-width:743.98px){.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
+@media (min-width:744px){
+  header.top .in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  header.top .stats{justify-content:flex-end;text-align:right}
+  .tabbar{position:static;padding:3px;gap:2px;background:var(--fill-2);border-radius:999px}
+  .tabbar::before{display:none}
+  .tabbar button{flex-direction:row;gap:6px;min-height:44px;padding:4px 20px;border-radius:999px;font-size:.9375rem;color:var(--label)}
+  .tabbar svg.i{width:20px;height:20px}
+  .tabbar [aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  body.in-session .tabbar{display:flex;visibility:hidden} /* 保留占位，工具栏布局不跳动 */
+}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+.title{font-weight:600;font-size:1.0625rem}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9375rem;color:var(--label-2)}
+.stats b{font-size:1.25rem;color:var(--label);font-variant-numeric:tabular-nums;margin:0 2px}
+.stats small{font-size:.8125rem;white-space:nowrap;display:inline-block}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+h2{font-size:1.375rem;font-weight:700;margin:24px 0 6px;letter-spacing:-.01em}
+.card{background:var(--bg-cell);border-radius:var(--r-lg);padding:20px;margin:0 0 16px}
+.muted{color:var(--label-2);font-size:.9375rem}
+.warn{background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-sm);padding:10px 14px;font-size:.9375rem;margin:12px 0}
+
+/* 按钮：默认灰色填充，主按钮深蓝；点按缩放反馈；触控板悬停 */
+button{font:inherit;font-weight:600;min-height:50px;min-width:44px;border:0;border-radius:var(--r-md);background:var(--fill-2);color:var(--accent-text);padding:10px 18px;cursor:pointer;touch-action:manipulation;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease-out,background-color .12s}
+button:active:not(:disabled){transform:scale(.97)}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(.96)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent-fill);color:var(--on-accent)}
+button.ok{background:var(--ok-fill);color:var(--on-accent)}
+button.ng{background:var(--ng-fill);color:var(--on-accent)}
+button.link{min-height:44px;background:none;font-weight:400;padding:6px 4px;margin-top:4px}
+button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
+.btns{display:grid;gap:12px;margin:16px 0 0}
+.btns.two{grid-template-columns:1fr 1fr}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row>button{flex:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.875rem;color:var(--label-2)}
+.tag{background:var(--fill-2);border-radius:999px;padding:2px 10px;color:var(--label)}
+
+/* 首页：手机单列；iPad（≥744px）左栏今日任务、右栏各课网格 */
+.home{display:grid;gap:0 24px;grid-template-areas:"today" "lessons" "data"}
+.home .today{grid-area:today}.home .lessons{grid-area:lessons}.home .data{grid-area:data}
+.task{font-size:1.25rem;font-weight:600;margin:0 0 4px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.modes button{flex-direction:column;gap:6px;min-height:84px;font-size:.9375rem;padding:10px 6px}
+.modes svg.i{width:1.6em;height:1.6em}
+.go{min-height:56px;font-size:1.0625rem}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.les{display:block;width:100%;text-align:left;background:var(--bg-cell);color:var(--label);font-weight:400;padding:14px 16px;min-height:0}
+.les.locked .lh b{color:var(--label-2)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lh b{font-size:1.0625rem}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;color:var(--label-2)}
+.ls{font-size:.8125rem;color:var(--label-2);margin-top:8px;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:6px;background:var(--fill);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
+.bar s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--label-2)}
+footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
+@media (min-width:744px){
+  .home{grid-template-columns:minmax(340px,420px) 1fr;grid-template-areas:"today lessons" "data lessons";grid-template-rows:auto 1fr;align-items:start}
+  .home .lessons h2{margin-top:0}
+}
+
+/* 学习卡片：iPad 上居中放大，按钮在下方便于拇指 */
+.session,.wrap>.card{max-width:760px;margin-left:auto;margin-right:auto}
+.wrap>.card{max-width:900px}
+.session .card{padding:20px 24px 24px;min-height:min(70vh,640px);display:flex;flex-direction:column}
+.session .stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.jpw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom}
+.jpw .rd{font-size:.5em;color:var(--label-2);line-height:1.3}
+.jpw .bs{line-height:1.25}
+.note{color:var(--label-2);font-size:.6em}
+.big{font-size:clamp(2.25rem,6vw,4rem);text-align:center;margin:24px 0 12px;word-break:break-word}
+.big.zh{font-size:clamp(1.75rem,4.4vw,2.75rem);font-weight:600}
+.ans{text-align:center;font-size:clamp(1.75rem,4.4vw,2.75rem);margin:12px 0 4px;padding-top:20px;border-top:.5px solid var(--separator);word-break:break-word;animation:rise var(--dur) ease-out}
+.ans.zh{font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hint{text-align:center;color:var(--label-2);font-size:.9375rem;margin:4px 0}
+.center{text-align:center;margin-top:12px}
+.say{min-width:96px}
+.kbd{display:none;text-align:center;font-size:.8125rem;color:var(--label-2);margin-top:12px}
+.kbd kbd{font:inherit;background:var(--fill-2);border-radius:5px;padding:1px 6px;color:var(--label)}
+@media (min-width:744px){.kbd{display:block}.session .btns.two button{min-height:60px;font-size:1.125rem}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:52px;padding:4px 12px;font-size:.9375rem;font-weight:500;color:var(--label)}
+.chips button[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-accent)}
+.list{margin-top:12px}
+.list .it{display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--separator);padding:12px 0}
+.list .w{font-size:1.5rem;min-width:0;flex:1}
+.list .m{font-size:.9375rem;margin-top:2px}
+.list .st{font-size:.8125rem;color:var(--label-2)}
+.list .say{min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
+@media (min-width:744px){.list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
+.res{text-align:center;font-size:1.25rem;font-weight:600;margin:12px 0 4px;border-radius:var(--r-md);padding:10px}
+.res.y{background:var(--ok-bg);color:var(--ok-text)}
+.res.n{background:var(--ng-bg);color:var(--ng-text)}
+.opts{display:grid;gap:12px;margin-top:16px}
+@media (min-width:540px){.opts{grid-template-columns:1fr 1fr}}
+.opt{width:100%;font-size:1.625rem;font-weight:400;padding:14px;min-height:88px;color:var(--label);background:var(--fill-2)}
+.opt.right{background:var(--ok-bg);color:var(--ok-text);box-shadow:inset 0 0 0 2px var(--ok-fill)}
+.opt.wrongpick{background:var(--ng-bg);color:var(--ng-text);box-shadow:inset 0 0 0 2px var(--ng-fill)}
+.opt:disabled{cursor:default}
+input[type=text]{font:inherit;font-family:var(--font-ja);font-size:1.75rem;text-align:center;width:100%;min-height:60px;border:0;border-radius:var(--r-md);padding:8px 14px;margin-top:6px;background:var(--fill-2);color:var(--label)}
+label.muted{display:block;text-align:center}
+.badge{font-size:.75rem;font-weight:600;color:var(--ok-text);background:var(--ok-bg);border-radius:999px;padding:1px 8px;margin-left:6px}
+/* 假名：分段控件、五十音图、详情卡、开关 */
+h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
+.seg{display:flex;gap:2px;padding:2px;margin:12px 0 0;background:var(--fill-2);border-radius:10px}
+.seg button{flex:1;min-width:0;min-height:44px;padding:4px 2px;border-radius:8px;background:none;color:var(--label);font-size:.8125rem;font-weight:500;line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--seg-sel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kcard{margin-top:12px;padding:16px}
+.kgroup+.kgroup{margin-top:18px}
+.kgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:.8125rem;color:var(--label-2);margin:0 2px 6px;font-variant-numeric:tabular-nums}
+.kgh b{font-size:.9375rem;color:var(--label);font-weight:600;margin-right:4px}
+.kgh .y{color:var(--ok-text)}
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px}
+.kgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:400px}
+.kc{position:relative;flex-direction:column;gap:0;min-height:68px;min-width:0;padding:6px 2px;font-weight:400;color:var(--label);border-radius:12px}
+.kc .k{font-family:var(--font-ja);font-size:1.625rem;line-height:1.15}
+.kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
+.kc .dots{display:flex;gap:3px;margin-top:4px}
+.kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
+.kc .dots i.on{background:var(--accent)}
+.kc.t2{background:var(--ktint)}
+.kc.m{background:var(--accent-fill);color:var(--on-accent)}
+.kc.m .ro{color:var(--on-accent)}
+.kc.m .dots i{background:var(--on-accent)}
+.kc.locked .k{color:var(--label-2)}
+.kc .lk{position:absolute;top:5px;right:5px;width:11px;height:11px;color:var(--label-2)}
+.kgap{min-height:68px}
+.kbig{font-family:var(--font-ja);font-size:clamp(5rem,30vw,9rem);line-height:1.15;text-align:center;margin:12px 0 4px}
+.kans{border-top:.5px solid var(--separator);padding-top:16px;margin-top:4px;animation:rise var(--dur) ease-out}
+.kfacts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:.9375rem;color:var(--label-2);text-align:center}
+.kfacts .ro{color:var(--label);font-weight:600;font-size:1.0625rem}
+.opt.kopt{font-family:var(--font-ja);font-size:2.25rem}
+.sw-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:.9375rem}
+.sw{position:relative;flex:none;width:64px;min-width:64px;min-height:44px;padding:0;background:none}
+.sw::before{content:"";position:absolute;right:0;top:6.5px;width:51px;height:31px;border-radius:16px;background:var(--fill);transition:background-color .2s}
+.sw::after{content:"";position:absolute;right:22px;top:8.5px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked="true"]::before{background:var(--accent-fill)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+dialog.sheet{border:0;padding:0;width:100%;max-width:none;max-height:88vh;margin:auto 0 0;overflow:auto;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg) var(--r-lg) 0 0;padding-bottom:env(safe-area-inset-bottom)}
+dialog.sheet[open]{animation:sheetup .35s cubic-bezier(.32,.72,0,1)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.35)}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet .in{padding:16px 20px 24px}
+.sheet .kbig{font-size:clamp(4.5rem,22vw,7rem)}
+.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:16px 0 0;font-size:.9375rem}
+.sheet dt{color:var(--label-2)}
+.sheet dd{margin:0}
+.sheet .list{display:block;margin-top:4px}
+@media (min-width:744px){dialog.sheet{max-width:540px;margin:auto;border-radius:var(--r-lg)}dialog.sheet[open]{animation:fadein .25s ease-out}}
+
+/* 工具栏右侧：统计 + 设置按钮。手机上设置按钮与标题同一行，统计另起一行 */
+.tr{display:contents}
+.title{flex:1 1 auto}
+.gear{order:1;min-height:44px;min-width:44px;padding:0;background:none;color:var(--accent-text);border-radius:50%}
+.gear svg.i{width:24px;height:24px}
+.top .stats{order:2;flex-basis:100%}
+body.in-session .gear{visibility:hidden}
+@media (min-width:744px){.tr{display:flex;justify-content:flex-end;align-items:center;gap:8px}.top .stats{order:0;flex:0 1 auto}}
+.lessons>.row{margin:24px 0 6px}.lessons>.row h2{margin:0}
+@media (min-width:744px){.lessons>.row{margin-top:0}}
+/* 题目中的词语：读音先藏起（保留位置），点按显示 */
+button.furi{display:inline-flex;flex-direction:column;align-items:center;font:inherit;font-weight:inherit;color:inherit;background:none;padding:2px 10px;min-height:0;border-radius:var(--r-md)}
+button.furi[aria-expanded="false"] .rd{color:transparent;background:var(--fill-2);border-radius:6px;box-shadow:inset 0 0 0 1px var(--separator)}
+@media (hover:hover){button.furi:hover:not(:disabled){filter:none;background:var(--fill-2)}}
+.tools{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+/* 抄写：田字格（虚线十字），格子跟随词语居中，长词自动换行 */
+.copy{margin-top:16px}
+.cells{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:4px}
+canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;
+  border:1.5px solid var(--guide);border-radius:6px;background-color:var(--bg-cell);
+  background-image:repeating-linear-gradient(to right,var(--guide) 0 4px,transparent 4px 8px),repeating-linear-gradient(to bottom,var(--guide) 0 4px,transparent 4px 8px);
+  background-size:100% 1px,1px 100%;background-position:center;background-repeat:no-repeat}
+@media (min-width:744px){canvas.tz{width:96px;height:96px}}
+/* 表单 */
+.sbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.sbar h2{margin:0;font-size:1.0625rem}
+.sbar button:disabled{background:var(--fill-2);color:var(--label-2);cursor:default}
+.sbar>button:first-child{justify-self:start}.sbar>button:last-child{justify-self:end}
+.field{margin-top:14px}
+.field label{display:block;font-size:.9375rem;font-weight:600;margin:0 2px 6px}
+.field input[type],.field select{font:inherit;font-size:1.0625rem;text-align:left;width:100%;min-height:44px;margin:0;border:0;border-radius:var(--r-sm);padding:10px 12px;background:var(--fill-2);color:var(--label)}
+.field input::placeholder{color:var(--placeholder);opacity:1}
+.field input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--ng-text)}
+.fmsg{margin:6px 2px 0;font-size:.875rem;color:var(--label-2)}
+.fmsg.err,.warn.err,.bad{color:var(--ng-text)}
+.warn.err{background:var(--ng-bg)}
+.okmsg{color:var(--ok-text);font-size:.9375rem;margin:12px 2px 0}
+.okmsg:empty{display:none}
+.tag.own{margin-left:6px;font-size:.75rem;font-weight:600;color:var(--accent-text);background:var(--ktint)}
+.list .say.del{color:var(--ng-text)}
+.set h3{margin-top:24px}
+.set a{color:var(--accent-text)}
+.sync-st{font-size:.9375rem;margin:14px 0 0}
+.sync-mini{margin:10px 0 0}
+.sync-mini .link{display:flex;padding:6px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span class="title">大家的日语 · 初级Ⅰ</span><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
+<main class="wrap" id="app"><noscript>需要开启 JavaScript。</noscript></main>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"></dialog>
+
+<!-- 单词数据：校对后可整段替换下方 <script type="text/plain" id="vocab"> 与 </script> 之间的内容（保持 "## 第N课" 标题和 "写法（读音）：意思" 格式）。进度按 课次+写法+读音 记录，未改动的词进度不受影响。 -->
+<script type="text/plain" id="vocab">
+# 《大家的日语》初级Ⅰ（第1~25课）单词表
+
+用途：整份粘贴进背单词应用提示词的【单词数据】部分。
+格式：`日语写法（假名读音）：中文意思`；无汉字的词直接写外来语/假名。
+注意：本表凭 AI 记忆整理，未逐词对照教材。使用前请对照每课「ことば」页抽查，重点核对促音、长音、外来语。
+
+## 第1课
+私（わたし）：我
+私たち（わたしたち）：我们
+あなた：你
+あの人（あのひと）：那个人、他/她
+あの方（あのかた）：那位（礼貌）
+皆さん（みなさん）：大家
+〜さん：〜先生/女士
+〜ちゃん：小〜（对小孩）
+〜君（〜くん）：〜君（对男性晚辈）
+〜人（〜じん）：〜国人
+先生（せんせい）：老师（称呼）
+教師（きょうし）：教师（职业）
+学生（がくせい）：学生
+会社員（かいしゃいん）：公司职员
+社員（しゃいん）：〜公司的职员
+銀行員（ぎんこういん）：银行职员
+医者（いしゃ）：医生
+研究者（けんきゅうしゃ）：研究员
+エンジニア：工程师
+大学（だいがく）：大学
+病院（びょういん）：医院
+電気（でんき）：电、电灯
+誰（だれ）：谁
+どなた：哪位（礼貌）
+〜歳（〜さい）：〜岁
+おいくつ：多大年纪（礼貌）
+はい：是、对
+いいえ：不、不是
+失礼ですが（しつれいですが）：冒昧问一下
+お名前は（おなまえは）：您贵姓
+初めまして（はじめまして）：初次见面
+どうぞよろしくお願いします（どうぞよろしくおねがいします）：请多关照
+こちらは〜さんです：这位是〜
+〜から来ました（〜からきました）：从〜来
+アメリカ：美国
+イギリス：英国
+インド：印度
+インドネシア：印度尼西亚
+韓国（かんこく）：韩国
+タイ：泰国
+中国（ちゅうごく）：中国
+ドイツ：德国
+日本（にほん）：日本
+フランス：法国
+ブラジル：巴西
+
+## 第2课
+これ：这个（近己）
+それ：那个（近对方）
+あれ：那个（远处）
+この〜：这〜
+その〜：那〜
+あの〜：那〜（远处）
+本（ほん）：书
+辞書（じしょ）：词典
+雑誌（ざっし）：杂志
+新聞（しんぶん）：报纸
+ノート：笔记本
+手帳（てちょう）：记事本
+名刺（めいし）：名片
+カード：卡片
+テレホンカード：电话卡
+鉛筆（えんぴつ）：铅笔
+ボールペン：圆珠笔
+シャープペンシル：自动铅笔
+かぎ：钥匙
+時計（とけい）：钟、表
+傘（かさ）：伞
+かばん：包
+テープ：磁带
+テープレコーダー：录音机
+テレビ：电视
+ラジオ：收音机
+カメラ：照相机
+コンピューター：电脑
+自動車（じどうしゃ）：汽车
+車（くるま）：车
+机（つくえ）：桌子
+いす：椅子
+チョコレート：巧克力
+コーヒー：咖啡
+英語（えいご）：英语
+日本語（にほんご）：日语
+〜語（〜ご）：〜语
+何（なん）：什么
+そう：那样
+違います（ちがいます）：不对、错了
+そうですか：是吗、原来如此
+あのう：那个〜（犹豫时）
+ほんの気持ちです（ほんのきもちです）：一点小意思
+どうぞ：请
+どうも：谢谢
+ありがとうございます：非常感谢
+これからお世話になります（これからおせわになります）：今后承蒙关照
+こちらこそよろしく：我才要请您多关照
+
+## 第3课
+ここ：这里
+そこ：那里
+あそこ：那里（远处）
+どこ：哪里
+こちら：这边（礼貌）
+そちら：那边
+あちら：那边（远处）
+どちら：哪边（礼貌）
+教室（きょうしつ）：教室
+食堂（しょくどう）：食堂
+事務所（じむしょ）：事务所、办公室
+会議室（かいぎしつ）：会议室
+受付（うけつけ）：前台、接待处
+ロビー：大厅
+部屋（へや）：房间
+トイレ：厕所
+お手洗い（おてあらい）：洗手间
+階段（かいだん）：楼梯
+エレベーター：电梯
+エスカレーター：自动扶梯
+お国（おくに）：您的国家
+うち：家
+会社（かいしゃ）：公司
+電話（でんわ）：电话
+靴（くつ）：鞋
+ネクタイ：领带
+ワイン：葡萄酒
+たばこ：香烟
+売り場（うりば）：柜台、卖场
+地下（ちか）：地下
+〜階（〜かい）：〜楼
+何階（なんがい）：几楼
+〜円（〜えん）：〜日元
+いくら：多少钱
+百（ひゃく）：一百
+千（せん）：一千
+万（まん）：一万
+すみません：对不起、请问
+どうも：谢谢
+いらっしゃいませ：欢迎光临
+見せてください（みせてください）：请给我看看
+じゃ：那么
+〜をください：请给我〜
+
+## 第4课
+起きます（おきます）：起床
+寝ます（ねます）：睡觉
+働きます（はたらきます）：工作
+休みます（やすみます）：休息、请假
+勉強します（べんきょうします）：学习
+終わります（おわります）：结束
+デパート：百货商店
+銀行（ぎんこう）：银行
+郵便局（ゆうびんきょく）：邮局
+図書館（としょかん）：图书馆
+美術館（びじゅつかん）：美术馆
+今（いま）：现在
+〜時（〜じ）：〜点
+〜分（〜ふん／〜ぷん）：〜分
+半（はん）：半（点）
+何時（なんじ）：几点
+何分（なんぷん）：几分
+午前（ごぜん）：上午
+午後（ごご）：下午
+朝（あさ）：早上
+昼（ひる）：白天、中午
+晩（ばん）：晚上
+夜（よる）：夜晚
+おととい：前天
+昨日（きのう）：昨天
+今日（きょう）：今天
+明日（あした）：明天
+あさって：后天
+今朝（けさ）：今天早上
+今晩（こんばん）：今天晚上
+休み（やすみ）：休息、假日
+昼休み（ひるやすみ）：午休
+毎朝（まいあさ）：每天早上
+毎晩（まいばん）：每天晚上
+毎日（まいにち）：每天
+月曜日（げつようび）：星期一
+火曜日（かようび）：星期二
+水曜日（すいようび）：星期三
+木曜日（もくようび）：星期四
+金曜日（きんようび）：星期五
+土曜日（どようび）：星期六
+日曜日（にちようび）：星期日
+何曜日（なんようび）：星期几
+〜から：从〜
+〜まで：到〜
+〜と〜：〜和〜
+大変ですね（たいへんですね）：真够呛啊
+えーと：嗯〜（思考时）
+お願いします（おねがいします）：拜托了
+かしこまりました：遵命、明白了
+お問い合わせの番号（おといあわせのばんごう）：您咨询的号码
+どうもありがとうございました：非常感谢
+
+## 第5课
+行きます（いきます）：去
+来ます（きます）：来
+帰ります（かえります）：回、回去
+学校（がっこう）：学校
+スーパー：超市
+駅（えき）：车站
+飛行機（ひこうき）：飞机
+船（ふね）：船
+電車（でんしゃ）：电车
+地下鉄（ちかてつ）：地铁
+新幹線（しんかんせん）：新干线
+バス：公交车
+タクシー：出租车
+自転車（じてんしゃ）：自行车
+歩いて（あるいて）：步行
+人（ひと）：人
+友達（ともだち）：朋友
+彼（かれ）：他、男朋友
+彼女（かのじょ）：她、女朋友
+家族（かぞく）：家人
+一人で（ひとりで）：独自
+先週（せんしゅう）：上周
+今週（こんしゅう）：这周
+来週（らいしゅう）：下周
+先月（せんげつ）：上个月
+今月（こんげつ）：这个月
+来月（らいげつ）：下个月
+去年（きょねん）：去年
+ことし：今年
+来年（らいねん）：明年
+〜月（〜がつ）：〜月份
+何月（なんがつ）：几月
+1日（ついたち）：1号
+2日（ふつか）：2号、两天
+3日（みっか）：3号、三天
+4日（よっか）：4号、四天
+5日（いつか）：5号、五天
+6日（むいか）：6号、六天
+7日（なのか）：7号、七天
+8日（ようか）：8号、八天
+9日（ここのか）：9号、九天
+10日（とおか）：10号、十天
+14日（じゅうよっか）：14号、十四天
+20日（はつか）：20号、二十天
+24日（にじゅうよっか）：24号、二十四天
+〜日（〜にち）：〜号、〜天
+何日（なんにち）：几号、几天
+いつ：什么时候
+誕生日（たんじょうび）：生日
+普通（ふつう）：慢车、普通
+急行（きゅうこう）：快车
+特急（とっきゅう）：特快
+次の（つぎの）：下一个
+どういたしまして：不客气
+〜番線（〜ばんせん）：〜号站台
+
+## 第6课
+食べます（たべます）：吃
+飲みます（のみます）：喝
+吸います（すいます）：吸（烟）
+見ます（みます）：看
+聞きます（ききます）：听
+読みます（よみます）：读、看（书）
+書きます（かきます）：写
+買います（かいます）：买
+撮ります（とります）：拍（照片）
+します：做
+会います（あいます）：见面
+ごはん：饭、米饭
+朝ごはん（あさごはん）：早饭
+昼ごはん（ひるごはん）：午饭
+晩ごはん（ばんごはん）：晚饭
+パン：面包
+卵（たまご）：鸡蛋
+肉（にく）：肉
+魚（さかな）：鱼
+野菜（やさい）：蔬菜
+果物（くだもの）：水果
+水（みず）：水
+お茶（おちゃ）：茶
+紅茶（こうちゃ）：红茶
+牛乳（ぎゅうにゅう）：牛奶
+ジュース：果汁
+ビール：啤酒
+お酒（おさけ）：酒、日本酒
+ビデオ：录像、录像机
+映画（えいが）：电影
+CD（シーディー）：CD
+手紙（てがみ）：信
+レポート：报告
+写真（しゃしん）：照片
+店（みせ）：店
+レストラン：西餐厅
+庭（にわ）：院子
+宿題（しゅくだい）：作业
+テニス：网球
+サッカー：足球
+お花見（おはなみ）：赏樱花
+何（なに）：什么
+いっしょに：一起
+ちょっと：一会儿、一点儿
+いつも：总是
+ときどき：有时
+それから：然后、还有
+ええ：嗯（肯定）
+いいですね：好啊
+わかりました：明白了
+何ですか（なんですか）：什么事
+じゃ、また：那么，回头见
+メキシコ：墨西哥
+
+## 第7课
+切ります（きります）：切、剪
+送ります（おくります）：寄、送
+あげます：给（别人东西）
+もらいます：得到、收下
+貸します（かします）：借出
+借ります（かります）：借入
+教えます（おしえます）：教
+習います（ならいます）：学
+かけます（でんわを〜）：打（电话）
+手（て）：手
+はし：筷子
+スプーン：勺子
+ナイフ：刀
+フォーク：叉子
+はさみ：剪刀
+ファクス：传真
+ワープロ：文字处理机
+パソコン：个人电脑
+パンチ：打孔器
+ホッチキス：订书机
+セロテープ：透明胶带
+消しゴム（けしゴム）：橡皮
+紙（かみ）：纸
+花（はな）：花
+シャツ：衬衫
+プレゼント：礼物
+荷物（にもつ）：行李、包裹
+お金（おかね）：钱
+切符（きっぷ）：票
+クリスマス：圣诞节
+父（ちち）：（自己的）父亲
+母（はは）：（自己的）母亲
+お父さん（おとうさん）：父亲（称呼）
+お母さん（おかあさん）：母亲（称呼）
+もう：已经
+まだ：还没
+これから：从现在起
+すてきですね：真好看啊
+いらっしゃい：欢迎
+おかえりなさい：你回来啦
+ただいま：我回来了
+おじゃまします：打扰了
+旅行（りょこう）：旅行
+お土産（おみやげ）：礼物、特产
+
+## 第8课
+ハンサム（な）：英俊
+きれい（な）：漂亮、干净
+静か（しずか）（な）：安静
+にぎやか（な）：热闹
+有名（ゆうめい）（な）：有名
+親切（しんせつ）（な）：热情、亲切
+元気（げんき）（な）：健康、精神饱满
+暇（ひま）（な）：空闲
+便利（べんり）（な）：方便
+すてき（な）：极好、漂亮
+大きい（おおきい）：大
+小さい（ちいさい）：小
+新しい（あたらしい）：新
+古い（ふるい）：旧
+いい／よい：好
+悪い（わるい）：坏
+暑い（あつい）：（天气）热
+熱い（あつい）：烫
+寒い（さむい）：冷
+冷たい（つめたい）：凉、冰
+難しい（むずかしい）：难
+易しい（やさしい）：容易
+高い（たかい）：高、贵
+安い（やすい）：便宜
+低い（ひくい）：低
+おもしろい：有趣
+おいしい：好吃
+忙しい（いそがしい）：忙
+楽しい（たのしい）：愉快、快乐
+白い（しろい）：白
+黒い（くろい）：黑
+赤い（あかい）：红
+青い（あおい）：蓝
+桜（さくら）：樱花
+山（やま）：山
+町（まち）：城市、镇
+食べ物（たべもの）：食物
+所（ところ）：地方
+寮（りょう）：宿舍
+勉強（べんきょう）：学习
+生活（せいかつ）：生活
+お仕事（おしごと）：工作
+どう：怎么样
+どんな：什么样的
+どれ：哪个（三者以上）
+とても：非常
+あまり：不太〜（接否定）
+そして：而且、然后
+〜が、〜：虽然〜但是
+お元気ですか（おげんきですか）：您好吗
+そうですね：让我想想
+もう一杯いかがですか（もういっぱいいかがですか）：再来一杯怎么样
+いいえ、けっこうです：不用了
+そろそろ失礼します（そろそろしつれいします）：我差不多该告辞了
+またいらっしゃってください：请再来
+富士山（ふじさん）：富士山
+琵琶湖（びわこ）：琵琶湖
+
+## 第9课
+わかります：懂、明白
+あります：有
+好き（すき）（な）：喜欢
+嫌い（きらい）（な）：讨厌
+上手（じょうず）（な）：擅长
+下手（へた）（な）：不擅长
+料理（りょうり）：菜、烹饪
+飲み物（のみもの）：饮料
+スポーツ：运动
+野球（やきゅう）：棒球
+ダンス：舞蹈
+音楽（おんがく）：音乐
+歌（うた）：歌
+クラシック：古典音乐
+ジャズ：爵士乐
+コンサート：音乐会
+カラオケ：卡拉OK
+歌舞伎（かぶき）：歌舞伎
+絵（え）：画
+字（じ）：字
+漢字（かんじ）：汉字
+ひらがな：平假名
+かたかな：片假名
+ローマ字（ローマじ）：罗马字
+細かいお金（こまかいおかね）：零钱
+切手（きって）：邮票
+時間（じかん）：时间
+用事（ようじ）：事、事情
+約束（やくそく）：约定
+ご主人（ごしゅじん）：（别人的）丈夫
+夫（おっと）：（自己的）丈夫
+家内（かない）：（自己的）妻子
+奥さん（おくさん）：（别人的）妻子
+子供（こども）：孩子
+よく：很、十分；经常
+だいたい：大致、大概
+たくさん：很多
+少し（すこし）：一点
+全然（ぜんぜん）：完全不（接否定）
+早く（はやく）：早、快
+〜から：因为〜
+どうして：为什么
+残念です（ざんねんです）：真遗憾
+すみません：抱歉
+もしもし：喂（打电话）
+だめですか：不行吗
+また今度お願いします（またこんどおねがいします）：下次再约
+
+## 第10课
+います：有、在（人、动物）
+あります：有、在（东西）
+いろいろ（な）：各种各样
+男の人（おとこのひと）：男人
+女の人（おんなのひと）：女人
+男の子（おとこのこ）：男孩
+女の子（おんなのこ）：女孩
+犬（いぬ）：狗
+猫（ねこ）：猫
+木（き）：树
+物（もの）：东西
+フィルム：胶卷
+電池（でんち）：电池
+箱（はこ）：箱子
+スイッチ：开关
+冷蔵庫（れいぞうこ）：冰箱
+テーブル：桌子
+ベッド：床
+棚（たな）：架子
+ドア：门
+窓（まど）：窗户
+ポスト：邮筒、信箱
+ビル：大楼
+公園（こうえん）：公园
+喫茶店（きっさてん）：咖啡馆
+本屋（ほんや）：书店
+〜屋（〜や）：〜店
+乗り場（のりば）：乘车处
+県（けん）：县
+上（うえ）：上面
+下（した）：下面
+前（まえ）：前面
+後ろ（うしろ）：后面
+右（みぎ）：右
+左（ひだり）：左
+中（なか）：里面
+外（そと）：外面
+隣（となり）：隔壁、旁边
+近く（ちかく）：附近
+間（あいだ）：之间
+〜や〜など：〜和〜等等
+いちばん〜：最〜
+〜段目（〜だんめ）：第〜层
+どうもすみません：非常感谢
+チリソース：辣椒酱
+
+## 第11课
+かかります：花费（时间、金钱）
+休みます（やすみます）（会社を）：请假
+一つ（ひとつ）：一个
+二つ（ふたつ）：两个
+三つ（みっつ）：三个
+四つ（よっつ）：四个
+五つ（いつつ）：五个
+六つ（むっつ）：六个
+七つ（ななつ）：七个
+八つ（やっつ）：八个
+九つ（ここのつ）：九个
+十（とお）：十个
+いくつ：几个
+一人（ひとり）：一个人
+二人（ふたり）：两个人
+〜人（〜にん）：〜个人
+〜台（〜だい）：〜台（机器、车）
+〜枚（〜まい）：〜张（扁平物）
+〜冊（〜さつ）：〜本（书）
+〜回（〜かい）：〜次
+〜個（〜こ）：〜个
+〜本（〜ほん）：〜支、〜瓶（细长物）
+〜杯（〜はい）：〜杯
+〜匹（〜ひき）：〜只（小动物、鱼、虫）
+〜頭（〜とう）：〜头（大动物）
+〜羽（〜わ）：〜只（鸟）
+〜番（〜ばん）：〜号
+〜足（〜そく）：〜双（鞋袜）
+〜度（〜ど）：〜次、〜度
+〜キロメートル：〜公里
+〜キログラム：〜公斤
+〜グラム：〜克
+〜センチ：〜厘米
+〜メートル：〜米
+〜ミリ：〜毫米
+〜リットル：〜升
+〜時間（〜じかん）：〜小时
+〜週間（〜しゅうかん）：〜周
+〜か月（〜かげつ）：〜个月
+〜年（〜ねん）：〜年
+〜ぐらい：大约〜
+〜だけ：只〜
+全部（ぜんぶ）：全部
+みんな：大家、全都
+いいお天気ですね（いいおてんきですね）：天气真好啊
+お出かけですか（おでかけですか）：您出门吗
+ちょっと〜まで：去一下〜
+いってらっしゃい：您走好
+いってきます：我走了（出门用语）
+船便（ふなびん）：海运
+航空便（こうくうびん）：空运
+エアメール：航空邮件
+オーストラリア：澳大利亚
+お姉さん（おねえさん）：姐姐
+弟（おとうと）：弟弟
+兄弟（きょうだい）：兄弟姐妹
+両親（りょうしん）：父母、双亲
+留学生（りゅうがくせい）：留学生
+クラス：班级
+二十歳（はたち）：20岁
+どのくらい：多少、多久
+
+## 第12课
+簡単（かんたん）（な）：简单
+近い（ちかい）：近
+遠い（とおい）：远
+速い（はやい）：快
+遅い（おそい）：慢
+多い（おおい）：（人）多
+少ない（すくない）：（人）少
+温かい（あたたかい）：暖和
+涼しい（すずしい）：凉快
+甘い（あまい）：甜
+辛い（からい）：辣
+重い（おもい）：重
+軽い（かるい）：轻
+いい（てんき）：好（天气）
+季節（きせつ）：季节
+春（はる）：春天
+夏（なつ）：夏天
+秋（あき）：秋天
+冬（ふゆ）：冬天
+天気（てんき）：天气
+雨（あめ）：雨
+雪（ゆき）：雪
+曇り（くもり）：阴天
+ホテル：酒店
+空港（くうこう）：机场
+海（うみ）：海
+世界（せかい）：世界
+パーティー：聚会
+お祭り（おまつり）：节庆、庙会
+試験（しけん）：考试
+すき焼き（すきやき）：日式牛肉火锅
+刺身（さしみ）：生鱼片
+お寿司（おすし）：寿司
+てんぷら：天妇罗
+生け花（いけばな）：插花
+紅葉（もみじ）：红叶
+どちら：哪个（两者之间）
+どちらも：两个都
+ずっと：〜得多
+初めて（はじめて）：第一次
+すごいですね：真厉害啊
+でも：不过、但是
+疲れました（つかれました）：累了
+祇園祭（ぎおんまつり）：祇园祭
+香港（ホンコン）：香港
+シンガポール：新加坡
+
+## 第13课
+遊びます（あそびます）：玩
+泳ぎます（およぎます）：游泳
+迎えます（むかえます）：迎接
+疲れます（つかれます）：累、疲劳
+出します（だします）：寄、提交、拿出
+入ります（はいります）（喫茶店に）：进入
+出ます（でます）（喫茶店を）：出去
+結婚します（けっこんします）：结婚
+買い物します（かいものします）：购物
+食事します（しょくじします）：吃饭、用餐
+散歩します（さんぽします）（公園を）：散步
+大変（たいへん）（な）：够呛、不得了
+ほしい：想要（东西）
+寂しい（さびしい）：寂寞
+広い（ひろい）：宽敞
+狭い（せまい）：狭窄
+市役所（しやくしょ）：市政府
+プール：游泳池
+川（かわ）：河
+経済（けいざい）：经济
+美術（びじゅつ）：美术
+釣り（つり）：钓鱼
+スキー：滑雪
+会議（かいぎ）：会议
+登録（とうろく）：登记
+週末（しゅうまつ）：周末
+〜ごろ：〜左右（时间）
+何か（なにか）：什么（东西）
+どこか：什么地方
+おなかがすきました：肚子饿了
+おなかがいっぱいです：吃饱了
+のどがかわきました：口渴
+そうしましょう：就这么办吧
+ご注文は（ごちゅうもんは）：您要点什么
+定食（ていしょく）：套餐
+牛どん（ぎゅうどん）：牛肉盖饭
+少々お待ちください（しょうしょうおまちください）：请稍等
+〜でございます：是〜（郑重说法）
+別々に（べつべつに）：分开（结账）
+
+## 第14课
+つけます（エアコンを）：开（空调等）
+消します（けします）：关（空调等）
+開けます（あけます）（まどを）：打开（门窗）
+閉めます（しめます）：关（门窗）
+急ぎます（いそぎます）：赶快、着急
+待ちます（まちます）：等
+止めます（とめます）：停、停放
+曲がります（まがります）（右へ）：转弯
+持ちます（もちます）：拿、带
+取ります（とります）：拿、取、递
+手伝います（てつだいます）：帮忙
+呼びます（よびます）：叫、呼唤
+話します（はなします）：说、讲
+見せます（みせます）：给〜看
+教えます（おしえます）（住所を）：告诉
+始めます（はじめます）：开始
+降ります（ふります）（雨が）：下（雨）
+コピーします：复印
+エアコン：空调
+パスポート：护照
+名前（なまえ）：名字
+住所（じゅうしょ）：地址
+地図（ちず）：地图
+塩（しお）：盐
+砂糖（さとう）：糖
+読み方（よみかた）：读法
+〜方（〜かた）：〜的方法
+ゆっくり：慢慢地、悠闲地
+すぐ：马上
+また：又、再
+あとで：之后、回头
+もう少し（もうすこし）：再〜一点
+もう〜：再〜
+いいですよ：可以、行
+さあ：来、好啦
+あれ？：咦？
+お釣り（おつり）：找的零钱
+これでお願いします：用这个（付）
+
+## 第15课
+置きます（おきます）：放、搁
+作ります（つくります）：做、制造
+売ります（うります）：卖
+知ります（しります）：知道、认识
+住みます（すみます）（大阪に）：住
+研究します（けんきゅうします）：研究
+資料（しりょう）：资料
+カタログ：商品目录
+時刻表（じこくひょう）：时刻表
+服（ふく）：衣服
+製品（せいひん）：产品
+ソフト：软件
+専門（せんもん）：专业
+歯医者（はいしゃ）：牙医
+床屋（とこや）：理发店
+プレイガイド：（剧票等）代办处
+独身（どくしん）：单身
+特に（とくに）：特别
+思い出します（おもいだします）：想起、记起
+ご家族（ごかぞく）：您的家人
+いらっしゃいます：在（敬语）
+高校（こうこう）：高中
+
+## 第16课
+乗ります（のります）（電車に）：乘坐
+降ります（おります）（電車を）：下（车）
+乗り換えます（のりかえます）：换乘
+浴びます（あびます）（シャワーを）：冲（淋浴）
+入れます（いれます）：放入、加
+出します（だします）（お金を）：取（钱）、拿出
+おろします（お金を）：取（钱）
+入ります（はいります）（大学に）：进入、上（学）
+出ます（でます）（大学を）：毕业
+出かけます（でかけます）：出门
+押します（おします）：按、推
+始まります（はじまります）（映画が）：开始
+見物します（けんぶつします）：参观、游览
+電話します（でんわします）：打电话
+若い（わかい）：年轻
+長い（ながい）：长
+短い（みじかい）：短
+明るい（あかるい）：明亮
+暗い（くらい）：暗
+背が高い（せがたかい）：个子高
+頭がいい（あたまがいい）：聪明
+体（からだ）：身体
+頭（あたま）：头
+髪（かみ）：头发
+顔（かお）：脸
+目（め）：眼睛
+耳（みみ）：耳朵
+口（くち）：嘴
+歯（は）：牙齿
+おなか：肚子
+足（あし）：脚、腿
+サービス：服务
+ジョギング：慢跑
+シャワー：淋浴
+緑（みどり）：绿色、绿地
+お寺（おてら）：寺庙
+神社（じんじゃ）：神社
+どうやって：怎么做
+どの〜：哪个〜
+まだまだです：还差得远
+お引き出しですか（おひきだしですか）：您要取钱吗
+まず：首先
+次に（つぎに）：其次、然后
+キャッシュカード：现金卡、提款卡
+暗証番号（あんしょうばんごう）：密码
+金額（きんがく）：金额
+確認（かくにん）：确认
+ボタン：按钮
+
+## 第17课
+覚えます（おぼえます）：记住
+忘れます（わすれます）：忘记
+なくします：弄丢
+出します（だします）（レポートを）：提交
+払います（はらいます）（お金を）：支付
+返します（かえします）：归还
+脱ぎます（ぬぎます）（くつを）：脱
+持っていきます（もっていきます）：带去
+持ってきます（もってきます）：带来
+心配します（しんぱいします）：担心
+残業します（ざんぎょうします）：加班
+出張します（しゅっちょうします）：出差
+飲みます（のみます）（くすりを）：吃（药）
+入ります（はいります）（おふろに）：泡（澡）
+大切（たいせつ）（な）：重要、宝贵
+大丈夫（だいじょうぶ）（な）：没关系、不要紧
+危ない（あぶない）：危险
+禁煙（きんえん）：禁烟
+健康保険証（けんこうほけんしょう）：健康保险证
+熱（ねつ）：发烧、热度
+病気（びょうき）：病、生病
+薬（くすり）：药
+お風呂（おふろ）：洗澡、浴缸
+上着（うわぎ）：上衣、外套
+下着（したぎ）：内衣
+2、3日（に、さんにち）：两三天
+2、3〜：两三〜
+〜までに：在〜之前
+ですから：所以
+どうしましたか：怎么了
+のど：喉咙
+痛い（いたい）：疼
+かぜ：感冒
+それに：而且、另外
+お大事に（おだいじに）：请多保重
+
+## 第18课
+できます：会、能、可以
+洗います（あらいます）：洗
+弾きます（ひきます）（ピアノを）：弹
+歌います（うたいます）：唱
+集めます（あつめます）：收集
+捨てます（すてます）：扔
+換えます（かえます）：换、交换
+運転します（うんてんします）（車を）：驾驶
+予約します（よやくします）：预约
+見学します（けんがくします）：参观（学习）
+ピアノ：钢琴
+国際〜（こくさい〜）：国际〜
+現金（げんきん）：现金
+趣味（しゅみ）：爱好
+日記（にっき）：日记
+お祈り（おいのり）：祈祷
+課長（かちょう）：科长
+部長（ぶちょう）：部长
+社長（しゃちょう）：总经理、社长
+動物（どうぶつ）：动物
+馬（うま）：马
+へえ：哎（惊讶）
+それはおもしろいですね：那真有意思
+なかなか：很、相当；（接否定）怎么也不
+ぜひ：一定、务必
+牧場（ぼくじょう）：牧场
+ほんとうですか：真的吗
+ビートルズ：甲壳虫乐队
+
+## 第19课
+登ります（のぼります）（山に）：爬、登
+泊まります（とまります）（ホテルに）：住宿
+掃除します（そうじします）：打扫
+洗濯します（せんたくします）：洗衣服
+練習します（れんしゅうします）：练习
+なります：成为、变成
+眠い（ねむい）：困
+強い（つよい）：强
+弱い（よわい）：弱
+調子がいい（ちょうしがいい）：状态好
+調子が悪い（ちょうしがわるい）：状态差
+調子（ちょうし）：状况、状态
+ゴルフ：高尔夫
+相撲（すもう）：相扑
+パチンコ：弹子球
+日（ひ）：日子、天
+一度（いちど）：一次
+一度も（いちども）：一次也（不）（接否定）
+だんだん：渐渐地
+もうすぐ：马上、很快
+おかげさまで：托您的福
+乾杯（かんぱい）：干杯
+実は（じつは）：其实、实际上
+ダイエット：减肥
+何回も（なんかいも）：好几次
+しかし：但是、可是
+無理（むり）（な）：勉强、难以办到
+体にいい（からだにいい）：对身体好
+
+## 第20课
+要ります（いります）（ビザが）：需要
+調べます（しらべます）：调查、查
+直します（なおします）：修理、修改
+修理します（しゅうりします）：修理
+僕（ぼく）：我（男性自称）
+君（きみ）：你（对晚辈）
+うん：嗯（是）
+ううん：不、不是
+サラリーマン：公司职员、上班族
+単語（たんご）：单词
+ことば：语言、话
+物価（ぶっか）：物价
+着物（きもの）：和服
+ビザ：签证
+初め（はじめ）：开始、起初
+終わり（おわり）：结束
+こっち：这边（口语）
+そっち：那边
+あっち：那边（远处）
+どっち：哪边
+この間（このあいだ）：前些天、最近
+みんなで：大家一起
+〜けど：〜但是（口语）
+国へ帰るの（くにへかえるの）：要回国吗
+どうするの：怎么办
+どうしようかな：怎么办呢
+よかったら：如果方便的话
+
+## 第21课
+思います（おもいます）：想、认为、觉得
+言います（いいます）：说
+足ります（たります）：够、足够
+勝ちます（かちます）：赢、胜
+負けます（まけます）：输、败
+あります（おまつりが）：举办、举行
+役に立ちます（やくにたちます）：有用、起作用
+むだ（な）：浪费
+不便（ふべん）（な）：不方便
+同じ（おなじ）：相同、一样
+すごい：厉害、了不起
+首相（しゅしょう）：首相
+大統領（だいとうりょう）：总统
+政治（せいじ）：政治
+ニュース：新闻
+スピーチ：演讲
+試合（しあい）：比赛
+アルバイト：打工、兼职
+意見（いけん）：意见
+お話（おはなし）：讲话、故事
+ユーモア：幽默
+デザイン：设计
+交通（こうつう）：交通
+ラッシュ：（上下班）高峰
+最近（さいきん）：最近
+たぶん：大概、也许
+きっと：一定
+ほんとうに：真的
+そんなに：那么（样）
+〜について：关于〜
+しかたがありません：没办法
+しばらくですね：好久不见
+〜でも飲みませんか（〜でものみませんか）：喝点〜什么的吧
+見なくちゃ（みなくちゃ）：得看
+もちろん：当然
+
+## 第22课
+着ます（きます）（シャツを）：穿（上身）
+はきます（くつを）：穿（下身、鞋）
+かぶります（ぼうしを）：戴（帽子）
+かけます（めがねを）：戴（眼镜）
+生まれます（うまれます）：出生
+コート：大衣、外套
+スーツ：西装
+セーター：毛衣
+帽子（ぼうし）：帽子
+眼鏡（めがね）：眼镜
+よく：经常
+おめでとうございます：恭喜
+こちら：这边
+家賃（やちん）：房租
+うーん：嗯（沉吟）
+ダイニングキッチン：带餐厅的厨房
+和室（わしつ）：日式房间
+押し入れ（おしいれ）：壁橱
+布団（ふとん）：被褥
+アパート：公寓
+パリ：巴黎
+万里の長城（ばんりのちょうじょう）：万里长城
+よろしかったら：方便的话
+
+## 第23课
+聞きます（ききます）（先生に）：问（老师）
+回します（まわします）：转、转动
+引きます（ひきます）：拉、拽
+変えます（かえます）：换、改变
+触ります（さわります）（ドアに）：摸、碰
+出ます（でます）（おつりが）：出来、找（零钱）
+歩きます（あるきます）：走、步行
+渡ります（わたります）（橋を）：过（桥等）
+曲がります（まがります）：转弯
+気をつけます（きをつけます）（車に）：注意、小心
+引っ越しします（ひっこしします）：搬家
+電気屋（でんきや）：电器店
+サイズ：尺寸、大小
+音（おと）：声音
+機械（きかい）：机器
+つまみ：旋钮
+故障（こしょう）：故障
+道（みち）：路、道路
+交差点（こうさてん）：十字路口
+信号（しんごう）：红绿灯
+角（かど）：拐角
+橋（はし）：桥
+駐車場（ちゅうしゃじょう）：停车场
+建物（たてもの）：建筑物
+まっすぐ：一直、笔直
+何度も（なんども）：好几次
+〜目（〜め）：第〜
+
+## 第24课
+くれます：给（我）
+連れていきます（つれていきます）：带（人）去
+連れてきます（つれてきます）：带（人）来
+送ります（おくります）（人を）：送（人）
+紹介します（しょうかいします）：介绍
+案内します（あんないします）：带路、领路
+説明します（せつめいします）：说明、解释
+おじいさん：爷爷、老爷爷
+おばあさん：奶奶、老奶奶
+おじさん：叔叔、伯伯
+おばさん：阿姨、婶婶
+準備（じゅんび）：准备
+意味（いみ）：意思
+お菓子（おかし）：点心、糕点
+自分で（じぶんで）：自己
+ほかに：另外、其他
+ワゴン車（ワゴンしゃ）：旅行车、面包车
+お弁当（おべんとう）：便当
+
+## 第25课
+考えます（かんがえます）：想、考虑
+着きます（つきます）（駅に）：到达
+留学します（りゅうがくします）：留学
+取ります（とります）（としを）：上年纪
+田舎（いなか）：乡下、老家
+大使館（たいしかん）：大使馆
+グループ：小组、团体
+チャンス：机会
+億（おく）：亿
+もし（〜たら）：如果〜
+いくら〜ても：无论怎么〜也
+転勤（てんきん）：调动工作
+こと：事、事情
+一杯飲みましょう（いっぱいのみましょう）：喝一杯吧
+いろいろお世話になりました（いろいろおせわになりました）：承蒙您多方关照
+がんばります：努力、加油
+どうぞお元気で（どうぞおげんきで）：请多保重
+最後（さいご）：最后
+
+---
+
+## 置信度说明（校对重点）
+
+- **第1~9课**：高置信度，抽查促音/长音即可。
+- **第10~16课**：中高置信度，可能有 1~2 个词错位到其他课。
+- **第17~25课**：中置信度，可能有少量漏词或错位，建议逐课对照书中「ことば」页核对。
+- 动词均以词典形 + ます形给出（如「行きます」）；应用可统一按原形处理。
+- 你手上的若是新版（第二版），词汇与本表（旧版基准）会有少量出入，以书为准。
+</script>
+
+<!-- 纯逻辑（无 DOM），selfcheck.mjs 会单独抽出测试 -->
+<script id="core">
+const Core = (() => {
+  'use strict';
+  const INTERVALS = [0, 1, 3, 7, 14, 30]; // 下标 = 卡片盒级别（1~5），单位：天
+  const NEW_PER_DAY = 12;
+  const KANA = '\\u3040-\\u309f\\u30a0-\\u30ff';
+  const NON_KANA = new RegExp('[^' + KANA + '〜～、。？！?!・／\\s]');
+  const KANA_ONLY = new RegExp('^[' + KANA + '〜～、・／\\s]+$');
+
+  function parseLine(line, lesson) {
+    const i = line.indexOf('：');
+    if (i <= 0) return null;
+    const left = line.slice(0, i).trim(), meaning = line.slice(i + 1).trim();
+    const m = left.match(/^([^（）]+)((?:（[^（）]*）)*)$/);
+    if (!meaning || !m) return null;
+    const base = m[1].trim();
+    const groups = (m[2].match(/（[^（）]*）/g) || []).map(g => g.slice(1, -1));
+    let reading = '';
+    const notes = [];
+    // 括号是读音的条件：写法含汉字/字母/数字，且括号内全是假名；否则是补充说明（如「（な）」「（〜たら）」「（会社を）」）
+    for (const g of groups) {
+      if (!reading && NON_KANA.test(base) && KANA_ONLY.test(g)) reading = g;
+      else notes.push(g);
+    }
+    if (!reading) reading = base;
+    const alts = reading.split(/[／/]/).map(normKana).filter(Boolean);
+    const speakable = reading !== base || !NON_KANA.test(base) ? reading : base;
+    return {
+      lesson, base, reading, notes, meaning, alts, raw: line,
+      display: base + notes.map(n => '（' + n + '）').join(''),
+      speech: speakable.replace(/[〜～]/g, '').replace(/／/g, '、'),
+      kanaReading: !NON_KANA.test(reading)
+    };
+  }
+
+  function parseVocab(text) {
+    const words = [], skipped = [], seen = new Map();
+    let lesson = 0;
+    for (const raw of String(text).split(/\r?\n/)) {
+      const line = raw.trim();
+      const h = line.match(/^##\s*第\s*(\d+)\s*课/);
+      if (h) { lesson = +h[1]; continue; }
+      if (line.startsWith('#')) { lesson = 0; continue; } // 其他标题（如「置信度说明」）结束单词区
+      if (!lesson || !line || /^-{3,}$/.test(line)) continue;
+      const w = parseLine(line, lesson);
+      if (!w) { skipped.push(raw); continue; }
+      let id = lesson + '|' + w.display + '|' + w.reading;
+      const n = (seen.get(id) || 0) + 1;
+      seen.set(id, n);
+      if (n > 1) id += '|' + n;
+      w.id = id;
+      words.push(w);
+    }
+    return { words, skipped };
+  }
+
+  // 比对用：NFKC 统一全/半角（含半角片假名），去掉空格、〜、标点
+  function normKana(s) {
+    return String(s).normalize('NFKC').replace(/[\s〜~、。,，.．・?？!！「」]/g, '');
+  }
+  function checkSpelling(input, word) {
+    const v = normKana(input);
+    return v.length > 0 && word.alts.includes(v);
+  }
+
+  function dayNum(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+  function dayStr(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+
+  // Leitner：新卡从 1 级开始；答对 +1（最高 5），答错回 1 级；到期 = 今天 + 该级间隔
+  function grade(st, ok, today) {
+    const cur = st ? st.box : 1;
+    const box = ok ? Math.min(cur + 1, 5) : 1;
+    return {
+      box, due: today + INTERVALS[box],
+      ok: (st ? st.ok : 0) + (ok ? 1 : 0),
+      ng: (st ? st.ng : 0) + (ok ? 0 : 1),
+      lastOk: ok
+    };
+  }
+  function isDue(st, today) { return !!st && st.due <= today; }
+  // 掌握 = 中→日方向到第 5 级，且最近一次中→日答对
+  function isMastered(c) { return !!(c && c.zhja && c.zhja.box === 5 && c.zhja.lastOk === true); }
+
+  function newUsed(newLog, today) { return newLog && newLog.day === today ? newLog.ids.length : 0; }
+
+  // now = 作答时刻（ms），存为记录的 t，供同步合并比较“谁更新”；自动开启的另一方向记录 t=0（还没学过，任何学过的记录都比它新）
+  function applyAnswer(state, word, dir, ok, today, now) {
+    const c = state.cards[word.id] || (state.cards[word.id] = {});
+    const isNew = dir === 'jazh' && !c.jazh;
+    c[dir] = grade(c[dir], ok, today);
+    c[dir].t = now == null ? Date.now() : now;
+    // 先认读后产出：日→中第一次答对后，次日开始出现中→日
+    if (dir === 'jazh' && ok && !c.zhja) c.zhja = { box: 1, due: today + 1, ok: 0, ng: 0, lastOk: null, t: 0 };
+    if (isNew) {
+      if (!state.newLog || state.newLog.day !== today) state.newLog = { day: today, ids: [] };
+      if (!state.newLog.ids.includes(word.id)) state.newLog.ids.push(word.id);
+    }
+    return c;
+  }
+
+  function lessonsOf(words) { return [...new Set(words.map(w => w.lesson))].sort((a, b) => a - b); }
+  function lessonStats(words, cards, lesson) {
+    const ws = words.filter(w => w.lesson === lesson);
+    let ready = 0, mastered = 0, started = 0;
+    for (const w of ws) {
+      const c = cards[w.id];
+      if (c && c.jazh) started++;
+      if (c && c.jazh && c.jazh.box >= 2) ready++;
+      if (isMastered(c)) mastered++;
+    }
+    return { total: ws.length, ready, mastered, started };
+  }
+  function lessonReady(words, cards, lesson) {
+    const s = lessonStats(words, cards, lesson);
+    return s.total > 0 && s.ready * 5 >= s.total * 4; // ≥80%，整数比较避免浮点误差
+  }
+  // 第一课总是解锁；之后上一课 ≥80% 词在日→中达到 2 级才解锁。highWater=曾解锁的最高课，解锁后不再上锁
+  function unlockedLessons(words, cards, highWater) {
+    const ls = lessonsOf(words), out = [];
+    for (let i = 0; i < ls.length; i++) {
+      if (i === 0 || ls[i] <= (highWater || 0) || lessonReady(words, cards, ls[i - 1])) out.push(ls[i]);
+      else break;
+    }
+    return out;
+  }
+  function pickNew(words, cards, unlocked, newLog, today, cap) {
+    const left = Math.max(0, (cap == null ? NEW_PER_DAY : cap) - newUsed(newLog, today));
+    const u = new Set(unlocked);
+    return words.filter(w => u.has(w.lesson) && !(cards[w.id] && cards[w.id].jazh)).slice(0, left);
+  }
+  function dueCards(words, cards, today) {
+    const out = [];
+    for (const w of words) {
+      const c = cards[w.id];
+      if (!c) continue;
+      for (const dir of ['jazh', 'zhja']) if (isDue(c[dir], today)) out.push({ w, dir });
+    }
+    return out;
+  }
+  // 今日任务完成 = 到期词全部复习完，且今天的新词额度已用完（或已无可学新词）
+  function taskDone(words, state, today) {
+    if (dueCards(words, state.cards, today).length) return false;
+    const u = unlockedLessons(words, state.cards, state.highWater);
+    return pickNew(words, state.cards, u, state.newLog, today).length === 0;
+  }
+
+  function blankState() { return { v: 1, cards: {}, newLog: { day: 0, ids: [] }, highWater: 0, prefs: { spellSelf: false } }; }
+  function sanitizeState(obj) {
+    if (!obj || typeof obj !== 'object' || !obj.cards || typeof obj.cards !== 'object') throw new Error('不是有效的进度数据');
+    const out = blankState();
+    for (const [id, c] of Object.entries(obj.cards)) {
+      const cc = {};
+      for (const dir of ['jazh', 'zhja']) {
+        const s = c && c[dir];
+        if (s && Number.isInteger(s.box) && s.box >= 1 && s.box <= 5 && Number.isFinite(s.due)) {
+          cc[dir] = sanitizeRec(s);
+        }
+      }
+      if (cc.jazh || cc.zhja) out.cards[id] = cc;
+    }
+    const nl = obj.newLog;
+    if (nl && Number.isFinite(nl.day) && Array.isArray(nl.ids)) out.newLog = { day: nl.day, ids: nl.ids.filter(x => typeof x === 'string') };
+    if (Number.isInteger(obj.highWater)) out.highWater = obj.highWater;
+    if (obj.prefs && typeof obj.prefs.spellSelf === 'boolean') out.prefs.spellSelf = obj.prefs.spellSelf;
+    if (Number.isFinite(obj.resetAt) && obj.resetAt > 0) out.resetAt = obj.resetAt;
+    return out;
+  }
+  // 一条方向记录；没有 t 的旧记录按 t=0
+  function sanitizeRec(s) {
+    const cnt = v => (Number.isInteger(v) && v >= 0 ? v : 0);
+    return { box: s.box, due: Math.floor(s.due), ok: cnt(s.ok), ng: cnt(s.ng), lastOk: typeof s.lastOk === 'boolean' ? s.lastOk : null, t: Number.isFinite(s.t) && s.t > 0 ? Math.floor(s.t) : 0 };
+  }
+
+  // ---------- 发音：挑日语语音（纯函数，便于测试）----------
+  // 顺序：Apple 的 ja-JP 本机语音 > 其他 ja-JP（本机优先）> 其他 ja* > 无（返回 null，界面仍按 lang='ja-JP' 朗读）
+  const APPLE_JA = /kyoko|otoya|o-ren|hattori/i;
+  function pickVoice(voices) {
+    let best = null, bestScore = -1;
+    for (const v of voices || []) {
+      const lang = String(v && v.lang || '').replace('_', '-');
+      if (!/^ja\b/i.test(lang)) continue;
+      const apple = APPLE_JA.test(v.name || '') || /com\.apple/i.test(v.voiceURI || '');
+      const score = (/^ja-JP$/i.test(lang) ? 4 : 0) + (apple ? 2 : 0) + (v.localService ? 1 : 0);
+      if (score > bestScore) { best = v; bestScore = score; }
+    }
+    return best;
+  }
+
+  // ---------- 同步合并（纯函数）：每个词每个方向保留 t 更新的那条；t 相同保留本机 ----------
+  const newerRec = (a, b) => (!b ? a : !a ? b : (b.t || 0) > (a.t || 0) ? b : a);
+  const mergeLog = (a, b, key) => {
+    if (!a || !b) return a || b;
+    if (a.day !== b.day) return a.day > b.day ? a : b;
+    return { day: a.day, [key]: [...new Set(a[key].concat(b[key]))] }; // 同一天：取并集（≥ 两边较大的计数）
+  };
+  // 通用：单词（jazh/zhja, newLog.ids）与假名（read/listen, groupLog.groups）共用。resetAt = 某台设备“重置进度”的时刻，早于它的记录不再合并回来
+  function mergeProgress(l, r, dirs, logKey, listKey) {
+    const lr = l.resetAt || 0, rr = r.resetAt || 0, cut = Math.max(lr, rr);
+    const out = { v: 1, cards: {} };
+    for (const id of new Set(Object.keys(l.cards).concat(Object.keys(r.cards)))) {
+      const c = {};
+      for (const d of dirs) { const v = newerRec(l.cards[id] && l.cards[id][d], r.cards[id] && r.cards[id][d]); if (v) c[d] = v; }
+      if (cut) { // 整个词都早于重置 → 丢弃；否则只丢早于重置且学过的方向（t=0 的占位记录跟着保留）
+        if (!dirs.some(d => c[d] && c[d].t >= cut)) continue;
+        for (const d of dirs) if (c[d] && c[d].t && c[d].t < cut) delete c[d];
+      }
+      if (Object.keys(c).length) out.cards[id] = c;
+    }
+    if (lr === rr) { out[logKey] = mergeLog(l[logKey], r[logKey], listKey); out.highWater = Math.max(l.highWater || 0, r.highWater || 0); }
+    else { const s = lr > rr ? l : r; out[logKey] = s[logKey]; out.highWater = s.highWater || 0; }
+    out.prefs = l.prefs;
+    if (cut) out.resetAt = cut;
+    return out;
+  }
+  const mergeState = (l, r) => mergeProgress(l, r, ['jazh', 'zhja'], 'newLog', 'ids');
+
+  // ---------- 自加单词 ----------
+  // 存储记录：{ id:'u:…', lesson, base, reading, meaning, created, updated } 或删除后的墓碑 { id, deleted:true, updated }
+  function sanitizeCustom(list) {
+    const out = [], seen = new Set();
+    for (const c of Array.isArray(list) ? list : []) {
+      if (!c || typeof c.id !== 'string' || !/^u:[\w-]{1,40}$/.test(c.id) || seen.has(c.id) || !Number.isFinite(c.updated)) continue;
+      seen.add(c.id);
+      if (c.deleted) { out.push({ id: c.id, deleted: true, updated: c.updated }); continue; }
+      const chk = checkCustom(c, [], []);
+      if (chk.ok) out.push(Object.assign({ id: c.id, created: Number.isFinite(c.created) ? c.created : c.updated, updated: c.updated }, chk.value));
+    }
+    return out;
+  }
+  function mergeCustom(l, r) {
+    const m = new Map(l.map(c => [c.id, c]));
+    for (const c of r) { const a = m.get(c.id); if (!a || c.updated > a.updated) m.set(c.id, c); }
+    return [...m.values()];
+  }
+  // 自加词 → 与单词表同样的词条（复用 parseLine：写法（读音）：意思）
+  function customToWord(c) {
+    const w = parseLine(c.base === c.reading ? c.base + '：' + c.meaning : c.base + '（' + c.reading + '）：' + c.meaning, c.lesson);
+    if (!w) return null;
+    w.id = c.id; w.custom = true;
+    return w;
+  }
+  // 单词表 + 未删除的自加词；按课次稳定排序，自加词排在本课原有词之后（同样受每天新词上限和解锁规则约束，计入本课统计）
+  function withCustom(words, custom) {
+    const extra = (custom || []).filter(c => !c.deleted).map(customToWord).filter(Boolean);
+    return words.concat(extra).sort((a, b) => a.lesson - b.lesson);
+  }
+  // 校验表单输入：返回 { ok, errors:{字段:说明}, value, matches:[相近的已有词], dup:完全重复的词 }
+  function checkCustom(input, words, custom) {
+    const base = String(input.base || '').trim(), meaning = String(input.meaning || '').trim();
+    let reading = String(input.reading || '').normalize('NFKC').trim();
+    const lesson = +input.lesson, errors = {};
+    const baseKana = base && !NON_KANA.test(base);
+    if (!base) errors.base = '请填写日文写法';
+    else if (/[：:（）()\n]/.test(base)) errors.base = '写法里不要加冒号或括号';
+    else if (base.length > 20) errors.base = '写法太长（最多 20 个字）';
+    if (!reading && baseKana) reading = base;
+    if (!reading) errors.reading = base ? '写法含汉字时，请填写假名读音' : '请填写假名读音';
+    else if (!KANA_ONLY.test(reading)) errors.reading = '读音只能用平假名或片假名';
+    else if (baseKana && normKana(reading) !== normKana(base)) errors.reading = '写法已经全是假名，读音应与写法相同（可留空）';
+    if (!meaning) errors.meaning = '请填写中文意思';
+    else if (meaning.length > 60) errors.meaning = '意思太长（最多 60 个字）';
+    if (!(Number.isInteger(lesson) && lesson >= 1 && lesson <= 25)) errors.lesson = '请选择第 1~25 课';
+    const value = { lesson, base, reading, meaning };
+    const matches = [];
+    let dup = null;
+    if (base) {
+      const nb = normKana(base), nr = reading && KANA_ONLY.test(reading) ? reading.split(/[／/]/).map(normKana).filter(Boolean) : [];
+      for (const w of withCustom(words, custom)) {
+        const sameBase = normKana(w.base) === nb, sameRead = nr.some(x => w.alts.includes(x));
+        if (!sameBase && !sameRead) continue;
+        matches.push({ w, sameBase, sameRead });
+        if (!dup && sameBase && sameRead && w.lesson === lesson) dup = w;
+      }
+    }
+    return { ok: !Object.keys(errors).length && !dup, errors, value, matches, dup };
+  }
+
+  return { INTERVALS, NEW_PER_DAY, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+    newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
+    pickVoice, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
+})();
+</script>
+
+<!-- 假名模块纯逻辑（无 DOM，依赖 Core），selfcheck.mjs 同样抽出测试 -->
+<script id="kana-core">
+const KanaCore = (() => {
+  'use strict';
+  const KEY = 'minna-kana-v1';
+  const GROUPS_PER_DAY = 3;
+  const DIRS = ['read', 'listen'];
+  const toKata = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const SMALL = 'ゃゅょぁぃぅぇぉャュョァィゥェォ';
+
+  // 清音/浊音行：[行键, 五个位置（・=空位）, 罗马音（- = 空位）]；Hepburn 式
+  const SEION = [
+    ['a', 'あいうえお', 'a i u e o'], ['k', 'かきくけこ', 'ka ki ku ke ko'], ['s', 'さしすせそ', 'sa shi su se so'],
+    ['t', 'たちつてと', 'ta chi tsu te to'], ['n', 'なにぬねの', 'na ni nu ne no'], ['h', 'はひふへほ', 'ha hi fu he ho'],
+    ['m', 'まみむめも', 'ma mi mu me mo'], ['y', 'や・ゆ・よ', 'ya - yu - yo'], ['r', 'らりるれろ', 'ra ri ru re ro'],
+    ['w', 'わ・・・を', 'wa - - - o'], ['nn', 'ん', 'n']
+  ];
+  const DAKU = [
+    ['g', 'がぎぐげご', 'ga gi gu ge go'], ['z', 'ざじずぜぞ', 'za ji zu ze zo'], ['d', 'だぢづでど', 'da ji zu de do'],
+    ['b', 'ばびぶべぼ', 'ba bi bu be bo'], ['p', 'ぱぴぷぺぽ', 'pa pi pu pe po']
+  ];
+  const YOON = [
+    ['ky', 'き', 'ky'], ['sh', 'し', 'sh'], ['ch', 'ち', 'ch'], ['ny', 'に', 'ny'], ['hy', 'ひ', 'hy'], ['my', 'み', 'my'],
+    ['ry', 'り', 'ry'], ['gy', 'ぎ', 'gy'], ['j', 'じ', 'j'], ['by', 'び', 'by'], ['py', 'ぴ', 'py']
+  ];
+  const EXT = [['f', 'ファ', 'fa', 0], ['f', 'フィ', 'fi', 1], ['f', 'フェ', 'fe', 3], ['f', 'フォ', 'fo', 4], ['t2', 'ティ', 'ti', 1], ['d2', 'ディ', 'di', 1]];
+  // 字源（只有清音）。括号内为简体；* = 有争议，界面标“一说”
+  const ORIGIN = {
+    h: 'あ安 い以 う宇 え衣 お於(于) か加 き幾(几) く久 け計(计) こ己 さ左 し之 す寸 せ世 そ曽(曾) た太 ち知 つ川* て天 と止 な奈 に仁 ぬ奴 ね祢 の乃 は波 ひ比 ふ不 へ部 ほ保 ま末 み美 む武 め女 も毛 や也 ゆ由 よ与 ら良 り利 る留 れ礼 ろ呂(吕) わ和 を遠(远) ん无',
+    k: 'ア阿 イ伊 ウ宇 エ江 オ於(于) カ加 キ幾(几)* ク久 ケ介* コ己 サ散 シ之 ス須(须) セ世 ソ曽(曾) タ多 チ千 ツ川* テ天 ト止* ナ奈 ニ仁 ヌ奴 ネ祢 ノ乃 ハ八 ヒ比 フ不 ヘ部 ホ保 マ末 ミ三 ム牟 メ女 モ毛 ヤ也 ユ由* ヨ与 ラ良 リ利 ル流 レ礼 ロ呂(吕) ワ和* ヲ乎'
+  };
+  const originMap = {};
+  for (const s of Object.values(ORIGIN)) for (const tok of s.split(' ')) {
+    const m = tok.match(/^(.)(.)(?:\((.)\))?(\*)?$/);
+    originMap[m[1]] = { kanji: m[2], simp: m[3] || null, disputed: !!m[4] };
+  }
+  // 易混字（§5.5，按教学经验整理）
+  const CONFUSABLE = ['あお', 'ぬめ', 'ねれわ', 'るろ', 'さち', 'きさ', 'はほけ', 'いりこ', 'うら', 'たな', 'まも',
+    'シツ', 'ソン', 'ノソ', 'クケタ', 'ワウフ', 'チテ', 'スヌ', 'コユロ', 'マム', 'アマ', 'ナメ', 'ルレ', 'ヲヨ'];
+  const TIPS = {
+    'シ': 'シ：两点横着排，末笔从下往上挑。', 'ツ': 'ツ：三笔竖着排，末笔从上往下撇。',
+    'ソ': 'ソ：短笔偏竖，长笔从上往下撇。', 'ン': 'ン：短笔偏横，长笔从下往上挑。', 'ノ': 'ノ：只有一笔；ソ 多一点。'
+  };
+  const VOICING = [['k', 'g'], ['s', 'z'], ['t', 'd'], ['h', 'b', 'p'], ['ky', 'gy'], ['sh', 'j'], ['hy', 'by', 'py'], ['t2', 'd2']];
+
+  // ---- 条目与分组（顺序 = §5.3 引入顺序；每组 = 解锁单位）----
+  const ITEMS = [], GROUPS = [];
+  function addGroup(script, kind, label, rows) {
+    const g = { index: GROUPS.length, id: script + '-' + kind + '-' + rows.map(r => r.key).join(''), label, script, kind, items: [] };
+    for (const r of rows) for (const it of r.items) {
+      Object.assign(it, { id: script + ':' + it.kana, script, kind, group: g.index });
+      g.items.push(it); ITEMS.push(it);
+    }
+    GROUPS.push(g);
+  }
+  function plainRows(table, script) {
+    return table.map(([key, chars, ro]) => {
+      const rs = ro.split(' '), items = [];
+      [...chars].forEach((c, col) => {
+        if (c === '・') return;
+        const kana = script === 'k' ? toKata(c) : c, o = originMap[kana];
+        items.push({ kana, row: key, col, romaji: rs[col], speech: kana, origin: o ? o.kanji : null, originSimp: o ? o.simp : null, disputed: !!(o && o.disputed) });
+      });
+      return { key, items };
+    });
+  }
+  function yoonRows(script) {
+    return YOON.map(([key, base, ro]) => ({
+      key, items: ['ゃ', 'ゅ', 'ょ'].map((sm, col) => {
+        const kana = script === 'k' ? toKata(base + sm) : base + sm;
+        return { kana, row: key, col, romaji: ro + 'auo'[col], speech: kana, origin: null, originSimp: null, disputed: false };
+      })
+    }));
+  }
+  for (const script of ['h', 'k']) {
+    const S = plainRows(SEION, script), D = plainRows(DAKU, script), Y = yoonRows(script), row = k => S.concat(D, Y).find(r => r.key === k);
+    for (const r of S.slice(0, 9)) addGroup(script, 'seion', r.items[0].kana + '行', [r]);
+    addGroup(script, 'seion', S[9].items[0].kana + '行', [S[9], S[10]]); // わ を ん
+    for (const r of D) addGroup(script, 'daku', r.items[0].kana + '行', [r]);
+    for (const keys of [['ky', 'gy'], ['sh', 'j'], ['ch', 'ny'], ['hy', 'by', 'py'], ['my', 'ry']]) {
+      addGroup(script, 'yoon', keys.map(k => row(k).items[0].kana).join('·'), keys.map(row));
+    }
+  }
+  addGroup('k', 'ext', '外来音', [{ key: 'ext', items: EXT.map(([row, kana, romaji, col]) => ({ kana, row, col, romaji, speech: kana, origin: null, originSimp: null, disputed: false })) }]);
+  const BY_ID = new Map(ITEMS.map(it => [it.id, it]));
+  const BY_KANA = new Map(ITEMS.map(it => [it.kana, it]));
+  // 规则卡放在该组之后（平假名拗音最后一组 / 片假名拗音最后一组）
+  const RULE_AFTER = { h: GROUPS.filter(g => g.script === 'h' && g.kind === 'yoon').pop().index, k: GROUPS.filter(g => g.script === 'k' && g.kind === 'yoon').pop().index };
+
+  const counterpart = it => {
+    if (it.kind === 'ext') return null;
+    const c = it.script === 'h' ? toKata(it.kana) : it.kana.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    return BY_KANA.get(c) || null;
+  };
+  // 浊音 = 清音 + ゛ 等（详情卡的一行说明）
+  function makeup(it) {
+    if (it.kind === 'daku') {
+      const base = ITEMS.find(o => o.script === it.script && o.kind === 'seion' && o.col === it.col && o.row === { g: 'k', z: 's', d: 't', b: 'h', p: 'h' }[it.row]);
+      return base.kana + (it.row === 'p' ? ' ＋ ゜（半浊音）' : ' ＋ ゛（浊音）');
+    }
+    if (it.kind === 'yoon' || it.kind === 'ext') return it.kana[0] + ' ＋ 小写 ' + it.kana[1];
+    return null;
+  }
+
+  // ---- 进度 ----
+  function newGroupsUsed(log, today) { return log && log.day === today ? log.groups.length : 0; }
+  function apply(state, it, dir, ok, today, now) {
+    const c = state.cards[it.id] || (state.cards[it.id] = {});
+    const isNew = dir === 'read' && !c.read;
+    const groupFresh = isNew && !GROUPS[it.group].items.some(o => o !== it && state.cards[o.id] && state.cards[o.id].read);
+    c[dir] = Core.grade(c[dir], ok, today);
+    c[dir].t = now == null ? Date.now() : now; // 同步合并用，见 Core.applyAnswer
+    // 先认读后听音：认读第一次答对后，次日开始出现听音
+    if (dir === 'read' && ok && !c.listen) c.listen = { box: 1, due: today + 1, ok: 0, ng: 0, lastOk: null, t: 0 };
+    if (groupFresh) { // 只有第一次接触一个组时才占用当天的新组额度
+      if (!state.groupLog || state.groupLog.day !== today) state.groupLog = { day: today, groups: [] };
+      if (!state.groupLog.groups.includes(it.group)) state.groupLog.groups.push(it.group);
+    }
+    return c;
+  }
+  const isMastered = c => !!(c && c.listen && c.listen.box === 5 && c.listen.lastOk === true);
+  // 进度档：0 未学；否则 = 认读与听音中较低的一级（听音还没开放时按 1 级）
+  const level = c => (c && c.read ? Math.min(c.read.box, c.listen ? c.listen.box : 1) : 0);
+  function groupStats(g, cards) {
+    const its = GROUPS[g].items;
+    let ready = 0, started = 0, mastered = 0;
+    for (const it of its) {
+      const c = cards[it.id];
+      if (c && c.read) started++;
+      if (c && c.read && c.read.box >= 2) ready++;
+      if (isMastered(c)) mastered++;
+    }
+    return { total: its.length, ready, started, mastered, need: Math.ceil(its.length * 4 / 5) };
+  }
+  const groupReady = (g, cards) => { const s = groupStats(g, cards); return s.ready * 5 >= s.total * 4; }; // ≥80%，整数比较
+  // 第一组总是解锁；之后上一组 ≥80% 在认读方向达到 2 级才解锁。highWater=曾解锁的最高组序号，不再上锁
+  function unlockedGroups(cards, highWater) {
+    const out = [];
+    for (let i = 0; i < GROUPS.length; i++) {
+      if (i === 0 || i <= (highWater || 0) || groupReady(i - 1, cards)) out.push(i); else break;
+    }
+    return out;
+  }
+  // 可学新组：已解锁且还有未学假名的组。已开始的组不再占额度；未开始的组受每日上限限制
+  function pickNewGroups(cards, unlocked, log, today, cap) {
+    let left = (cap == null ? GROUPS_PER_DAY : cap) - newGroupsUsed(log, today);
+    const out = [];
+    for (const g of unlocked) {
+      const its = GROUPS[g].items, fresh = its.filter(it => !(cards[it.id] && cards[it.id].read));
+      if (!fresh.length) continue;
+      if (fresh.length < its.length) out.push(g);
+      else if (left > 0) { out.push(g); left--; }
+    }
+    return out;
+  }
+  function dueCards(cards, today) {
+    const out = [];
+    for (const it of ITEMS) {
+      const c = cards[it.id];
+      if (c) for (const dir of DIRS) if (Core.isDue(c[dir], today)) out.push({ w: it, dir });
+    }
+    return out;
+  }
+  function taskDone(state, today) {
+    if (dueCards(state.cards, today).length) return false;
+    return pickNewGroups(state.cards, unlockedGroups(state.cards, state.highWater), state.groupLog, today).length === 0;
+  }
+
+  // ---- 听音题干扰项：① 形近字 ② 清浊对 ③ 同行 ④ 同组 ⑤ 其余；只取同一套、已解锁、与目标及彼此不同音 ----
+  function shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const confusablesOf = it => ITEMS.filter(o => o !== it && o.script === it.script && CONFUSABLE.some(s => s.includes(it.kana) && s.includes(o.kana)));
+  function voicingOf(it) {
+    const fam = VOICING.find(f => f.includes(it.row));
+    return fam ? ITEMS.filter(o => o.script === it.script && o !== it && fam.includes(o.row) && o.row !== it.row && o.col === it.col) : [];
+  }
+  function distractors(target, unlocked, rnd) {
+    rnd = rnd || Math.random;
+    const u = new Set(unlocked);
+    const ok = o => o !== target && o.script === target.script && u.has(o.group) && o.romaji !== target.romaji;
+    const pools = [confusablesOf(target), voicingOf(target), ITEMS.filter(o => o.row === target.row), GROUPS[target.group].items, ITEMS]
+      .map(p => shuffle(p.filter(ok), rnd));
+    const out = [];
+    for (const p of pools) for (const o of p) {
+      if (out.length === 3) return out;
+      if (!out.includes(o) && !out.some(x => x.romaji === o.romaji)) out.push(o);
+    }
+    return out;
+  }
+
+  // ---- 例词：从单词数据中取含该假名、课次最早的词（后面紧跟小写假名的不算，如 し 不取 しゃ）----
+  function examples(it, words, n) {
+    const out = [];
+    for (const w of words) {
+      if (!w.kanaReading || /[〜～]/.test(w.reading)) continue; // 跳过「〜さん」这类词缀
+      const r = w.reading;
+      let i = r.indexOf(it.kana), hit = false;
+      while (i >= 0 && !hit) { hit = !SMALL.includes(r[i + it.kana.length] || ''); i = r.indexOf(it.kana, i + 1); }
+      if (hit) { out.push(w); if (out.length === (n || 2)) break; }
+    }
+    return out;
+  }
+  // 规则卡例词
+  const VOWEL = {};
+  for (const it of ITEMS) if ('aiueo'.includes(it.romaji.slice(-1))) VOWEL[it.kana] = it.romaji.slice(-1);
+  const LONG_MARK = { a: 'あ', i: 'い', u: 'う', e: 'いえ', o: 'うお' };
+  const isHira = r => /^[\u3041-\u3096]+$/.test(r), isKata = r => /^[\u30a1-\u30fa\u30fc]+$/.test(r);
+  function hasLongVowel(r) {
+    for (let i = 0; i < r.length - 1; i++) {
+      const two = r.slice(i, i + 2), cur = SMALL.includes(r[i + 1]) ? two : r[i], nx = r[i + cur.length];
+      const v = VOWEL[cur];
+      if (v && nx && LONG_MARK[v].includes(nx)) return true;
+    }
+    return false;
+  }
+  const RULES = [
+    { id: 'sokuon', script: 'h', mark: 'っ', title: '促音「っ」', text: '小写的 っ 不发音，但占一拍：读到它时停顿一拍，再发下一个音。', test: r => isHira(r) && r.includes('っ') },
+    { id: 'chouon', script: 'h', mark: '长音', title: '长音', text: '元音拉长一拍：あ段＋あ、い段＋い、う段＋う、え段＋い（或え）、お段＋う（或お）。', test: r => isHira(r) && hasLongVowel(r) },
+    { id: 'hatsuon', script: 'h', mark: 'ん', title: '拨音「ん」', text: 'ん 是单独占一拍的鼻音，不出现在词首。', test: r => isHira(r) && r.includes('ん') },
+    { id: 'sokuon-k', script: 'k', mark: 'ッ', title: '促音「ッ」', text: '片假名的促音，用法同 っ：停顿一拍。', test: r => isKata(r) && r.includes('ッ') },
+    { id: 'chouon-k', script: 'k', mark: 'ー', title: '长音符「ー」', text: '片假名用 ー 表示前一个元音拉长一拍。', test: r => isKata(r) && r.includes('ー') }
+  ];
+  const ruleExamples = (rule, words, n) => words.filter(w => w.kanaReading && rule.test(w.reading)).slice(0, n || 4);
+
+  // ---- 存储 ----
+  function blankState() { return { v: 1, cards: {}, groupLog: { day: 0, groups: [] }, highWater: 0, prefs: { romaji: true } }; }
+  function sanitize(obj) {
+    if (!obj || typeof obj !== 'object' || !obj.cards || typeof obj.cards !== 'object') throw new Error('不是有效的假名进度数据');
+    const out = blankState();
+    for (const [id, c] of Object.entries(obj.cards)) {
+      if (!BY_ID.has(id)) continue;
+      const cc = {};
+      for (const dir of DIRS) {
+        const s = c && c[dir];
+        if (s && Number.isInteger(s.box) && s.box >= 1 && s.box <= 5 && Number.isFinite(s.due)) {
+          cc[dir] = Core.sanitizeRec(s);
+        }
+      }
+      if (cc.read || cc.listen) out.cards[id] = cc;
+    }
+    const gl = obj.groupLog;
+    if (gl && Number.isFinite(gl.day) && Array.isArray(gl.groups)) out.groupLog = { day: gl.day, groups: gl.groups.filter(g => Number.isInteger(g) && g >= 0 && g < GROUPS.length) };
+    if (Number.isInteger(obj.highWater) && obj.highWater >= 0) out.highWater = Math.min(obj.highWater, GROUPS.length - 1);
+    if (obj.prefs && typeof obj.prefs.romaji === 'boolean') out.prefs.romaji = obj.prefs.romaji;
+    if (Number.isFinite(obj.resetAt) && obj.resetAt > 0) out.resetAt = obj.resetAt;
+    return out;
+  }
+  // 导出 = 单词 + 假名 + 自加单词（不含同步令牌）；导入旧版（无 kana / custom 字段）只换单词进度，其余保持不变
+  const buildBackup = (state, kana, iso, custom) => (custom ? { app: 'minna-srs', exported: iso, state, kana, custom } : { app: 'minna-srs', exported: iso, state, kana });
+  function parseBackup(obj, currentKana, currentCustom) {
+    if (!obj || typeof obj !== 'object') throw new Error('不是有效的进度文件');
+    const state = Core.sanitizeState(obj.state || obj);
+    const hasKana = obj.kana != null, hasCustom = Array.isArray(obj.custom);
+    return { state, kana: hasKana ? sanitize(obj.kana) : currentKana, hasKana, custom: hasCustom ? Core.sanitizeCustom(obj.custom) : currentCustom, hasCustom };
+  }
+  const merge = (l, r) => Core.mergeProgress(l, r, DIRS, 'groupLog', 'groups');
+  // 同步：本机 {state,kana,custom} 与云端同结构的数据合并（纯函数）
+  const mergeBackup = (local, remote) => ({ state: Core.mergeState(local.state, remote.state), kana: merge(local.kana, remote.kana), custom: Core.mergeCustom(local.custom, remote.custom) });
+
+  return { KEY, GROUPS_PER_DAY, ITEMS, GROUPS, BY_ID, RULES, RULE_AFTER, toKata, counterpart, makeup, tip: it => TIPS[it.kana] || null,
+    confusablesOf, voicingOf, apply, isMastered, level, groupStats, groupReady, unlockedGroups, newGroupsUsed, pickNewGroups, dueCards, taskDone,
+    distractors, examples, ruleExamples, hasLongVowel, blankState, sanitize, buildBackup, parseBackup, merge, mergeBackup };
+})();
+</script>
+
+<script id="ui">
+(() => {
+  'use strict';
+  const KEY = 'minna-srs-v1';
+  const DIRS = { jazh: '日→中', zhja: '中→日' };
+  const parsed = Core.parseVocab(document.getElementById('vocab').textContent), vocabWords = parsed.words, skipped = parsed.skipped;
+  const lessons = Core.lessonsOf(vocabWords);
+  const app = document.getElementById('app');
+  const top = document.getElementById('top');
+  let storageOk = true;
+  let S = null; // 当前学习会话
+  let browseLesson = lessons[0];
+  let view = ''; // 'settings' 时同步完成不重绘页面（避免打断输入）
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const today = () => Core.dayNum(new Date());
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------- 存储（单词 minna-srs-v1、假名 minna-kana-v1 分开保存）----------
+  function load(key, sanitize, blank) {
+    let raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) { storageOk = false; return blank(); }
+    if (!raw) return blank();
+    try { return sanitize(JSON.parse(raw)); } catch (e) {
+      try { localStorage.setItem(key + '-corrupt-' + Date.now(), raw); } catch (_) { /* 备份失败也不覆盖原数据之外的东西 */ }
+      return blank();
+    }
+  }
+  function store(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); storageOk = true; } catch (e) { storageOk = false; }
+    Sync.ver++; // 有本地改动：页面隐藏时推送
+  }
+  const Sync = { busy: false, again: false, timer: 0, ver: 0, pushedVer: 0, remote: null };
+  const save = () => store(KEY, state), saveKana = () => store(KanaCore.KEY, kana);
+  let state = load(KEY, Core.sanitizeState, Core.blankState);
+  let kana = load(KanaCore.KEY, KanaCore.sanitize, KanaCore.blankState);
+  // 自加单词（minna-custom-v1）：与单词表合并成 words；删除 = 墓碑（同步时不会被另一台设备“复活”）
+  const CUSTOM_KEY = 'minna-custom-v1';
+  let custom = load(CUSTOM_KEY, o => Core.sanitizeCustom(o.words), () => []);
+  const saveCustom = () => store(CUSTOM_KEY, { v: 1, words: custom });
+  let words = [], byId = new Map();
+  function rebuildWords() {
+    words = Core.withCustom(vocabWords, custom);
+    byId = new Map(words.map(w => [w.id, w]));
+    for (const it of KanaCore.ITEMS) byId.set(it.id, it); // 假名 id（h:か）、单词 id（课|写法|读音）、自加词 id（u:…）互不冲突
+  }
+  rebuildWords();
+  const TAB_KEY = 'minna-tab';
+  let tab = 'vocab';
+  try { if (localStorage.getItem(TAB_KEY) === 'kana') tab = 'kana'; } catch (e) { /* 无存储时默认单词 */ }
+  const ROOT = { vocab: home, kana: kanaHome }, views = { vocab: home, kana: kanaHome }; // 每个标签记住自己的页面
+  const goHome = () => views[tab]();
+
+  // ---------- 发音 ----------
+  // iOS Safari 的 getVoices() 常常为空或很晚才有，但按 lang='ja-JP' 照样能读；所以只要有 speechSynthesis 就一定朗读，找到日语语音对象时再指定它
+  const TTS = { on: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', voice: null, listed: false };
+  function loadVoices() {
+    if (!TTS.on) return 0;
+    let vs = [];
+    try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+    TTS.listed = vs.length > 0;
+    TTS.voice = Core.pickVoice(vs);
+    for (const el of document.querySelectorAll('[data-voice]')) el.textContent = voiceText();
+    return vs.length;
+  }
+  if (TTS.on) {
+    if (!loadVoices()) setTimeout(loadVoices, 1500); // 空列表延时重试一次
+    try {
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', loadVoices);
+      else speechSynthesis.onvoiceschanged = loadVoices;
+    } catch (e) { /* 忽略 */ }
+  }
+  // 列表里确实没有日语语音（多见于桌面 Linux/部分 Android）：仍然尝试朗读，同时显示文字提示
+  const noJaVoice = () => !TTS.on || (TTS.listed && !TTS.voice);
+  function voiceText() {
+    if (!TTS.on) return '日语发音：此浏览器不支持语音合成（只显示文字）';
+    if (TTS.voice) return '日语发音：' + TTS.voice.name;
+    return TTS.listed ? '日语发音：未找到日语语音，将用系统默认语音尝试朗读' : '日语发音：使用系统日语语音';
+  }
+  // 只在点击/按键事件处理中调用
+  function say(w) {
+    if (!TTS.on) return;
+    if (!TTS.voice) loadVoices();
+    try {
+      speechSynthesis.cancel();
+      if (speechSynthesis.paused) speechSynthesis.resume(); // Chrome：长时间不用后可能卡在暂停状态
+      const u = new SpeechSynthesisUtterance(w.speech);
+      if (TTS.voice) u.voice = TTS.voice;
+      u.lang = 'ja-JP';
+      speechSynthesis.speak(u);
+    } catch (e) { /* 静默降级 */ }
+  }
+
+  // ---------- 视图片段 ----------
+  // hide = 词语是题目时先藏起假名（点按 / F 键显示）；藏起时仍占位，版面不跳动
+  function wordHTML(w, hide) {
+    const notes = w.notes.map(n => '<span class="note">（' + esc(n) + '）</span>').join('');
+    const rd = w.reading !== w.base ? esc(w.reading) : '&nbsp;';
+    if (hide && w.reading !== w.base) {
+      return '<button class="jpw furi" data-act="furi" lang="ja" aria-expanded="false" data-label="' + esc(w.base + '，读音 ' + w.reading) + '" aria-label="' + esc(w.base + '，点按显示读音') + '">' +
+        '<span class="rd" aria-hidden="true">' + rd + '</span><span class="bs" aria-hidden="true">' + esc(w.base) + notes + '</span></button>';
+    }
+    return '<span class="jpw" lang="ja"><span class="rd">' + rd + '</span><span class="bs">' + esc(w.base) + notes + '</span></span>';
+  }
+  function toggleFuri() {
+    const b = document.querySelector('.furi');
+    if (!b) return;
+    const on = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', on);
+    const l = b.getAttribute('aria-label');
+    b.setAttribute('aria-label', b.dataset.label); b.dataset.label = l;
+  }
+  // ---------- 抄写（田字格；只练习，不保存不评分）----------
+  const copyChars = w => [...w.base].filter(c => !/[\s〜～]/.test(c));
+  const copyBtn = w => (copyChars(w).length ? '<button class="say" data-act="copy" aria-expanded="false" aria-controls="copy">' + icon('pen') + '抄写</button>' : '');
+  function copyHTML(w) {
+    const cs = copyChars(w);
+    if (!cs.length) return '';
+    return '<div class="copy" id="copy" hidden role="group" aria-label="' + esc('抄写练习：' + cs.join('') + '。在格子里用手指、鼠标或 Apple Pencil 书写，不保存、不评分') + '">' +
+      '<div class="cells">' + cs.map((c, i) => '<canvas class="tz" role="img" aria-label="' + esc('第' + (i + 1) + '格：' + c) + '"></canvas>').join('') + '</div>' +
+      '<div class="center"><button class="small" data-act="copyClear">清除</button></div></div>';
+  }
+  const Ink = { pen: false, active: new Map() };
+  const inkColor = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000';
+  function inkCtx(cv) {
+    const g = cv.getContext('2d'), d = cv.width / (cv.clientWidth || 1);
+    g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = g.fillStyle = inkColor();
+    return g;
+  }
+  // 点坐标按格子大小归一化（0~1），尺寸或深浅色变化后可以重画
+  function inkSeg(cv, g, a, b) {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (!a) { g.beginPath(); g.arc(b.x * W, b.y * H, b.w * W / 2, 0, Math.PI * 2); g.fill(); return; }
+    g.lineWidth = b.w * W; g.beginPath(); g.moveTo(a.x * W, a.y * H); g.lineTo(b.x * W, b.y * H); g.stroke();
+  }
+  function inkSize(cv) {
+    const d = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(cv.clientWidth * d)); cv.height = Math.max(1, Math.round(cv.clientHeight * d));
+    const g = inkCtx(cv);
+    for (const st of cv._s || []) st.forEach((p, i) => inkSeg(cv, g, st[i - 1], p));
+  }
+  const inkAll = () => document.querySelectorAll('canvas.tz').forEach(inkSize);
+  function inkPt(cv, e) {
+    const r = cv.getBoundingClientRect();
+    // 笔：按压力改变粗细；手指/鼠标：固定粗细
+    const w = e.pointerType === 'pen' ? 0.025 + 0.06 * (e.pressure || 0.5) : 0.055;
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, w };
+  }
+  document.addEventListener('pointerdown', e => {
+    const cv = e.target.closest && e.target.closest('canvas.tz');
+    if (!cv) return;
+    if (e.pointerType === 'touch' && Ink.pen) return; // 防误触：笔在写时忽略手掌
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 旧浏览器 */ }
+    if (e.pointerType === 'pen') Ink.pen = true;
+    const st = [inkPt(cv, e)];
+    (cv._s || (cv._s = [])).push(st);
+    Ink.active.set(e.pointerId, { cv, st });
+    inkSeg(cv, inkCtx(cv), null, st[0]);
+  });
+  document.addEventListener('pointermove', e => {
+    const a = Ink.active.get(e.pointerId);
+    if (!a) return;
+    e.preventDefault();
+    const g = inkCtx(a.cv), evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of evs.length ? evs : [e]) { const p = inkPt(a.cv, ev); inkSeg(a.cv, g, a.st[a.st.length - 1], p); a.st.push(p); }
+  });
+  const inkEnd = e => { if (Ink.active.delete(e.pointerId) && e.pointerType === 'pen') Ink.pen = false; };
+  document.addEventListener('pointerup', inkEnd);
+  document.addEventListener('pointercancel', inkEnd);
+  window.addEventListener('resize', inkAll);
+  for (const q of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)']) {
+    try { matchMedia(q).addEventListener('change', inkAll); } catch (e) { /* 旧 Safari */ }
+  }
+  // 线条图标（Feather 图标的路径，MIT），代替 emoji：无 emoji 字体时 🔊 会显示成方块
+  const ICON = {
+    say: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    spell: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    listen: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+    browse: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+    rules: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    pen: '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+  };
+  const icon = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>';
+  const sayBtn = w => '<button class="say" data-act="say" data-id="' + esc(w.id) + '" aria-label="朗读 ' + esc(w.reading) + '">' + icon('say') + '朗读</button>';
+  const kbd = s => '<div class="kbd">键盘：' + s + '</div>';
+  const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
+  function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
+
+  function refreshTop() {
+    const t = today();
+    if (tab === 'kana') {
+      const kd = KanaCore.dueCards(kana.cards, t), nr = kd.filter(d => d.dir === 'read').length;
+      top.innerHTML = '<span>今日待复习 <b>' + kd.length + '</b> 个假名 <small>（认读 ' + nr + ' · 听音 ' + (kd.length - nr) + '）</small></span>' +
+        '<span>今日新组 <b>' + KanaCore.newGroupsUsed(kana.groupLog, t) + '</b>/' + KanaCore.GROUPS_PER_DAY + '</span>';
+      return;
+    }
+    const due = Core.dueCards(words, state.cards, t);
+    const nj = due.filter(d => d.dir === 'jazh').length;
+    top.innerHTML = '<span>今日待复习 <b>' + due.length + '</b> 词 <small>（日→中 ' + nj + ' · 中→日 ' + (due.length - nj) + '）</small></span>' +
+      '<span>今日新词 <b>' + Core.newUsed(state.newLog, t) + '</b>/' + Core.NEW_PER_DAY + '</span>';
+  }
+  function unlocked() {
+    const u = Core.unlockedLessons(words, state.cards, state.highWater);
+    const hw = u[u.length - 1] || 0;
+    if (hw > state.highWater) { state.highWater = hw; save(); }
+    return u;
+  }
+  function show(html) {
+    view = '';
+    app.innerHTML = html;
+    document.body.classList.toggle('in-session', !!S);
+    for (const b of document.querySelectorAll('#tabs button')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    refreshTop(); window.scrollTo(0, 0);
+  }
+
+  // ---------- 首页 ----------
+  function home() {
+    S = null; views.vocab = home;
+    const t = today(), u = unlocked(), uSet = new Set(u);
+    const due = Core.dueCards(words, state.cards, t).length;
+    const newLeft = Core.pickNew(words, state.cards, u, state.newLog, t).length;
+    const done = Core.taskDone(words, state, t);
+    const task = done ? '今日任务：已完成 ✓' : '今日任务：未完成（待复习 ' + due + ' 词，可学新词 ' + newLeft + ' 个）';
+    const rows = lessons.map(L => {
+      const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
+      const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
+      return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '">' +
+        '<div class="lh"><b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i><s></s></div>' +
+        '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
+    }).join('');
+    show(
+      '<div class="home"><section class="today">' +
+      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开，并经常“导出进度”。</div>') +
+      '<div class="card"><p class="task">' + task + '</p>' +
+      '<div class="btns"><button class="pri go" data-act="flash">开始今日学习（闪卡）</button></div>' +
+      '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
+      '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
+      '<p class="muted" data-voice style="margin:14px 0 0">' + voiceText() + '</p></div></section>' +
+      '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div></section>' +
+      '<section class="data"><h2>进度数据</h2><div class="card"><div class="muted">进度只存在本浏览器（localStorage），清理浏览器数据或换浏览器会丢失，建议定期导出备份。</div>' +
+      '<div class="btns two"><button data-act="export">导出进度</button><button data-act="import">导入进度</button></div>' +
+      '<button class="link" data-act="reset" style="color:var(--ng-text)">重置单词进度</button><input type="file" id="file" accept="application/json,.json" hidden>' + syncMini() + '</div>' +
+      '<footer>共 ' + words.length + ' 词（第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课' + (words.length > vocabWords.length ? '，含自加 ' + (words.length - vocabWords.length) + ' 词' : '') + '）' + (skipped.length ? '，' + skipped.length + ' 行无法解析已跳过' : '') +
+      '。间隔：1/3/7/14/30 天；中→日到 5 级且答对为“掌握”。</footer></section></div>'
+    );
+  }
+
+  // ---------- 闪卡 / 拼写会话 ----------
+  function startSession(mode, queue, practice) {
+    S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null };
+    render();
+  }
+  function startFlash() {
+    const t = today();
+    const due = shuffle(Core.dueCards(words, state.cards, t));
+    const fresh = Core.pickNew(words, state.cards, unlocked(), state.newLog, t).map(w => ({ w, dir: 'jazh', isNew: true }));
+    if (!due.length && !fresh.length) return notice('今天没有到期的词，新词额度也已用完（或下一课尚未解锁）。明天再来。');
+    startSession('flash', due.concat(fresh), false);
+  }
+  function startSpell() {
+    const due = shuffle(Core.dueCards(words, state.cards, today()).filter(d => d.dir === 'zhja'));
+    if (due.length) return startSession('spell', due, false);
+    const learned = words.filter(w => state.cards[w.id] && state.cards[w.id].jazh);
+    if (!learned.length) return notice('还没有学过的词。先用“开始今日学习”学新词。');
+    show('<div class="card"><p>今天没有到期的中→日词。</p><p class="muted">可以练习已学过的词（随机 10 个，不计入进度）。</p>' +
+      '<div class="btns"><button class="pri" data-act="spellPractice">练习已学词</button><button data-act="home">返回</button></div></div>');
+  }
+  function notice(msg, back) { show('<div class="card"><p>' + esc(msg) + '</p><div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
+
+  function cardMeta() {
+    const c = S.queue[S.i], st = state.cards[c.w.id] && state.cards[c.w.id][c.dir];
+    return '<div class="row"><div class="meta"><span>' + (S.phase === 'retest' ? '复测' : (S.practice ? '练习' : '学习')) + ' ' + (S.i + 1) + '/' + S.queue.length + '</span>' +
+      '<span class="tag">' + DIRS[c.dir] + '</span>' + (c.isNew ? '<span class="tag">新词</span>' : '') +
+      '<span class="tag">第' + c.w.lesson + '课</span>' + (st ? '<span class="tag">' + st.box + '级</span>' : '') + '</div>' +
+      '<button class="small" data-act="quit">结束</button></div>' +
+      (S.phase === 'retest' && S.i === 0 ? '<div class="warn">复测本次答错的词（不影响进度）</div>' : '');
+  }
+  function render() {
+    if (!S) return goHome();
+    if (S.mode === 'kana') return renderKana();
+    if (S.mode === 'listen') return renderListen();
+    if (S.mode === 'spell' && !state.prefs.spellSelf) return renderSpell();
+    const c = S.queue[S.i], w = c.w;
+    const hideRd = c.dir === 'jazh' && !S.revealed && w.reading !== w.base;
+    const prompt = c.dir === 'jazh' ? '<div class="big">' + wordHTML(w, hideRd) + '</div>' : '<div class="big zh">' + esc(w.meaning) + '</div>' + hint(w);
+    const answer = c.dir === 'jazh' ? '<div class="ans zh">' + esc(w.meaning) + '</div>' : '<div class="ans">' + wordHTML(w) + '</div>';
+    show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prompt +
+      (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w)
+        : '<p class="hint">先在心里回忆答案，再看答案' + (hideRd ? '<br>点按词语可看读音' : '') + '</p>') + '</div>' +
+      (S.revealed
+        ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
+        : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案' + (hideRd ? ' · <kbd>F</kbd> 读音' : ''))) +
+      (S.mode === 'spell' ? '<button class="link" data-act="toggleSelf">改为输入假名</button>' : '') + '</div></div>');
+  }
+  function renderSpell() {
+    const c = S.queue[S.i], w = c.w, r = S.result;
+    let body;
+    if (!r) {
+      body = '<form data-form="spell" autocomplete="off"><label class="muted" for="sp">输入假名读音</label>' +
+        '<input type="text" id="sp" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
+        '<div class="btns two"><button type="button" data-act="giveUp">不会</button><button class="pri" type="submit">提交</button></div></form>';
+    } else {
+      body = '<div class="res ' + (r.ok ? 'y">✓ 正确' : 'n">✗ 不对') + '</div>' + (r.ok ? '' : '<div class="hint">你的答案：' + esc(r.val || '（空）') + '</div>') +
+        '<div class="ans">' + wordHTML(w) + '</div><div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w) +
+        '<div class="btns"><button class="pri go" data-act="next">下一个</button></div>' + kbd('<kbd>回车</kbd> 下一个 · <kbd>R</kbd> 朗读');
+    }
+    show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage"><div class="big zh">' + esc(w.meaning) + '</div>' + hint(w) + '</div>' + body +
+      (r ? '' : '<button class="link" data-act="toggleSelf">输入不便？改为默念后自评</button>') + '</div></div>');
+    const inp = document.getElementById('sp');
+    if (inp) inp.focus();
+  }
+  function record(ok) {
+    const c = S.queue[S.i];
+    if (S.phase === 'main') {
+      if (S.practice) { /* 练习不计进度 */ } else if (S.mode === 'kana') { KanaCore.apply(kana, c.w, c.dir, ok, today()); saveKana(); } else { Core.applyAnswer(state, c.w, c.dir, ok, today()); save(); }
+      if (ok) S.ok++; else { S.ng++; if (!S.wrong.some(x => x.w === c.w && x.dir === c.dir)) S.wrong.push({ w: c.w, dir: c.dir }); }
+    } else if (ok) S.rok++; else S.rng++;
+  }
+  function next() {
+    S.i++; S.revealed = false; S.result = null; S.picked = null;
+    if (S.i < S.queue.length) return render();
+    endPhase();
+  }
+  function endPhase() {
+    if (S.phase === 'main' && S.wrong.length) {
+      S.phase = 'retest'; S.queue = shuffle(S.wrong); S.i = 0; S.revealed = false; S.result = null;
+      return render();
+    }
+    summary();
+  }
+  function summary() {
+    const s = S;
+    S = null;
+    scheduleSync(300); // 每次学习结束推送
+    if (s.mode === 'kana') return kSummary(s);
+    const done = Core.taskDone(words, state, today());
+    show('<div class="card"><h2>本次结束</h2>' +
+      (s.mode === 'listen'
+        ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + '（不计进度）</p>'
+        : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
+      '<p class="muted">' + (done ? '今日任务已完成。' : '今日任务还未完成，可以继续学习。') + '</p>' +
+      '<div class="btns"><button class="pri" data-act="home">返回首页</button></div></div>');
+  }
+
+  // ---------- 听音辨词 ----------
+  function listenMenu() {
+    views.vocab = listenMenu;
+    const u = unlocked();
+    show('<div class="card"><h2>听音辨词</h2><p class="muted">播放发音，从同一课的 4 个词中选出听到的词。仅练习，不计进度。</p>' +
+      (noJaVoice() ? '<div class="warn">' + (TTS.on ? '未找到日语语音：仍会尝试朗读，并显示中文释义作为提示。' : '此浏览器不能朗读：将改为显示中文释义作为提示。') + '</div>' : '') +
+      '<div class="chips">' + u.map(L => '<button data-act="listen" data-l="' + L + '">第' + L + '课</button>').join('') + '</div>' +
+      '<div class="btns"><button data-act="home">返回</button></div></div>');
+  }
+  function startListen(L) {
+    const pool = words.filter(w => w.lesson === L);
+    const queue = shuffle(pool).slice(0, 10).map(w => {
+      const others = shuffle(pool.filter(o => o !== w && o.speech !== w.speech)).slice(0, 3);
+      return { w, opts: shuffle([w].concat(others)) };
+    });
+    S = { mode: 'listen', queue, i: 0, ok: 0, ng: 0, picked: null };
+    renderListen();
+    say(queue[0].w);
+  }
+  function renderListen() {
+    const q = S.queue[S.i], p = S.picked;
+    const opts = q.opts.map((o, k) => {
+      const cls = p == null ? '' : (o === q.w ? ' right' : (k === p ? ' wrongpick' : ''));
+      return '<button class="opt' + cls + '" data-act="pick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + wordHTML(o) + '</button>';
+    }).join('');
+    show('<div class="session"><div class="card"><div class="row"><div class="meta"><span>听音 ' + (S.i + 1) + '/' + S.queue.length + '</span><span class="tag">第' + q.w.lesson + '课</span><span class="tag">不计进度</span></div>' +
+      '<button class="small" data-act="quit">结束</button></div>' +
+      '<div class="center" style="margin:20px 0 4px"><button class="pri go" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '播放 / 再听一遍</button></div>' +
+      (noJaVoice() ? '<div class="hint">提示：' + esc(q.w.meaning) + '</div>' : '') +
+      '<div class="opts">' + opts + '</div>' +
+      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div class="res ' + (q.opts[p] === q.w ? 'y">✓ 正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
+      '</div></div>');
+  }
+
+  // ---------- 词表浏览 ----------
+  function browse(L) {
+    S = null; views.vocab = () => browse(L);
+    browseLesson = L;
+    const uSet = new Set(unlocked());
+    const items = words.filter(w => w.lesson === L).map(w => {
+      const c = state.cards[w.id] || {};
+      return '<div class="it"><div class="w">' + wordHTML(w) + '<div class="m">' + esc(w.meaning) + (w.custom ? '<span class="tag own">自加</span>' : '') + (Core.isMastered(c) ? '<span class="badge">已掌握</span>' : '') + '</div>' +
+        '<div class="st">日→中 ' + boxLabel(c.jazh) + ' · 中→日 ' + boxLabel(c.zhja) + '</div></div>' +
+        (w.custom ? '<button class="say del" data-act="delWord" data-id="' + esc(w.id) + '" aria-label="' + esc('删除自加单词 ' + w.base) + '">删除</button>' : '') + sayBtn(w) + '</div>';
+    }).join('');
+    show('<div class="card"><div class="row"><h2 style="margin:0">词表浏览</h2><div class="row"><button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button><button class="small" data-act="home">返回</button></div></div>' +
+      '<p class="muted">只供预习，不计进度。' + (uSet.has(L) ? '' : '本课尚未解锁。') + '</p>' +
+      '<div class="chips">' + lessons.map(x => '<button data-act="browse" data-l="' + x + '" aria-pressed="' + (x === L) + '">' + x + '</button>').join('') + '</div>' +
+      '<div class="list">' + items + '</div></div>');
+  }
+
+  // ---------- 导出 / 导入 / 重置 ----------
+  function exportData() {
+    const blob = new Blob([JSON.stringify(KanaCore.buildBackup(state, kana, new Date().toISOString(), custom), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'minna-progress-' + Core.dayStr(today()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function importFile(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      let r;
+      try { r = KanaCore.parseBackup(JSON.parse(fr.result), kana, custom); } catch (e) { alert('导入失败：' + e.message); return; }
+      const n = Object.keys(r.state.cards).length;
+      if (!confirm((r.hasKana
+        ? '导入将覆盖当前进度：单词 ' + n + ' 个词、假名 ' + Object.keys(r.kana.cards).length + ' 个假名的记录'
+        : '这是旧版备份，只含单词进度。导入将覆盖单词进度（' + n + ' 个词的记录），假名进度保持不变') +
+        (r.hasCustom ? '；自加单词换成文件里的 ' + r.custom.filter(c => !c.deleted).length + ' 个' : '') + '。继续？')) return;
+      state = r.state; save();
+      if (r.hasKana) { kana = r.kana; kseg = null; saveKana(); }
+      if (r.hasCustom) { custom = r.custom; saveCustom(); rebuildWords(); }
+      goHome(); scheduleSync(300);
+    };
+    fr.onerror = () => alert('读取文件失败');
+    fr.readAsText(file);
+  }
+
+  // ---------- 事件 ----------
+  const actions = {
+    home, flash: startFlash, spell: startSpell, listenMenu,
+    spellPractice: () => {
+      const pool = words.filter(w => state.cards[w.id] && state.cards[w.id].jazh);
+      startSession('spell', shuffle(pool).slice(0, 10).map(w => ({ w, dir: 'zhja' })), true);
+    },
+    reveal: () => { S.revealed = true; render(); say(S.queue[S.i].w); },
+    grade: d => { record(d.ok === '1'); next(); cue(); },
+    giveUp: () => { record(false); S.result = { ok: false, val: '' }; render(); say(S.queue[S.i].w); },
+    next: () => next(),
+    toggleSelf: () => { state.prefs.spellSelf = !state.prefs.spellSelf; save(); S.revealed = false; render(); },
+    quit: () => { if (S.mode !== 'listen' && S.phase === 'main' && S.wrong.length) { S.i = S.queue.length; return endPhase(); } summary(); },
+    say: d => { const w = byId.get(d.id); if (w) say(w); },
+    listen: d => startListen(+d.l),
+    pick: d => { const q = S.queue[S.i]; S.picked = +d.k; if (q.opts[S.picked] === q.w) S.ok++; else S.ng++; renderListen(); },
+    listenNext: () => { S.i++; S.picked = null; if (S.i >= S.queue.length) return summary(); renderListen(); say(S.queue[S.i].w); },
+    browse: d => browse(+d.l),
+    export: exportData,
+    import: () => document.getElementById('file').click(),
+    reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销（建议先导出）。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); home(); scheduleSync(300); } },
+    tab: d => {
+      if (d.tab === tab) views[tab] = ROOT[tab]; // 再点当前标签回到该标签首页
+      tab = d.tab === 'kana' ? 'kana' : 'vocab';
+      try { localStorage.setItem(TAB_KEY, tab); } catch (e) { /* 忽略 */ }
+      goHome();
+    },
+    khome: () => kanaHome(),
+    kstart: kStartToday,
+    kdir: d => kDir(d.dir),
+    kpractice: d => kSession(shuffle(learnedKana()).slice(0, 10).map(w => ({ w, dir: d.dir })), true),
+    krules: kRules,
+    knext: () => { next(); cue(); },
+    kpick: d => { const c = S.queue[S.i]; if (S.picked != null) return; S.picked = +d.k; record(c.opts[S.picked] === c.w); render(); },
+    kseg: d => {
+      if (d.script) kseg.script = d.script;
+      if (d.kind) kseg.kind = d.kind;
+      for (const b of document.querySelectorAll('[data-act="kseg"]')) if (b.closest('.seg')) b.setAttribute('aria-pressed', b.dataset.script ? b.dataset.script === kseg.script : b.dataset.kind === kseg.kind);
+      document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
+    },
+    kdetail: d => kDetail(d.id),
+    closeSheet: () => sheet.close(),
+    kromaji: () => {
+      kana.prefs.romaji = !kana.prefs.romaji; saveKana();
+      document.querySelector('.sw').setAttribute('aria-checked', kana.prefs.romaji);
+      document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
+    },
+    kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销（建议先导出）。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); kanaHome(); scheduleSync(300); } },
+    furi: toggleFuri,
+    copy: (d, b) => {
+      const box = document.getElementById('copy');
+      if (!box) return;
+      box.hidden = !box.hidden;
+      b.setAttribute('aria-expanded', !box.hidden);
+      if (!box.hidden) { inkAll(); box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    },
+    copyClear: () => document.querySelectorAll('canvas.tz').forEach(cv => { cv._s = []; inkSize(cv); }),
+    addWord: d => addWord(+d.l || browseLesson || 1),
+    delWord: d => {
+      const w = byId.get(d.id);
+      if (!w || !w.custom || !confirm('删除自加单词「' + w.base + '」？它的学习记录也不再计入。')) return;
+      custom = custom.map(c => (c.id === w.id ? { id: c.id, deleted: true, updated: Date.now() } : c)); // 墓碑：同步时不会被另一台设备恢复
+      saveCustom(); rebuildWords(); browse(w.lesson); scheduleSync(300);
+    },
+    settings,
+    back: () => goHome(),
+    testVoice: () => say({ speech: 'こんにちは。にほんごの はつおんの テストです。' }),
+    syncNow: () => runSync(),
+    syncOff: () => {
+      clearTimeout(Sync.timer);
+      sync = blankSync(); Sync.remote = null;
+      try { localStorage.removeItem(SYNC_KEY); } catch (e) { /* 忽略 */ }
+      settings();
+    }
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b || b.disabled || !actions[b.dataset.act]) return;
+    actions[b.dataset.act](b.dataset, b);
+  });
+  document.addEventListener('submit', e => {
+    e.preventDefault();
+    if (e.target.dataset.form === 'add') return addSave();
+    if (e.target.dataset.form === 'token') return connectToken();
+    if (e.target.dataset.form !== 'spell' || !S || S.result) return;
+    const inp = document.getElementById('sp'), val = inp.value;
+    if (!Core.normKana(val)) { inp.focus(); return; }
+    const ok = Core.checkSpelling(val, S.queue[S.i].w);
+    record(ok);
+    S.result = { ok, val };
+    render();
+    say(S.queue[S.i].w);
+  });
+  // iPad 外接键盘 / 电脑键盘快捷键（输入框和已聚焦按钮的按键交给浏览器原生处理）
+  document.addEventListener('keydown', e => {
+    if (!S || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    const tag = e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const act = (name, d) => { e.preventDefault(); actions[name](d || {}); };
+    const cur = S.queue[S.i];
+    const kanaRead = S.mode === 'kana' && cur && cur.dir === 'read';
+    if (k === 'r' && cur && !(kanaRead && !S.revealed)) return act('say', { id: cur.w.id }); // 认读题的声音就是答案，翻面前不播放
+    if (k === 'f' && document.querySelector('.furi')) return act('furi');
+    if (S.mode === 'kana' && cur && cur.kind === 'preview') { if (k === ' ' || k === 'Enter') act('knext'); return; }
+    if (S.mode === 'kana' && cur && cur.dir === 'listen') {
+      if (S.picked == null && /^[1-4]$/.test(k) && +k <= cur.opts.length) return act('kpick', { k: String(+k - 1) });
+      if (S.picked != null && (k === 'Enter' || k === ' ')) return act('knext');
+      return;
+    }
+    if (S.mode === 'listen') {
+      if (S.picked == null && /^[1-4]$/.test(k) && +k <= cur.opts.length) return act('pick', { k: String(+k - 1) });
+      if (S.picked != null && (k === 'Enter' || k === ' ')) return act('listenNext');
+      return;
+    }
+    if (S.mode === 'spell' && !state.prefs.spellSelf) { if (S.result && (k === 'Enter' || k === ' ')) act('next'); return; }
+    if (!S.revealed && (k === ' ' || k === 'Enter')) return act('reveal');
+    if (S.revealed && (k === 'ArrowLeft' || k === '1')) return act('grade', { ok: '0' });
+    if (S.revealed && (k === 'ArrowRight' || k === '2')) return act('grade', { ok: '1' });
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'file' && e.target.files[0]) { importFile(e.target.files[0]); e.target.value = ''; }
+  });
+
+  // ---------- 添加单词（表单 sheet）----------
+  function addWord(L) {
+    if (S) return;
+    const opts = lessons.map(x => '<option value="' + x + '"' + (x === L ? ' selected' : '') + '>第' + x + '课</option>').join('');
+    const field = (id, label, extra, help) => '<div class="field"><label for="f-' + id + '">' + label + '</label><input type="text" id="f-' + id + '" name="' + id + '" ' + extra +
+      ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="m-' + id + '"><p class="fmsg" id="m-' + id + '">' + help + '</p></div>';
+    sheet.innerHTML = '<div class="in"><div class="sbar"><button class="small" data-act="closeSheet">取消</button><h2 id="sheet-t">添加单词</h2>' +
+      '<button class="small pri" type="submit" form="addf" id="add-ok" disabled>添加</button></div>' +
+      '<form id="addf" data-form="add" novalidate>' +
+      field('base', '日文写法', 'lang="ja" placeholder="例：先生" maxlength="20" enterkeyhint="next"', '与课本写法一致；不要加括号。') +
+      field('reading', '假名读音', 'lang="ja" placeholder="例：せんせい" maxlength="40" enterkeyhint="next"', '平假名或片假名；写法全是假名时可留空。') +
+      field('meaning', '中文意思', 'lang="zh-CN" placeholder="例：老师" maxlength="60" enterkeyhint="done"', '') +
+      '<div class="field"><label for="f-lesson">课程</label><select id="f-lesson" name="lesson">' + opts + '</select></div>' +
+      '<div id="add-notes" aria-live="polite"></div><p class="okmsg" id="add-done" role="status"></p></form></div>';
+    sheet.showModal();
+    addCheck();
+    document.getElementById('f-base').focus();
+  }
+  const addVal = () => { const f = document.getElementById('addf'); return { base: f.base.value, reading: f.reading.value, meaning: f.meaning.value, lesson: f.lesson.value }; };
+  function addCheck() {
+    const f = document.getElementById('addf');
+    if (!f) return null;
+    const r = Core.checkCustom(addVal(), vocabWords, custom);
+    for (const k of ['base', 'reading', 'meaning']) {
+      const m = document.getElementById('m-' + k), shown = f[k].value.trim() && r.errors[k]; // 只对已填的字段报错
+      if (!m.dataset.help) m.dataset.help = m.textContent;
+      m.textContent = shown ? r.errors[k] : m.dataset.help;
+      m.classList.toggle('err', !!shown);
+      f[k].setAttribute('aria-invalid', shown ? 'true' : 'false');
+    }
+    const lab = w => '第' + w.lesson + '课：' + (w.reading !== w.base ? w.base + '（' + w.reading + '）' : w.base) + '：' + w.meaning + (w.custom ? '（自加）' : '');
+    document.getElementById('add-notes').innerHTML =
+      (r.dup ? '<div class="warn err">第' + r.dup.lesson + '课已经有这个词（写法和读音都相同），不能重复添加。</div>' : '') +
+      (r.matches.filter(m => m.w !== r.dup).length
+        ? '<div class="warn"><b>相近的词：</b>' + r.matches.filter(m => m.w !== r.dup).slice(0, 4).map(m => '<br>已在' + esc(lab(m.w)) + '（' + (m.sameBase && m.sameRead ? '写法和读音相同' : m.sameBase ? '写法相同' : '读音相同') + '）').join('') +
+          '<br>仍可添加。</div>' : '');
+    document.getElementById('add-ok').disabled = !r.ok;
+    return r;
+  }
+  function addSave() {
+    const r = addCheck();
+    if (!r || !r.ok) return;
+    const now = Date.now();
+    custom.push(Object.assign({ id: 'u:' + now.toString(36) + Math.random().toString(36).slice(2, 6), created: now, updated: now }, r.value));
+    saveCustom(); rebuildWords(); scheduleSync(1000);
+    const f = document.getElementById('addf');
+    f.base.value = f.reading.value = f.meaning.value = '';
+    addCheck();
+    document.getElementById('add-done').textContent = '已添加「' + r.value.base + '」到第' + r.value.lesson + '课。可以继续添加，或点“取消”关闭。';
+    f.base.focus();
+    if (!S && view !== 'settings') { const y = window.scrollY; goHome(); window.scrollTo(0, y); }
+  }
+  document.addEventListener('input', e => { if (e.target.form && e.target.form.id === 'addf') { document.getElementById('add-done').textContent = ''; addCheck(); } });
+  document.addEventListener('change', e => { if (e.target.id === 'f-lesson') addCheck(); });
+
+  // ---------- 设置 ----------
+  function settings() {
+    if (S) return;
+    show('<div class="card set"><div class="row"><h2 style="margin:0">设置</h2><button class="small" data-act="back">完成</button></div>' +
+      '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
+      '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
+      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。</p>' +
+      '<h3>iPhone 与 iPad 同步</h3>' +
+      '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
+      (sync.token
+        ? '<p>已连接。令牌只保存在本设备的浏览器里，不会写进导出文件。</p>' +
+          '<div class="btns two"><button class="pri" data-act="syncNow">立即同步</button><button data-act="syncOff">断开</button></div>' + syncSt() +
+          '<p class="muted">“断开”只删除本设备上的令牌；gist 和其中的进度保留在 GitHub。</p>'
+        : '<form data-form="token" autocomplete="off"><div class="field"><label for="tok">GitHub 令牌</label>' +
+          '<input type="password" id="tok" name="tok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_…" aria-describedby="tok-h"></div>' +
+          '<p class="muted" id="tok-h">需要 classic 令牌，只勾选 “gist” 一项权限（不要勾选其他权限）。' +
+          '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">在 GitHub 创建令牌</a>，复制后粘贴到这里。两台设备粘贴同一个令牌。</p>' +
+          '<div class="btns"><button class="pri" type="submit">连接并同步</button></div></form>' + syncSt()) + '</div>');
+    view = 'settings';
+  }
+
+  // ---------- 同步（GitHub gist）----------
+  // 令牌只存在 minna-sync-v1，不进导出文件、不打印日志
+  const SYNC_KEY = 'minna-sync-v1', GIST_DESC = 'minna-app-sync', GIST_FILE = 'minna-progress.json', API = 'https://api.github.com';
+  const blankSync = () => ({ token: '', gistId: '', last: 0, err: '' });
+  let sync = (() => { try { const o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (o && typeof o.token === 'string' && o.token) return Object.assign(blankSync(), o); } catch (e) { /* 忽略 */ } return blankSync(); })();
+  const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* 忽略 */ } };
+  const ghHeaders = () => ({ Authorization: 'Bearer ' + sync.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
+  async function gh(path, opt) {
+    const r = await fetch(API + path, Object.assign({ headers: ghHeaders(), cache: 'no-store' }, opt));
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  const bundle = () => ({ state, kana, custom });
+  const payload = b => JSON.stringify(KanaCore.buildBackup(b.state, b.kana, new Date().toISOString(), b.custom));
+  // 比较内容时忽略键顺序和 prefs（prefs 以本机为准，不必来回推送）
+  const stable = b => JSON.stringify({ state: Object.assign({}, b.state, { prefs: 0 }), kana: Object.assign({}, b.kana, { prefs: 0 }), custom: b.custom },
+    (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+  async function findGist() {
+    for (let page = 1; page <= 10; page++) {
+      const list = await gh('/gists?per_page=100&page=' + page);
+      const g = list.find(x => x.description === GIST_DESC && x.files && x.files[GIST_FILE]);
+      if (g) return g.id;
+      if (list.length < 100) return '';
+    }
+    return '';
+  }
+  async function readGist(g) {
+    const f = g.files && g.files[GIST_FILE];
+    if (!f) throw new Error('云端 gist 里没有 ' + GIST_FILE);
+    const text = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
+    try { return KanaCore.parseBackup(JSON.parse(text), KanaCore.blankState(), []); } catch (e) { throw new Error('云端数据格式不对，没有合并（本机进度未改动）'); }
+  }
+  function errText(e) {
+    if (e.status === 401) return '令牌无效或已过期。请点“断开”，再粘贴新的令牌。';
+    if (e.status === 403 || e.status === 429) return 'GitHub 拒绝了请求：请确认令牌勾选了 “gist” 权限；也可能是请求太频繁，稍后再试。';
+    if (e.status === 404) return '找不到同步用的 gist，或令牌没有 “gist” 权限。';
+    if (e.status) return 'GitHub 返回错误 ' + e.status + '，稍后再试。';
+    if (e instanceof TypeError) return '网络连接失败，回到页面或下次学习结束时会自动重试。';
+    return e.message || '未知错误';
+  }
+  function fmtTime(ms) {
+    const d = new Date(ms), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return Core.dayNum(d) === today() ? '今天 ' + hm : (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
+  function syncStatus() {
+    if (!sync.token) return '未连接。';
+    if (Sync.busy) return '正在同步…';
+    if (sync.err) return '同步失败：' + sync.err + (sync.last ? '（上次成功：' + fmtTime(sync.last) + '）' : '');
+    return sync.last ? '上次同步：' + fmtTime(sync.last) : '尚未同步。';
+  }
+  const syncSt = () => '<p class="sync-st' + (sync.err ? ' bad' : '') + '" id="sync-st" role="status">' + esc(syncStatus()) + '</p>';
+  const syncMini = () => (sync.token ? '<p class="muted sync-mini' + (sync.err ? ' bad' : '') + '" id="sync-mini">' + esc(syncStatus()) + (sync.err ? ' <button class="link" data-act="settings">打开设置</button>' : '') + '</p>' : '');
+  function renderSyncStatus() {
+    const st = document.getElementById('sync-st');
+    if (st) { st.textContent = syncStatus(); st.classList.toggle('bad', !!sync.err && !Sync.busy); }
+    const mini = document.getElementById('sync-mini');
+    if (mini) mini.outerHTML = syncMini();
+  }
+  function scheduleSync(ms) {
+    if (!sync.token) return;
+    clearTimeout(Sync.timer);
+    Sync.timer = setTimeout(runSync, ms);
+  }
+  // 拉取 → 合并 → 写回本机 → 有差异再推送；全程异步，不阻塞界面
+  async function runSync() {
+    if (!sync.token) return;
+    if (Sync.busy) { Sync.again = true; return; }
+    Sync.busy = true; renderSyncStatus();
+    let changed = false;
+    try {
+      if (!sync.gistId) { sync.gistId = await findGist(); saveSync(); }
+      let remote = null;
+      if (sync.gistId) {
+        try { remote = await readGist(await gh('/gists/' + sync.gistId)); } catch (e) { if (e.status !== 404) throw e; sync.gistId = ''; }
+      }
+      const local = bundle(), merged = remote ? KanaCore.mergeBackup(local, remote) : local;
+      if (stable(merged) !== stable(local)) {
+        state = merged.state; kana = merged.kana; custom = merged.custom;
+        save(); saveKana(); saveCustom(); rebuildWords(); changed = true;
+      }
+      const ver = Sync.ver, files = { [GIST_FILE]: { content: payload(merged) } };
+      if (!sync.gistId) sync.gistId = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESC, public: false, files }) })).id;
+      else if (!remote || stable(remote) !== stable(merged)) await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files }) });
+      Sync.remote = JSON.parse(JSON.stringify(merged)); Sync.pushedVer = ver;
+      sync.last = Date.now(); sync.err = '';
+    } catch (e) {
+      sync.err = errText(e);
+    } finally {
+      saveSync(); Sync.busy = false; renderSyncStatus();
+      if (changed) { if (!S && view !== 'settings') { const y = window.scrollY; goHome(); window.scrollTo(0, y); } else refreshTop(); }
+      if (Sync.again) { Sync.again = false; scheduleSync(500); }
+    }
+  }
+  // 页面隐藏 / 关闭：把本机改动推上去（keepalive 让请求在页面关闭后继续；它限 64KB，更大时退回普通请求，尽力而为）
+  function pushOnHide() {
+    if (!sync.token || !sync.gistId || !Sync.remote || Sync.busy || Sync.ver === Sync.pushedVer) return;
+    const merged = KanaCore.mergeBackup(bundle(), Sync.remote);
+    const body = JSON.stringify({ files: { [GIST_FILE]: { content: payload(merged) } } });
+    try {
+      fetch(API + '/gists/' + sync.gistId, { method: 'PATCH', headers: ghHeaders(), body, keepalive: body.length < 60000, cache: 'no-store' }).catch(() => { /* 下次打开时再同步 */ });
+      Sync.remote = JSON.parse(JSON.stringify(merged)); Sync.pushedVer = Sync.ver;
+    } catch (e) { /* 忽略 */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushOnHide(); else scheduleSync(300); });
+  window.addEventListener('pagehide', pushOnHide);
+  function connectToken() {
+    const inp = document.getElementById('tok'), v = inp.value.trim();
+    inp.value = '';
+    if (!/^[A-Za-z0-9_]{20,255}$/.test(v)) { const st = document.getElementById('sync-st'); st.textContent = '这看起来不是 GitHub 令牌（classic 令牌以 ghp_ 开头）。请重新复制粘贴。'; st.classList.add('bad'); inp.focus(); return; }
+    sync = Object.assign(blankSync(), { token: v }); Sync.remote = null;
+    saveSync(); settings(); runSync();
+  }
+
+  // ---------- 假名 ----------
+  const KG = KanaCore.GROUPS, GPD = KanaCore.GROUPS_PER_DAY;
+  const KIND = { seion: '清音', daku: '浊音·半浊音', yoon: '拗音', ext: '外来音' };
+  const SCRIPT = { h: '平假名', k: '片假名' };
+  const sheet = document.getElementById('sheet');
+  let kseg = null; // 五十音图当前分段 { script, kind }
+  const ja = s => '<span lang="ja">' + esc(s) + '</span>';
+  // 罗马音只作答案面注音；没有日语语音时它是唯一的读音线索，所以始终显示
+  const showRomaji = () => kana.prefs.romaji || noJaVoice();
+  const kSay = it => '<button class="say" data-act="say" data-id="' + esc(it.id) + '" aria-label="朗读 ' + esc(it.kana) + '">' + icon('say') + '朗读</button>';
+  const learnedKana = () => KanaCore.ITEMS.filter(it => kana.cards[it.id] && kana.cards[it.id].read);
+  function kUnlocked() {
+    const u = KanaCore.unlockedGroups(kana.cards, kana.highWater), hw = u[u.length - 1] || 0;
+    if (hw > kana.highWater) { kana.highWater = hw; saveKana(); }
+    return u;
+  }
+  const wordRow = w => '<div class="it"><div class="w">' + wordHTML(w) + '<div class="m">' + esc(w.meaning) + '</div></div>' + sayBtn(w) + '</div>';
+
+  function kanaHome() {
+    S = null; views.kana = kanaHome;
+    const t = today(), u = kUnlocked();
+    const due = KanaCore.dueCards(kana.cards, t).length;
+    const ng = KanaCore.pickNewGroups(kana.cards, u, kana.groupLog, t), used = KanaCore.newGroupsUsed(kana.groupLog, t);
+    if (!kseg) { const g = KG[ng.length ? ng[0] : u[u.length - 1]]; kseg = { script: g.script, kind: g.kind }; }
+    const task = KanaCore.taskDone(kana, t) ? '今日假名：已完成 ✓' : '今日假名：待复习 ' + due + ' 个 · 新组 ' + used + '/' + GPD;
+    const nextLine = ng.length ? '下一组：' + ja(KG[ng[0]].label) + '（' + SCRIPT[KG[ng[0]].script] + KIND[KG[ng[0]].kind] + '）'
+      : used >= GPD ? '今天的新组额度已用完，明天继续。'
+      : u.length === KG.length ? '所有组都已开始学习。' : '下一组还未解锁：当前组 ≥80% 的假名认读到 2 级即可解锁。';
+    show(
+      '<div class="home"><section class="today">' +
+      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开，并经常“导出进度”。</div>') +
+      '<div class="card"><p class="task">' + task + '</p><p class="muted" style="margin:0">' + nextLine + '</p>' +
+      '<div class="btns"><button class="pri go" data-act="kstart">开始今日假名</button></div>' +
+      '<div class="modes btns"><button data-act="kdir" data-dir="read">' + icon('eye') + '认读闪卡</button><button data-act="kdir" data-dir="listen">' + icon('listen') + '听音选假名</button>' +
+      '<button data-act="krules">' + icon('rules') + '规则卡</button></div>' +
+      '<div class="sw-row"><span id="romaji-l">答案面显示罗马音注音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div>' +
+      '<p class="muted" style="margin:4px 0 0">没有日语语音的设备上，罗马音始终显示。</p>' +
+      '<p class="muted" data-voice style="margin:10px 0 0">' + voiceText() + '</p></div></section>' +
+      '<section class="lessons"><h2>五十音图</h2>' +
+      '<div class="seg" role="group" aria-label="平假名或片假名">' + ['h', 'k'].map(x => segBtn('script', x, SCRIPT[x])).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
+      '<div id="kgrid">' + gridHTML(u) + '</div>' +
+      '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。</footer></section>' +
+      '<section class="data"><h2>假名进度数据</h2><div class="card"><div class="muted">假名进度与单词进度分开保存；“导出进度”的文件同时包含两者。</div>' +
+      '<div class="btns two"><button data-act="export">导出进度</button><button data-act="import">导入进度</button></div>' +
+      '<button class="link" data-act="kreset" style="color:var(--ng-text)">重置假名进度</button><input type="file" id="file" accept="application/json,.json" hidden>' + syncMini() + '</div>' +
+      '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
+    );
+  }
+  function segBtn(k, v, label) { return '<button data-act="kseg" data-' + k + '="' + v + '" aria-pressed="' + (kseg[k] === v) + '">' + label + '</button>'; }
+
+  function gridHTML(u) {
+    const uSet = new Set(u), groups = KG.filter(g => g.script === kseg.script && g.kind === kseg.kind);
+    if (!groups.length) return '<div class="card kcard"><p class="muted" style="margin:0">外来音（ファ、ティ 等）只用片假名书写。</p><div class="btns"><button data-act="kseg" data-script="k">查看片假名外来音</button></div></div>';
+    const cols = kseg.kind === 'yoon' ? 3 : 5;
+    return '<div class="card kcard">' + groups.map(g => {
+      const st = KanaCore.groupStats(g.index, kana.cards), locked = !uSet.has(g.index), ready = KanaCore.groupReady(g.index, kana.cards);
+      const note = locked ? '<span class="lock">' + icon('lock') + '未解锁</span>'
+        : ready ? '<span class="y">✓ 已达解锁线</span>'
+        : g.index === KG.length - 1 ? '' : '<span>还差 ' + (st.need - st.ready) + ' 个到解锁线</span>';
+      const rows = [];
+      for (const it of g.items) {
+        let r = rows.find(x => x.key === it.row);
+        if (!r) rows.push(r = { key: it.row, cells: Array(cols).fill(null) });
+        r.cells[it.col] = it;
+      }
+      return '<div class="kgroup"><div class="kgh"><span><b lang="ja">' + esc(g.label) + '</b>≥2级 ' + st.ready + '/' + st.total + '</span>' + note + '</div>' +
+        '<div class="kgrid' + (cols === 3 ? ' c3' : '') + '">' + rows.map(r => r.cells.map(it => (it ? cellHTML(it, locked) : '<span class="kgap" aria-hidden="true"></span>')).join('')).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function cellHTML(it, locked) {
+    const c = kana.cards[it.id], lv = KanaCore.level(c), m = KanaCore.isMastered(c);
+    const lab = it.kana + '，' + it.romaji + '，' + (locked ? '未解锁，' : '') + '认读 ' + (c && c.read ? c.read.box + ' 级' : '未学') +
+      '，听音 ' + (c && c.listen ? c.listen.box + ' 级' : '未学') + (m ? '，已掌握' : '');
+    return '<button class="kc' + (m ? ' m' : lv >= 3 ? ' t2' : '') + (locked ? ' locked' : '') + '" data-act="kdetail" data-id="' + esc(it.id) + '" aria-label="' + esc(lab) + '">' +
+      (locked ? '<svg class="i lk" viewBox="0 0 24 24" aria-hidden="true">' + ICON.lock + '</svg>' : '') +
+      '<span class="k" lang="ja">' + esc(it.kana) + '</span>' + (kana.prefs.romaji ? '<span class="ro">' + esc(it.romaji) + '</span>' : '') +
+      '<span class="dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span></button>';
+  }
+
+  // 读音、字源、构成、另一套假名（预览和认读答案面共用）
+  function kFacts(it) {
+    const out = [], cp = KanaCore.counterpart(it), mk = KanaCore.makeup(it);
+    if (showRomaji()) out.push('<span class="ro">' + esc(it.romaji) + '</span>');
+    if (it.origin) out.push('字源「' + ja(it.origin) + '」' + (it.originSimp ? '（' + esc(it.originSimp) + '）' : '') + (it.disputed ? '·一说' : ''));
+    if (mk) out.push(esc(mk));
+    if (cp) out.push(SCRIPT[cp.script] + ' ' + ja(cp.kana));
+    const ex = KanaCore.examples(it, words, 1)[0];
+    return '<div class="kfacts">' + out.map(x => '<span>' + x + '</span>').join('') + '</div>' +
+      (ex ? '<div class="hint">例词：' + wordHTML(ex) + ' ' + esc(ex.meaning) + '</div>' : '');
+  }
+  function kDetail(id) {
+    const it = KanaCore.BY_ID.get(id);
+    if (!it) return;
+    const c = kana.cards[it.id] || {}, cp = KanaCore.counterpart(it), mk = KanaCore.makeup(it), tip = KanaCore.tip(it);
+    const conf = KanaCore.confusablesOf(it), ex = KanaCore.examples(it, words, 2), locked = !kUnlocked().includes(it.group);
+    const rows = [];
+    if (showRomaji()) rows.push(['读音', esc(it.romaji)]);
+    if (cp) rows.push([SCRIPT[cp.script], ja(cp.kana)]);
+    if (it.origin) rows.push(['字源', '源自汉字「' + ja(it.origin) + '」' + (it.originSimp ? '（简体：' + esc(it.originSimp) + '）' : '') + (it.disputed ? '（一说）' : '')]);
+    if (mk) rows.push(['构成', esc(mk)]);
+    if (conf.length) rows.push(['易混', conf.map(o => ja(o.kana)).join('、') + (tip ? '<br>' + esc(tip) : '')]);
+    rows.push(['进度', '认读 ' + boxLabel(c.read) + ' · 听音 ' + boxLabel(c.listen) + (KanaCore.isMastered(c) ? ' · 已掌握' : '')]);
+    sheet.innerHTML = '<div class="in"><div class="row"><span class="muted">' + SCRIPT[it.script] + KIND[it.kind] + ' · ' + ja(KG[it.group].label) + (locked ? ' · 未解锁（可预览）' : '') + '</span>' +
+      '<button class="small" data-act="closeSheet">完成</button></div>' +
+      '<div class="kbig" lang="ja" id="sheet-t">' + esc(it.kana) + '</div><div class="center">' + kSay(it) + '</div>' +
+      '<dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
+      (ex.length ? '<h3>例词</h3><div class="list">' + ex.map(wordRow).join('') + '</div>' : '') + '</div>';
+    sheet.showModal();
+    say(it);
+  }
+
+  // ---------- 假名会话（复用 startSession 的骨架：record / next / 复测 / quit）----------
+  function kSession(queue, practice, newGroup) {
+    S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup };
+    render(); cue();
+  }
+  // 预览和听音题进入时自动发音（都在点击/按键事件中调用）
+  function cue() { const c = S && S.mode === 'kana' && S.queue[S.i]; if (c && (c.kind === 'preview' || c.dir === 'listen')) say(c.w); }
+  function kStartToday() {
+    const t = today(), due = shuffle(KanaCore.dueCards(kana.cards, t));
+    const g = KanaCore.pickNewGroups(kana.cards, kUnlocked(), kana.groupLog, t)[0];
+    const fresh = g == null ? [] : KG[g].items.filter(it => !(kana.cards[it.id] && kana.cards[it.id].read));
+    if (!due.length && !fresh.length) return notice('今天没有到期的假名，新组额度也已用完（或下一组尚未解锁）。明天再来。', 'khome');
+    // 新组：先逐个预览（不计进度），再打乱顺序做认读闪卡；本次答错的在结尾复测
+    kSession(due.concat(fresh.map(w => ({ w, kind: 'preview' })), shuffle(fresh).map(w => ({ w, dir: 'read', isNew: true }))), false, g);
+  }
+  function kDir(dir) {
+    const due = shuffle(KanaCore.dueCards(kana.cards, today()).filter(d => d.dir === dir));
+    if (due.length) return kSession(due, false);
+    if (!learnedKana().length) return notice('还没有学过的假名。先用“开始今日假名”学第一组。', 'khome');
+    show('<div class="card"><p>今天没有到期的' + (dir === 'read' ? '认读' : '听音') + '卡。</p><p class="muted">可以练习已学过的假名（随机 10 个，不计入进度）。</p>' +
+      '<div class="btns"><button class="pri" data-act="kpractice" data-dir="' + dir + '">练习已学假名</button><button data-act="khome">返回</button></div></div>');
+  }
+  function renderKana() {
+    const c = S.queue[S.i], it = c.w, st = c.dir && kana.cards[it.id] && kana.cards[it.id][c.dir], g = KG[it.group];
+    const label = c.kind === 'preview' ? '预览' : S.phase === 'retest' ? '复测' : S.practice ? '练习' : '学习';
+    const meta = '<div class="row"><div class="meta"><span>' + label + ' ' + (S.i + 1) + '/' + S.queue.length + '</span>' +
+      (c.kind === 'preview' ? '' : '<span class="tag">' + (c.dir === 'read' ? '认读' : '听音') + '</span>') +
+      '<span class="tag">' + (c.isNew || c.kind === 'preview' ? '新组 ' : '') + ja(g.label) + '</span>' +
+      (st ? '<span class="tag">' + st.box + '级</span>' : '') + (c.kind === 'preview' || S.practice ? '<span class="tag">不计进度</span>' : '') + '</div>' +
+      '<button class="small" data-act="quit">结束</button></div>' +
+      (S.phase === 'retest' && S.i === 0 ? '<div class="warn">复测本次答错的假名（不影响进度）</div>' : '');
+    let body;
+    if (c.kind === 'preview') {
+      const more = S.queue[S.i + 1] && S.queue[S.i + 1].kind === 'preview';
+      body = '<div class="stage"><div class="kbig" lang="ja">' + esc(it.kana) + '</div>' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' +
+        '<div class="btns"><button class="pri go" data-act="knext">' + (more ? '下一个' : '开始认读') + '</button></div>' + kbd('<kbd>空格</kbd> ' + (more ? '下一个' : '开始认读') + ' · <kbd>R</kbd> 朗读');
+    } else if (c.dir === 'read') {
+      body = '<div class="stage"><div class="kbig" lang="ja">' + esc(it.kana) + '</div>' +
+        (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' : '<p class="hint">先在心里读出来，再看答案</p>') + '</div>' +
+        (S.revealed
+          ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 读错了</button><button class="ok" data-act="grade" data-ok="1">✓ 读对了</button></div>' + kbd('<kbd>←</kbd> 读错了 · <kbd>→</kbd> 读对了 · <kbd>R</kbd> 朗读')
+          : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案'));
+    } else {
+      if (!c.opts) c.opts = shuffle([it].concat(KanaCore.distractors(it, kUnlocked())));
+      const p = S.picked;
+      const opts = c.opts.map((o, k) => '<button class="opt kopt' + (p == null ? '' : o === it ? ' right' : k === p ? ' wrongpick' : '') + '" data-act="kpick" data-k="' + k + '" lang="ja"' +
+        (p == null ? '' : ' disabled') + '>' + esc(o.kana) + '</button>').join('');
+      body = '<div class="center" style="margin:20px 0 4px"><button class="pri go" data-act="say" data-id="' + esc(it.id) + '">' + icon('say') + '播放 / 再听一遍</button></div>' +
+        (noJaVoice() ? '<div class="hint">提示：' + esc(it.romaji) + '</div>' : '') +
+        '<div class="opts">' + opts + '</div>' +
+        (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听')
+          : '<div class="res ' + (c.opts[p] === it ? 'y">✓ 正确' : 'n">✗ 不对') + '：' + ja(it.kana) + (showRomaji() ? ' ' + esc(it.romaji) : '') + '</div>' +
+            '<div class="btns"><button class="pri go" data-act="knext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题'));
+    }
+    show('<div class="session"><div class="card">' + meta + body + '</div></div>');
+  }
+  function kSummary(s) {
+    const t = today(), ng = KanaCore.pickNewGroups(kana.cards, kUnlocked(), kana.groupLog, t), used = KanaCore.newGroupsUsed(kana.groupLog, t);
+    // 平/片假名拗音最后一组学完后，引导去看规则卡
+    const rule = s.newGroup != null && (s.newGroup === KanaCore.RULE_AFTER.h || s.newGroup === KanaCore.RULE_AFTER.k) &&
+      KanaCore.groupStats(s.newGroup, kana.cards).started === KG[s.newGroup].items.length;
+    const more = !s.practice && ng.length;
+    show('<div class="card"><h2>本次结束</h2>' +
+      '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + (s.practice ? '（不计进度）' : '') + '</p>' +
+      (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
+      '<p class="muted">' + (KanaCore.taskDone(kana, t) ? '今日假名任务已完成。' : '今日假名任务还未完成，可以继续。') + '</p>' +
+      '<div class="btns">' + (rule ? '<button class="pri" data-act="krules">下一步：看规则卡</button>' : '') +
+      (more ? '<button' + (rule ? '' : ' class="pri"') + ' data-act="kstart">继续：' + ja(KG[ng[0]].label) + '（今日新组 ' + used + '/' + GPD + '）</button>' : '') +
+      '<button' + (rule || more ? '' : ' class="pri"') + ' data-act="khome">返回假名首页</button></div></div>');
+  }
+  function kRules() {
+    S = null; views.kana = kRules;
+    const sec = sc => KanaCore.RULES.filter(r => r.script === sc).map(r =>
+      '<h3>' + esc(r.title) + '</h3><p class="muted" style="margin:0">' + esc(r.text) + '</p><div class="list">' + KanaCore.ruleExamples(r, words).map(wordRow).join('') + '</div>').join('');
+    show('<div class="card"><div class="row"><h2 style="margin:0">规则卡</h2><button class="small" data-act="khome">返回</button></div>' +
+      '<p class="muted">说明配单词表里的例词，点“朗读”听发音。只供阅读，不计进度。</p>' +
+      '<h2>平假名 <small class="muted">（学完拗音之后）</small></h2>' + sec('h') +
+      '<h2>片假名 <small class="muted">（学完片假名拗音之后）</small></h2>' + sec('k') + '</div>');
+  }
+
+  document.getElementById('tabs').innerHTML =
+    '<button data-act="tab" data-tab="vocab">' + icon('browse') + '<span>单词</span></button>' +
+    '<button data-act="tab" data-tab="kana">' + icon('grid') + '<span>假名</span></button>';
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); // 点遮罩关闭
+  document.getElementById('gear').innerHTML = icon('gear');
+  goHome();
+  scheduleSync(0); // 打开时拉取
+})();
+</script>
+</body>
+</html>

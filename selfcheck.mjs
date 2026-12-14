@@ -1,0 +1,478 @@
+// 自检：node selfcheck.mjs   （无依赖；从 index.html 抽出 <script id="core"> 与单词数据块测试）
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const coreSrc = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const vocab = html.match(/<script type="text\/plain" id="vocab">\n([\s\S]*?)<\/script>/)[1];
+const Core = new Function(coreSrc + '\nreturn Core;')();
+
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log('  ok  ' + name); };
+
+// ---- 数据块与源文件一致 ----
+const src = fs.readFileSync(path.join(dir, 'vocab-L1-25.md'), 'utf8');
+t('embedded vocab block == vocab-L1-25.md (verbatim)', () => assert.equal(vocab.trim(), src.trim()));
+
+// ---- 解析 ----
+const { words, skipped } = Core.parseVocab(vocab);
+const per = {};
+for (const w of words) per[w.lesson] = (per[w.lesson] || 0) + 1;
+// 期望值 = 源文件中每个「## 第N课」下含「：」的非空行数（独立计数，不经过解析器）
+const expect = {};
+let cur = 0;
+for (const line of src.split(/\r?\n/)) {
+  const h = line.match(/^## 第(\d+)课/);
+  if (h) { cur = +h[1]; continue; }
+  if (line.startsWith('#')) { cur = 0; continue; }
+  if (cur && line.includes('：')) expect[cur] = (expect[cur] || 0) + 1;
+}
+console.log('\nParsed per lesson: ' + Object.entries(per).map(([l, c]) => 'L' + l + '=' + c).join(' '));
+console.log('Total parsed: ' + words.length + '   skipped lines: ' + skipped.length);
+skipped.forEach(s => console.log('  SKIPPED: ' + s));
+const nonKana = words.filter(w => !w.kanaReading);
+console.log('Entries whose reading is not pure kana (no reading given in data): ' + nonKana.length);
+nonKana.forEach(w => console.log('  L' + w.lesson + ' ' + w.raw));
+console.log('');
+
+t('25 lessons, counts match independent line count', () => {
+  assert.deepEqual(Object.keys(per).map(Number), Array.from({ length: 25 }, (_, i) => i + 1));
+  assert.deepEqual(per, expect);
+  assert.equal(skipped.length, 0);
+});
+t('ids unique', () => assert.equal(new Set(words.map(w => w.id)).size, words.length));
+t('置信度说明 section not parsed', () => assert.ok(!words.some(w => /置信度|第1~9课|高置信度/.test(w.raw))));
+
+const find = (lesson, raw) => { const w = words.find(x => x.lesson === lesson && x.raw === raw); assert.ok(w, 'missing ' + raw); return w; };
+t('kanji + reading', () => { const w = find(1, '私（わたし）：我'); assert.equal(w.base, '私'); assert.equal(w.reading, 'わたし'); assert.equal(w.meaning, '我'); assert.equal(w.id, '1|私|わたし'); });
+t('pure kana, no reading -> reading = word', () => {
+  assert.equal(find(1, 'あなた：你').reading, 'あなた');
+  const e = find(1, 'エンジニア：工程师'); assert.equal(e.reading, 'エンジニア'); assert.deepEqual(e.notes, []);
+});
+t('〜さん', () => { const w = find(1, '〜さん：〜先生/女士'); assert.equal(w.reading, '〜さん'); assert.deepEqual(w.alts, ['さん']); assert.equal(w.speech, 'さん'); });
+t('もし（〜たら） -> note, not reading', () => { const w = find(25, 'もし（〜たら）：如果〜'); assert.equal(w.base, 'もし'); assert.equal(w.reading, 'もし'); assert.deepEqual(w.notes, ['〜たら']); assert.equal(w.display, 'もし（〜たら）'); });
+t('静か（しずか）（な） -> reading + note', () => { const w = find(8, '静か（しずか）（な）：安静'); assert.equal(w.reading, 'しずか'); assert.deepEqual(w.notes, ['な']); });
+t('ハンサム（な） / かけます（でんわを〜） -> notes', () => {
+  assert.deepEqual(find(8, 'ハンサム（な）：英俊').notes, ['な']);
+  const k = find(7, 'かけます（でんわを〜）：打（电话）'); assert.equal(k.reading, 'かけます'); assert.deepEqual(k.notes, ['でんわを〜']);
+});
+t('出ます（でます）（おつりが） -> first kana paren is reading', () => { const w = find(23, '出ます（でます）（おつりが）：出来、找（零钱）'); assert.equal(w.reading, 'でます'); assert.deepEqual(w.notes, ['おつりが']); });
+t('休みます（やすみます）（会社を） distinct id from 休みます', () => { const w = find(11, '休みます（やすみます）（会社を）：请假'); assert.equal(w.display, '休みます（会社を）'); });
+t('alternatives with ／', () => {
+  assert.deepEqual(find(4, '〜分（〜ふん／〜ぷん）：〜分').alts, ['ふん', 'ぷん']);
+  assert.deepEqual(find(8, 'いい／よい：好').alts, ['いい', 'よい']);
+});
+t('Latin/digit base with reading', () => { assert.equal(find(6, 'CD（シーディー）：CD').reading, 'シーディー'); assert.equal(find(5, '1日（ついたち）：1号').reading, 'ついたち'); });
+t('meaning containing parens kept whole', () => assert.equal(find(4, '半（はん）：半（点）').meaning, '半（点）'));
+t('synthetic edge lines', () => {
+  const r = Core.parseVocab('# t\nfoo：bar\n## 第3课\n本（ほん）：书\n\n没有冒号的行\n：缺写法\n---\n## 置信度说明\n- **第1~9课**：高置信度\n');
+  assert.equal(r.words.length, 1);
+  assert.deepEqual(r.skipped, ['没有冒号的行', '：缺写法']);
+  const d = Core.parseVocab('## 第1课\nどうも：谢谢\nどうも：谢谢\n');
+  assert.deepEqual(d.words.map(w => w.id), ['1|どうも|どうも', '1|どうも|どうも|2']);
+});
+
+// ---- 假名比对 ----
+t('normKana: spaces, full/half width, 〜, punctuation', () => {
+  const w = find(1, '私（わたし）：我');
+  assert.ok(Core.checkSpelling(' わ た し ', w));
+  assert.ok(Core.checkSpelling('わ　たし', w)); // 全角空格
+  assert.ok(!Core.checkSpelling('わたい', w));
+  assert.ok(!Core.checkSpelling('   ', w));
+  assert.ok(Core.checkSpelling('ｴﾝｼﾞﾆｱ', find(1, 'エンジニア：工程师'))); // 半角片假名
+  assert.ok(Core.checkSpelling('ｼｰﾃﾞｨｰ', find(6, 'CD（シーディー）：CD'))); // 半角浊点合成
+  assert.ok(Core.checkSpelling('ぷん', find(4, '〜分（〜ふん／〜ぷん）：〜分')));
+  assert.ok(Core.checkSpelling('〜さん', find(1, '〜さん：〜先生/女士')));
+  assert.ok(Core.checkSpelling('あれ?', find(14, 'あれ？：咦？')));
+  assert.equal(Core.normKana('ＡＢｃ　１２'), 'ABc12');
+});
+
+// ---- Leitner ----
+t('grade: promote 1→5 with 1/3/7/14/30-day intervals, cap at 5', () => {
+  assert.deepEqual(Core.INTERVALS.slice(1), [1, 3, 7, 14, 30]);
+  let s = Core.grade(undefined, true, 100);
+  assert.deepEqual([s.box, s.due], [2, 103]);
+  s = Core.grade(s, true, 103); assert.deepEqual([s.box, s.due], [3, 110]);
+  s = Core.grade(s, true, 110); assert.deepEqual([s.box, s.due], [4, 124]);
+  s = Core.grade(s, true, 124); assert.deepEqual([s.box, s.due], [5, 154]);
+  s = Core.grade(s, true, 154); assert.deepEqual([s.box, s.due], [5, 184]);
+  assert.deepEqual([s.ok, s.ng], [5, 0]);
+});
+t('grade: wrong → box 1, due tomorrow, counts', () => {
+  const s = Core.grade({ box: 4, due: 50, ok: 3, ng: 0, lastOk: true }, false, 50);
+  assert.deepEqual([s.box, s.due, s.ok, s.ng, s.lastOk], [1, 51, 3, 1, false]);
+  const f = Core.grade(undefined, false, 10); assert.deepEqual([f.box, f.due], [1, 11]);
+});
+t('isDue / dayNum', () => {
+  assert.ok(Core.isDue({ due: 5 }, 5)); assert.ok(Core.isDue({ due: 4 }, 5)); assert.ok(!Core.isDue({ due: 6 }, 5)); assert.ok(!Core.isDue(undefined, 5));
+  assert.equal(Core.dayNum(new Date(2026, 0, 2, 23, 59)) - Core.dayNum(new Date(2026, 0, 1, 0, 1)), 1);
+  assert.equal(Core.dayStr(Core.dayNum(new Date(2026, 11, 14, 15, 0))), '2026-12-14');
+});
+t('applyAnswer: separate directions, zhja opens day after first jazh correct, mastered rule', () => {
+  const st = Core.blankState(), w = words[0];
+  Core.applyAnswer(st, w, 'jazh', false, 200);
+  assert.equal(st.cards[w.id].zhja, undefined);
+  Core.applyAnswer(st, w, 'jazh', true, 201);
+  assert.deepEqual([st.cards[w.id].jazh.box, st.cards[w.id].zhja.box, st.cards[w.id].zhja.due], [2, 1, 202]);
+  assert.deepEqual(st.newLog, { day: 200, ids: [w.id] }); // 只在第一次接触时计为新词
+  const c = st.cards[w.id];
+  for (let d = 0; d < 4; d++) Core.applyAnswer(st, w, 'zhja', true, 300 + d);
+  assert.equal(c.zhja.box, 5); assert.equal(c.jazh.box, 2); // 两个方向互不影响
+  assert.ok(Core.isMastered(c));
+  Core.applyAnswer(st, w, 'zhja', false, 400); assert.ok(!Core.isMastered(c));
+  assert.ok(!Core.isMastered({ jazh: { box: 5 }, zhja: { box: 4, lastOk: true } }));
+});
+
+// ---- 解锁 ----
+t('unlock: L1 only at start; L2 at ≥80% of L1 jazh box≥2; sticky highWater', () => {
+  assert.deepEqual(Core.unlockedLessons(words, {}, 0), [1]);
+  const l1 = words.filter(w => w.lesson === 1), need = Math.ceil(l1.length * 0.8);
+  const cards = {};
+  l1.slice(0, need - 1).forEach(w => { cards[w.id] = { jazh: { box: 2, due: 0 } }; });
+  assert.deepEqual(Core.unlockedLessons(words, cards, 0), [1], (need - 1) + '/' + l1.length + ' should stay locked');
+  cards[l1[need - 1].id] = { jazh: { box: 1, due: 0 } };
+  assert.deepEqual(Core.unlockedLessons(words, cards, 0), [1], 'box 1 does not count');
+  cards[l1[need - 1].id].jazh.box = 3;
+  assert.deepEqual(Core.unlockedLessons(words, cards, 0), [1, 2], need + '/' + l1.length + ' unlocks L2');
+  assert.deepEqual(Core.unlockedLessons(words, {}, 3), [1, 2, 3], 'highWater keeps unlocked');
+  assert.deepEqual(Core.unlockedLessons(words, {}, 3).length, 3);
+});
+
+// ---- 每日新词上限 ----
+t('new-word cap 12/day, resets next day, only unlocked lessons', () => {
+  assert.equal(Core.NEW_PER_DAY, 12);
+  let p = Core.pickNew(words, {}, [1], { day: 0, ids: [] }, 500);
+  assert.equal(p.length, 12); assert.ok(p.every(w => w.lesson === 1));
+  const st = Core.blankState();
+  p.slice(0, 5).forEach(w => Core.applyAnswer(st, w, 'jazh', true, 500));
+  assert.equal(Core.newUsed(st.newLog, 500), 5);
+  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 500).length, 7);
+  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 501).length, 12);
+  assert.ok(!Core.pickNew(words, st.cards, [1], st.newLog, 501).some(w => st.cards[w.id]));
+  // 一课只剩少量新词时不跨入未解锁课
+  const all1 = {}; words.filter(w => w.lesson === 1).slice(3).forEach(w => { all1[w.id] = { jazh: { box: 1, due: 999 } }; });
+  assert.equal(Core.pickNew(words, all1, [1], null, 500).length, 3);
+});
+t('taskDone: due reviewed + new quota used', () => {
+  const st = Core.blankState();
+  assert.ok(!Core.taskDone(words, st, 600));
+  words.filter(w => w.lesson === 1).slice(0, 12).forEach(w => Core.applyAnswer(st, w, 'jazh', true, 600));
+  assert.ok(Core.taskDone(words, st, 600));
+  assert.ok(!Core.taskDone(words, st, 601), 'zhja due next day');
+});
+t('sanitizeState rejects junk, keeps valid', () => {
+  assert.throws(() => Core.sanitizeState({}));
+  const s = Core.sanitizeState({ cards: { a: { jazh: { box: 3, due: 10, ok: 2, ng: 1, lastOk: true } }, b: { jazh: { box: 9, due: 1 } }, c: null }, newLog: { day: 5, ids: ['a', 3] }, highWater: 2 });
+  assert.deepEqual(Object.keys(s.cards), ['a']);
+  assert.deepEqual(s.newLog, { day: 5, ids: ['a'] });
+  assert.equal(s.highWater, 2);
+});
+
+// ================= 假名模块（research-kana-module.md §5.9） =================
+const kanaSrc = html.match(/<script id="kana-core">([\s\S]*?)<\/script>/)[1];
+const K = new Function('Core', kanaSrc + '\nreturn KanaCore;')(Core);
+const kid = id => { const it = K.BY_ID.get(id); assert.ok(it, 'missing ' + id); return it; };
+const count = (script, kind) => K.ITEMS.filter(i => i.script === script && i.kind === kind).length;
+// 测试用：把一组的假名认读设到指定级别
+const setRead = (cards, g, nReady, box = 2) => K.GROUPS[g].items.forEach((it, i) => { cards[it.id] = { read: { box: i < nReady ? box : 1, due: 0, ok: 0, ng: 0, lastOk: null } }; });
+const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647; // 可复现的伪随机
+console.log('\nKana: ' + K.ITEMS.length + ' items in ' + K.GROUPS.length + ' groups');
+
+t('kana counts: seion 46 / daku 25 / yoon 33 per script, katakana ext 6, 214 total, ids unique', () => {
+  for (const s of ['h', 'k']) assert.deepEqual([count(s, 'seion'), count(s, 'daku'), count(s, 'yoon')], [46, 25, 33], s);
+  assert.equal(count('k', 'ext'), 6); assert.equal(count('h', 'ext'), 0);
+  assert.equal(K.ITEMS.length, 214);
+  assert.equal(new Set(K.ITEMS.map(i => i.id)).size, 214);
+  assert.deepEqual(K.ITEMS.filter(i => i.kind === 'ext').map(i => i.kana), ['ファ', 'フィ', 'フェ', 'フォ', 'ティ', 'ディ']);
+});
+t('katakana derived from hiragana (+0x60) equals expected strings', () => {
+  const k = kind => K.ITEMS.filter(i => i.script === 'k' && i.kind === kind).map(i => i.kana).join('');
+  assert.equal(k('seion'), 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン');
+  assert.equal(k('daku'), 'ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ');
+  assert.equal(k('yoon'), 'キャキュキョギャギュギョシャシュショジャジュジョチャチュチョニャニュニョヒャヒュヒョビャビュビョピャピュピョミャミュミョリャリュリョ');
+  assert.equal(K.toKata('かをんゃ'), 'カヲンャ');
+  for (const it of K.ITEMS.filter(i => i.script === 'h')) assert.equal(K.counterpart(it).kana, K.toKata(it.kana));
+});
+t('Hepburn romaji (を=o, ぢ/づ=ji/zu) and origins', () => {
+  const ro = s => [...s].map(c => kid('h:' + c).romaji).join(' ');
+  assert.equal(ro('しちつふじぢずづをん'), 'shi chi tsu fu ji ji zu zu o n');
+  assert.deepEqual(['h:しゃ', 'h:ちょ', 'h:じゅ', 'k:ティ', 'k:ファ'].map(i => kid(i).romaji), ['sha', 'cho', 'ju', 'ti', 'fa']);
+  assert.equal(K.ITEMS.filter(i => i.kind === 'seion' && i.origin).length, 46 + 45); // ン 无字源
+  assert.equal(kid('h:あ').origin, '安'); assert.equal(kid('k:カ').origin, '加'); assert.equal(kid('h:お').originSimp, '于');
+  assert.deepEqual(K.ITEMS.filter(i => i.disputed).map(i => i.kana), ['つ', 'キ', 'ケ', 'ツ', 'ト', 'ユ', 'ワ']);
+  assert.equal(kid('k:ン').origin, null);
+});
+t('group order and count (41 = 10+5+5 per script + ext 1; yoon 6/6/6/9/6)', () => {
+  assert.equal(K.GROUPS.length, 41);
+  const seq = K.GROUPS.map(g => g.script + ':' + g.kind);
+  const run = (s, kind, n) => Array(n).fill(s + ':' + kind);
+  assert.deepEqual(seq, [].concat(run('h', 'seion', 10), run('h', 'daku', 5), run('h', 'yoon', 5), run('k', 'seion', 10), run('k', 'daku', 5), run('k', 'yoon', 5), run('k', 'ext', 1)));
+  assert.deepEqual(K.GROUPS.slice(0, 10).map(g => g.label), ['あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行']);
+  assert.deepEqual(K.GROUPS[9].items.map(i => i.kana), ['わ', 'を', 'ん']);
+  assert.deepEqual(K.GROUPS.slice(15, 20).map(g => g.items.length), [6, 6, 6, 9, 6]);
+  assert.deepEqual(K.GROUPS[18].items.map(i => i.kana).join(''), 'ひゃひゅひょびゃびゅびょぴゃぴゅぴょ');
+  assert.equal(K.GROUPS.reduce((a, g) => a + g.items.length, 0), 214);
+  assert.ok(K.ITEMS.every(i => K.GROUPS[i.group].items.includes(i)));
+  assert.deepEqual(K.RULE_AFTER, { h: 19, k: 39 });
+});
+t('unlock: group 0 only at start; ≥80% read box≥2 (5→4, 3→3, 6→5, 9→8); box 1 not counted; highWater sticky', () => {
+  assert.deepEqual(K.unlockedGroups({}, 0), [0]);
+  for (const [g, need] of [[0, 4], [7, 3], [15, 5], [18, 8]]) {
+    assert.equal(K.groupStats(g, {}).need, need);
+    const cards = {};
+    setRead(cards, g, need - 1); assert.ok(!K.groupReady(g, cards), g + ': ' + (need - 1) + ' not enough');
+    setRead(cards, g, need); assert.ok(K.groupReady(g, cards), g + ': ' + need + ' enough');
+  }
+  const cards = {}; setRead(cards, 0, 5, 1); assert.deepEqual(K.unlockedGroups(cards, 0), [0], 'box 1 does not count');
+  setRead(cards, 0, 4); assert.deepEqual(K.unlockedGroups(cards, 0), [0, 1]);
+  assert.deepEqual(K.unlockedGroups({}, 3), [0, 1, 2, 3], 'highWater keeps unlocked');
+  assert.equal(K.sanitize({ cards: {}, highWater: 3 }).highWater, 3);
+});
+t('new groups: max 3 per day, resets next day, a started group continues without using the quota', () => {
+  assert.equal(K.GROUPS_PER_DAY, 3);
+  const st = K.blankState(), day = 700;
+  const learn = g => K.GROUPS[g].items.forEach(it => K.apply(st, it, 'read', true, day));
+  for (let i = 0; i < 3; i++) {
+    const ng = K.pickNewGroups(st.cards, K.unlockedGroups(st.cards, st.highWater), st.groupLog, day);
+    assert.deepEqual(ng, [i]); learn(ng[0]);
+  }
+  assert.equal(K.newGroupsUsed(st.groupLog, day), 3);
+  assert.deepEqual(K.unlockedGroups(st.cards, 0), [0, 1, 2, 3], 'group 3 is unlocked …');
+  assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3], st.groupLog, day), [], '… but the daily cap is used up');
+  assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3], st.groupLog, day + 1), [3]);
+  // 第二天学了一半的组，第三天继续时不占额度
+  K.apply(st, K.GROUPS[3].items[0], 'read', true, day + 1);
+  assert.equal(K.newGroupsUsed(st.groupLog, day + 1), 1);
+  K.apply(st, K.GROUPS[3].items[1], 'read', false, day + 2);
+  assert.equal(K.newGroupsUsed(st.groupLog, day + 2), 0, 'continuing a started group is free');
+  assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3, 4, 5, 6], st.groupLog, day + 2), [3, 4, 5, 6]);
+});
+t('kana directions: listen opens the day after first correct read; independent; mastered = listen box 5 + last ok', () => {
+  const st = K.blankState(), it = kid('h:か');
+  K.apply(st, it, 'read', false, 800); assert.equal(st.cards[it.id].listen, undefined);
+  K.apply(st, it, 'read', true, 801);
+  assert.deepEqual([st.cards[it.id].read.box, st.cards[it.id].listen.box, st.cards[it.id].listen.due], [2, 1, 802]);
+  assert.equal(K.dueCards(st.cards, 801).length, 0); assert.deepEqual(K.dueCards(st.cards, 802).map(d => d.dir), ['listen']);
+  for (let d = 0; d < 4; d++) K.apply(st, it, 'listen', true, 900 + d);
+  const c = st.cards[it.id];
+  assert.equal(c.listen.box, 5); assert.equal(c.read.box, 2); assert.ok(K.isMastered(c)); assert.equal(K.level(c), 2);
+  K.apply(st, it, 'listen', false, 950); assert.ok(!K.isMastered(c)); assert.equal(K.level(c), 1);
+  assert.ok(!K.isMastered({ read: { box: 5 }, listen: { box: 4, lastOk: true } }));
+  assert.equal(K.level(undefined), 0);
+});
+t('distractors: 3, no target, same script, unlocked only, no homophones (じ/ぢ ず/づ お/を), confusables and voicing first', () => {
+  const all = K.GROUPS.map(g => g.index), r = rng(42);
+  for (let rep = 0; rep < 20; rep++) for (const it of K.ITEMS) {
+    for (const u of [all, all.slice(0, it.group + 1)]) {
+      const d = K.distractors(it, u, r), opts = [it].concat(d);
+      assert.equal(d.length, 3, it.id);
+      assert.ok(!d.includes(it));
+      assert.ok(d.every(o => o.script === it.script && u.includes(o.group)), it.id);
+      assert.equal(new Set(opts.map(o => o.romaji)).size, 4, 'homophone in ' + opts.map(o => o.kana).join(''));
+    }
+  }
+  for (let rep = 0; rep < 20; rep++) {
+    assert.ok(!K.distractors(kid('h:じ'), all, r).some(o => o.kana === 'ぢ'));
+    assert.ok(!K.distractors(kid('h:づ'), all, r).some(o => o.kana === 'ず'));
+    assert.ok(!K.distractors(kid('h:お'), all, r).some(o => o.kana === 'を'));
+    assert.ok(!K.distractors(kid('k:ヲ'), all, r).some(o => o.kana === 'オ'));
+    assert.ok(K.distractors(kid('k:シ'), all, r).some(o => o.kana === 'ツ'), 'シ gets ツ');
+    assert.ok(K.distractors(kid('h:か'), all, r).some(o => o.kana === 'が'), 'か gets が (voicing pair)');
+    assert.equal(K.distractors(kid('h:ぱ'), all, r).filter(o => o.kana === 'は' || o.kana === 'ば').length, 2, 'ぱ gets は and ば');
+  }
+  // 只解锁了 あ行 时，干扰项只能来自 あ行
+  assert.ok(K.distractors(kid('h:お'), [0], r).every(o => 'あいうえ'.includes(o.kana)));
+  assert.equal(K.confusablesOf(kid('h:ね')).map(o => o.kana).join(''), 'れわ');
+});
+t('example words come from the vocab list, earliest lesson, not inside a yoon; rule cards have examples', () => {
+  for (const it of K.ITEMS) for (const w of K.examples(it, words, 2)) assert.ok(w.reading.includes(it.kana), it.id + ' ' + w.reading);
+  assert.ok(K.examples(kid('h:し'), words, 5).every(w => /し(?![ゃゅょ])/.test(w.reading)));
+  assert.equal(K.examples(kid('k:ティ'), words, 1)[0].reading, 'パーティー');
+  assert.equal(K.examples(kid('h:か'), words, 1)[0].lesson, 1);
+  for (const r of K.RULES) {
+    const ex = K.ruleExamples(r, words);
+    assert.ok(ex.length >= 3, r.id + ' has ' + ex.length);
+    if (r.mark.length === 1) assert.ok(ex.every(w => w.reading.includes(r.mark)), r.id);
+  }
+  assert.ok(K.hasLongVowel('せんせい') && K.hasLongVowel('おかあさん') && K.hasLongVowel('きょうし') && !K.hasLongVowel('かいしゃ'));
+});
+t('kana taskDone: due reviewed + new-group quota used', () => {
+  const st = K.blankState();
+  assert.ok(!K.taskDone(st, 1000));
+  for (const g of [0, 1, 2]) K.GROUPS[g].items.forEach(it => K.apply(st, it, 'read', true, 1000));
+  assert.ok(K.taskDone(st, 1000));
+  assert.ok(!K.taskDone(st, 1001), 'reviews due next day');
+});
+t('kana storage: own key, sanitize rejects unknown ids / bad boxes, backup round-trip, old vocab-only backup leaves kana alone', () => {
+  assert.equal(K.KEY, 'minna-kana-v1'); assert.notEqual(K.KEY, 'minna-srs-v1');
+  assert.throws(() => K.sanitize({}));
+  const s = K.sanitize({ cards: { 'h:か': { read: { box: 3, due: 10, ok: 2, ng: 1, lastOk: true } }, 'h:ゐ': { read: { box: 2, due: 1 } }, 'h:き': { read: { box: 0, due: 1 }, listen: { box: 6, due: 1 } }, '1|私|わたし': { jazh: { box: 2, due: 1 } } },
+    groupLog: { day: 5, groups: [0, 99, 'x'] }, highWater: 999, prefs: { romaji: false } });
+  assert.deepEqual(Object.keys(s.cards), ['h:か']);
+  assert.deepEqual(s.groupLog, { day: 5, groups: [0] });
+  assert.equal(s.highWater, 40); assert.equal(s.prefs.romaji, false);
+  assert.equal(K.blankState().prefs.romaji, true);
+  const vocab = Core.blankState(); Core.applyAnswer(vocab, words[0], 'jazh', true, 10);
+  const kana = K.blankState(); K.apply(kana, kid('h:あ'), 'read', true, 10);
+  const vocabBefore = JSON.stringify(vocab);
+  const file = JSON.parse(JSON.stringify(K.buildBackup(vocab, kana, '2026-12-14T00:00:00Z')));
+  assert.equal(JSON.stringify(vocab), vocabBefore, 'kana answers never touch vocab state');
+  assert.deepEqual(Object.keys(file), ['app', 'exported', 'state', 'kana']);
+  const back = K.parseBackup(file, K.blankState());
+  assert.ok(back.hasKana); assert.deepEqual(back.kana, kana); assert.deepEqual(back.state, Core.sanitizeState(vocab));
+  const mine = K.blankState(); K.apply(mine, kid('k:ア'), 'read', true, 20);
+  const old = K.parseBackup({ app: 'minna-srs', exported: 'x', state: vocab }, mine);
+  assert.ok(!old.hasKana); assert.equal(old.kana, mine, 'old backup: kana progress unchanged');
+  assert.deepEqual(Object.keys(old.state.cards), [words[0].id]);
+  assert.equal(K.parseBackup({ cards: vocab.cards }, mine).kana, mine, 'bare state object also accepted');
+  assert.throws(() => K.parseBackup({ state: vocab, kana: { nope: 1 } }, mine));
+});
+
+// ================= v3：发音 / 同步合并 / 自加单词 =================
+t('pickVoice: Apple ja-JP local > other ja-JP (local first) > ja > none', () => {
+  const v = (name, lang, local, uri) => ({ name, lang, localService: !!local, voiceURI: uri || name });
+  const apple = v('Kyoko', 'ja-JP', true, 'com.apple.voice.compact.ja-JP.Kyoko');
+  const appleRemote = v('O-ren', 'ja-JP', false);
+  const google = v('Google 日本語', 'ja-JP', false), localJa = v('Microsoft Haruka', 'ja-JP', true), jaOnly = v('Generic', 'ja', true), en = v('Samantha', 'en-US', true);
+  assert.equal(Core.pickVoice([en, jaOnly, google, localJa, apple]), apple);
+  assert.equal(Core.pickVoice([en, jaOnly, google, appleRemote]), appleRemote, 'Apple name without com.apple uri still counts');
+  assert.equal(Core.pickVoice([en, jaOnly, google, localJa]), localJa, 'local ja-JP beats remote ja-JP');
+  assert.equal(Core.pickVoice([en, jaOnly, google]), google, 'ja-JP beats bare ja');
+  assert.equal(Core.pickVoice([en, jaOnly]), jaOnly);
+  assert.equal(Core.pickVoice([en, v('Otoya', 'ja_JP', true)]).name, 'Otoya', 'Android-style ja_JP');
+  assert.equal(Core.pickVoice([en, v('Javanese', 'jv-ID', true)]), null);
+  assert.equal(Core.pickVoice([]), null); assert.equal(Core.pickVoice(undefined), null);
+});
+t('records get t (ms) on answer; auto-opened direction has t=0; sanitize keeps t, old records → t=0', () => {
+  const st = Core.blankState(), w = words[1];
+  Core.applyAnswer(st, w, 'jazh', true, 10, 1234);
+  assert.equal(st.cards[w.id].jazh.t, 1234); assert.equal(st.cards[w.id].zhja.t, 0);
+  const ks = K.blankState(); K.apply(ks, kid('h:い'), 'read', true, 10, 99);
+  assert.deepEqual([ks.cards['h:い'].read.t, ks.cards['h:い'].listen.t], [99, 0]);
+  assert.equal(Core.sanitizeState({ cards: { a: { jazh: { box: 2, due: 5 } } } }).cards.a.jazh.t, 0);
+  assert.equal(Core.sanitizeState(st).cards[w.id].jazh.t, 1234);
+});
+const rec = (box, t) => (t === undefined ? { box, due: 1, ok: 0, ng: 0, lastOk: null } : { box, due: 1, ok: 0, ng: 0, lastOk: null, t });
+t('merge: newer t wins per word per direction; missing t = 0; tie keeps local; union of words', () => {
+  const L = Core.sanitizeState({ cards: { a: { jazh: rec(3, 200), zhja: rec(2, 100) }, b: { jazh: rec(4) }, c: { jazh: rec(1, 50) }, onlyL: { jazh: rec(2, 5) } } });
+  const R = Core.sanitizeState({ cards: { a: { jazh: rec(1, 150), zhja: rec(5, 300) }, b: { jazh: rec(2, 1) }, c: { jazh: rec(4, 50) }, onlyR: { zhja: rec(3, 7) } } });
+  const m = Core.mergeState(L, R);
+  assert.deepEqual([m.cards.a.jazh.box, m.cards.a.zhja.box], [3, 5], 'per direction');
+  assert.equal(m.cards.b.jazh.box, 2, 'local without t counts as 0');
+  assert.equal(m.cards.c.jazh.box, 1, 'tie keeps local');
+  assert.deepEqual(Object.keys(m.cards).sort(), ['a', 'b', 'c', 'onlyL', 'onlyR']);
+  assert.deepEqual(Core.sanitizeState(m), m, 'result is a valid state');
+});
+t('merge: newLog per day (later day wins, same day = union ≥ max), highWater max, prefs local', () => {
+  const L = Object.assign(Core.blankState(), { newLog: { day: 9, ids: ['a', 'b'] }, highWater: 3, prefs: { spellSelf: true } });
+  const R = Object.assign(Core.blankState(), { newLog: { day: 9, ids: ['b', 'c', 'd'] }, highWater: 5, prefs: { spellSelf: false } });
+  const m = Core.mergeState(L, R);
+  assert.deepEqual(m.newLog, { day: 9, ids: ['a', 'b', 'c', 'd'] });
+  assert.ok(Core.newUsed(m.newLog, 9) >= Math.max(Core.newUsed(L.newLog, 9), Core.newUsed(R.newLog, 9)));
+  assert.equal(m.highWater, 5); assert.equal(m.prefs.spellSelf, true);
+  assert.deepEqual(Core.mergeState(L, Object.assign(Core.blankState(), { newLog: { day: 10, ids: ['z'] } })).newLog, { day: 10, ids: ['z'] });
+  assert.deepEqual(Core.mergeState(Object.assign(Core.blankState(), { newLog: { day: 11, ids: [] } }), R).newLog, { day: 11, ids: [] });
+  // 假名：groupLog 同理
+  const kl = Object.assign(K.blankState(), { groupLog: { day: 3, groups: [0] }, highWater: 1 }), kr = Object.assign(K.blankState(), { groupLog: { day: 3, groups: [1] }, highWater: 2 });
+  const km = K.merge(kl, kr);
+  assert.deepEqual([km.groupLog, km.highWater], [{ day: 3, groups: [0, 1] }, 2]);
+});
+t('merge: reset on one device (resetAt) drops older records instead of restoring them', () => {
+  const old = Core.sanitizeState({ cards: { a: { jazh: rec(5, 100) }, b: { jazh: rec(3, 900), zhja: rec(1, 0) } }, highWater: 7, newLog: { day: 1, ids: ['a'] } });
+  const reset = Object.assign(Core.blankState(), { resetAt: 500, highWater: 0 });
+  const m = Core.mergeState(reset, old);
+  assert.deepEqual(Object.keys(m.cards), ['b'], 'a predates reset, b studied after');
+  assert.deepEqual(Object.keys(m.cards.b).sort(), ['jazh', 'zhja'], 'placeholder t=0 kept with its word');
+  assert.deepEqual([m.highWater, m.resetAt, m.newLog.day], [0, 500, 0]);
+  assert.equal(Core.sanitizeState(m).resetAt, 500);
+  assert.deepEqual(Object.keys(Core.mergeState(old, reset).cards), ['b'], 'symmetric');
+});
+t('merge: kana cards and custom words (newer updated wins, tombstones are not resurrected)', () => {
+  const kl = K.sanitize({ cards: { 'h:か': { read: rec(2, 10) } } }), kr = K.sanitize({ cards: { 'h:か': { read: rec(4, 20) }, 'h:き': { read: rec(1, 5) } } });
+  const km = K.merge(kl, kr);
+  assert.deepEqual([km.cards['h:か'].read.box, Object.keys(km.cards).length], [4, 2]);
+  const cw = (id, base, updated, extra) => Object.assign({ id, lesson: 1, base, reading: base, meaning: 'x', created: 1, updated }, extra);
+  const lc = [cw('u:a', 'アア', 5), { id: 'u:b', deleted: true, updated: 9 }, cw('u:c', 'カカ', 3)];
+  const rc = [cw('u:a', 'イイ', 7), cw('u:b', 'ウウ', 8), cw('u:c', 'キキ', 3), cw('u:d', 'エエ', 1)];
+  const mc = Core.mergeCustom(lc, rc), by = id => mc.find(c => c.id === id);
+  assert.equal(by('u:a').base, 'イイ', 'newer remote edit wins');
+  assert.ok(by('u:b').deleted, 'local tombstone (newer) beats older remote copy');
+  assert.equal(by('u:c').base, 'カカ', 'tie keeps local');
+  assert.ok(by('u:d'), 'remote-only added');
+  assert.ok(Core.mergeCustom(rc, lc).find(c => c.id === 'u:b').deleted, 'tombstone wins from either side');
+  const b = K.mergeBackup({ state: Core.blankState(), kana: kl, custom: lc }, { state: Core.blankState(), kana: kr, custom: rc });
+  assert.deepEqual(Object.keys(b), ['state', 'kana', 'custom']);
+  assert.equal(Core.withCustom([], b.custom).length, 3, 'tombstoned word not shown');
+});
+t('custom word validation: required fields, kana-only reading, kana writing may omit reading, lesson 1-25', () => {
+  const ck = o => Core.checkCustom(Object.assign({ base: '', reading: '', meaning: '', lesson: 3 }, o), words, []);
+  let r = ck({ base: '鉛筆削り', reading: 'えんぴつけずり', meaning: '卷笔刀' });
+  assert.ok(r.ok, JSON.stringify(r.errors)); assert.deepEqual(r.value, { lesson: 3, base: '鉛筆削り', reading: 'えんぴつけずり', meaning: '卷笔刀' });
+  assert.ok(ck({ base: '鉛筆削り', reading: 'enpitsu', meaning: 'x' }).errors.reading);
+  assert.ok(ck({ base: '鉛筆削り', reading: '', meaning: 'x' }).errors.reading, 'kanji needs a reading');
+  r = ck({ base: 'ホッチキス', meaning: '订书机' }); assert.ok(r.ok); assert.equal(r.value.reading, 'ホッチキス');
+  assert.ok(ck({ base: 'ホッチキス', reading: 'ほっちきす', meaning: 'x' }).errors.reading, 'kana writing: reading must equal writing');
+  assert.equal(ck({ base: 'ﾎｯﾁｷｽ', reading: 'ﾎｯﾁｷｽ', meaning: 'x' }).ok, true, 'half-width kana reading accepted (NFKC)');
+  assert.equal(ck({ base: '鉛筆削り', reading: 'ｴﾝﾋﾟﾂ', meaning: 'x' }).value.reading, 'エンピツ');
+  assert.ok(ck({ base: '静か（な）', reading: 'しずか', meaning: 'x' }).errors.base);
+  assert.ok(ck({ base: 'あ', meaning: '' }).errors.meaning);
+  for (const lesson of [0, 26, 'x', 2.5]) assert.ok(ck({ base: 'ああ', meaning: 'x', lesson }).errors.lesson, String(lesson));
+});
+t('custom word duplicates: exact (writing+reading, same lesson) blocked; same in other lesson / same writing or reading → warning only', () => {
+  const sensei = find(1, '先生（せんせい）：老师（称呼）');
+  let r = Core.checkCustom({ base: '先生', reading: 'せんせい', meaning: '老师', lesson: 1 }, words, []);
+  assert.equal(r.dup, sensei); assert.ok(!r.ok);
+  r = Core.checkCustom({ base: '先生', reading: 'せんせい', meaning: '老师', lesson: 5 }, words, []);
+  assert.ok(r.ok && !r.dup); assert.ok(r.matches.some(m => m.w === sensei && m.sameBase && m.sameRead));
+  r = Core.checkCustom({ base: '先生', reading: 'さきお', meaning: '人名', lesson: 1 }, words, []);
+  assert.ok(r.ok); assert.ok(r.matches.some(m => m.w === sensei && m.sameBase && !m.sameRead), 'same writing');
+  r = Core.checkCustom({ base: '専制', reading: 'せんせい', meaning: '专制', lesson: 1 }, words, []);
+  assert.ok(r.ok); assert.ok(r.matches.some(m => m.w === sensei && m.sameRead && !m.sameBase), 'same reading');
+  const mine = [{ id: 'u:x1', lesson: 2, base: '卷笔刀', reading: 'けんぴつとう', meaning: 'x', created: 1, updated: 1 }];
+  r = Core.checkCustom({ base: '卷笔刀', reading: 'けんぴつとう', meaning: 'y', lesson: 2 }, words, mine);
+  assert.equal(r.dup && r.dup.id, 'u:x1', 'existing custom words checked too');
+  assert.ok(Core.checkCustom({ base: '卷笔刀', reading: 'けんぴつとう', meaning: 'y', lesson: 2 }, words, [{ id: 'u:x1', deleted: true, updated: 2 }]).ok, 'deleted word no longer blocks');
+  assert.deepEqual(Core.sanitizeCustom([mine[0], { id: 'bad', lesson: 1, base: 'a', reading: 'a', meaning: 'a', updated: 1 }, { id: 'u:x2', lesson: 99, base: 'あ', meaning: 'a', updated: 1 }, null, mine[0]]).map(c => c.id), ['u:x1']);
+});
+t('custom words join their lesson: stats, new-word order (after the lesson\'s own words), SRS', () => {
+  const c = { id: 'u:k1', lesson: 1, base: '鉛筆削り', reading: 'えんぴつけずり', meaning: '卷笔刀', created: 1, updated: 1 };
+  const all = Core.withCustom(words, [c, { id: 'u:gone', deleted: true, updated: 1 }]);
+  const l1 = words.filter(w => w.lesson === 1).length;
+  assert.equal(all.length, words.length + 1);
+  const cw = all.find(w => w.id === 'u:k1');
+  assert.ok(cw.custom); assert.equal(cw.reading, 'えんぴつけずり'); assert.deepEqual(cw.alts, ['えんぴつけずり']); assert.equal(cw.display, '鉛筆削り');
+  assert.equal(all.indexOf(cw), l1, 'placed right after lesson 1 vocab, before lesson 2');
+  assert.equal(Core.lessonStats(all, {}, 1).total, l1 + 1);
+  const st = Core.blankState();
+  Core.applyAnswer(st, cw, 'jazh', true, 50);
+  assert.equal(Core.lessonStats(all, st.cards, 1).ready, 1);
+  const cards = {}; words.filter(w => w.lesson === 1).forEach(w => { cards[w.id] = { jazh: { box: 2, due: 999 } }; });
+  assert.deepEqual(Core.pickNew(all, cards, [1], null, 60).map(w => w.id), ['u:k1'], 'custom word is the next new word once L1 vocab is started');
+  assert.ok(Core.checkSpelling('えんぴつけずり', cw));
+});
+t('backups: old vocab-only v1 file (no t), v2 file (kana, no custom) and v3 file (custom) all import', () => {
+  const v1 = { app: 'minna-srs', exported: '2026-12-01', state: { v: 1, cards: { [words[0].id]: { jazh: { box: 3, due: 20400, ok: 2, ng: 0, lastOk: true } } }, newLog: { day: 20400, ids: [words[0].id] }, highWater: 1, prefs: { spellSelf: false } } };
+  const myKana = K.blankState(), myCustom = [{ id: 'u:m', lesson: 1, base: 'ああ', reading: 'ああ', meaning: 'x', created: 1, updated: 1 }];
+  let r = K.parseBackup(v1, myKana, myCustom);
+  assert.deepEqual([r.hasKana, r.hasCustom, r.kana === myKana, r.custom === myCustom], [false, false, true, true]);
+  assert.deepEqual(r.state.cards[words[0].id].jazh, { box: 3, due: 20400, ok: 2, ng: 0, lastOk: true, t: 0 });
+  r = K.parseBackup({ app: 'minna-srs', exported: 'x', state: v1.state, kana: { v: 1, cards: { 'h:あ': { read: { box: 2, due: 1 } } } } }, myKana, myCustom);
+  assert.ok(r.hasKana && !r.hasCustom); assert.equal(r.kana.cards['h:あ'].read.t, 0);
+  const file = JSON.parse(JSON.stringify(K.buildBackup(r.state, r.kana, 'now', myCustom)));
+  assert.deepEqual(Object.keys(file), ['app', 'exported', 'state', 'kana', 'custom']);
+  assert.ok(!JSON.stringify(file).includes('token'), 'no sync token in exports');
+  r = K.parseBackup(file, K.blankState(), []);
+  assert.ok(r.hasCustom); assert.deepEqual(r.custom, myCustom);
+});
+t('UI script compiles; storage keys unchanged; token kept only under minna-sync-v1', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  new Function(ui); // 只编译不运行
+  for (const k of ["'minna-srs-v1'", "'minna-tab'", "'minna-custom-v1'", "'minna-sync-v1'"]) assert.ok(ui.includes(k), k);
+  assert.ok(!/console\.(log|info|debug)/.test(ui), 'no logging in UI');
+  assert.ok(!/payload\([^)]*sync/.test(ui) && /buildBackup\(state, kana, new Date\(\)\.toISOString\(\), custom\)/.test(ui), 'export built without sync data');
+});
+
+console.log('\nselfcheck passed: ' + n + ' checks');
