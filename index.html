@@ -1708,6 +1708,8 @@ const KanaCore = (() => {
   addGroup('k', 'ext', '外来音', [{ key: 'ext', items: EXT.map(([row, kana, romaji, col]) => ({ kana, row, col, romaji, speech: kana, origin: null, originSimp: null, disputed: false })) }]);
   const BY_ID = new Map(ITEMS.map(it => [it.id, it]));
   const BY_KANA = new Map(ITEMS.map(it => [it.kana, it]));
+  // 录音文件：一个读音一个文件（平/片假名、お/を、じ/ぢ、ず/づ 共用），相对路径在 https 和 file:// 下都能用
+  const audioPath = it => 'audio/kana/' + it.romaji + '.mp3';
   // 规则卡放在该组之后（平假名拗音最后一组 / 片假名拗音最后一组）
   const RULE_AFTER = { h: GROUPS.filter(g => g.script === 'h' && g.kind === 'yoon').pop().index, k: GROUPS.filter(g => g.script === 'k' && g.kind === 'yoon').pop().index };
 
@@ -1880,7 +1882,7 @@ const KanaCore = (() => {
   // 同步：本机 {state,kana,custom} 与云端同结构的数据合并（纯函数）
   const mergeBackup = (local, remote) => ({ state: Core.mergeState(local.state, remote.state), kana: merge(local.kana, remote.kana), custom: Core.mergeCustom(local.custom, remote.custom) });
 
-  return { KEY, GROUPS_PER_DAY, ITEMS, GROUPS, BY_ID, RULES, RULE_AFTER, toKata, counterpart, makeup, tip: it => TIPS[it.kana] || null,
+  return { KEY, GROUPS_PER_DAY, ITEMS, GROUPS, BY_ID, RULES, RULE_AFTER, toKata, audioPath, counterpart, makeup, tip: it => TIPS[it.kana] || null,
     confusablesOf, voicingOf, apply, isMastered, level, groupStats, groupReady, unlockedGroups, newGroupsUsed, pickNewGroups, dueCards, taskDone,
     distractors, examples, ruleExamples, hasLongVowel, blankState, sanitize, buildBackup, parseBackup, merge, mergeBackup };
 })();
@@ -1977,8 +1979,38 @@ const KanaCore = (() => {
       '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
       TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select>';
   }
-  // 只在点击/按键事件处理中调用
+  // 只在点击/按键事件处理中调用（iOS 只允许在用户手势里开始播放）。假名播放录音，其余用 TTS
   function say(w) {
+    if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
+    if (clip) clip.pause();
+    speak(w);
+  }
+  // 假名录音：复用同一个 <audio>（iOS 上手势解锁过的元素后续也能播）；文件缺失、离线或播放失败时静默改用 TTS
+  let clip = null, clipFor = null;
+  const KANA_AUDIO = '假名发音：播放预先录好的音频（Microsoft Nanami 神经语音生成，来源见 audio/CREDITS.md）；音频加载失败时改用系统语音。';
+  const clipFail = it => { if (it && clipFor === it) { clipFor = null; speak(it); } };
+  function sayKana(it) {
+    try { if (TTS.on) speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+    try {
+      if (!clip) {
+        clip = new Audio();
+        clip.addEventListener('error', () => clipFail(clipFor));
+        clip.addEventListener('playing', () => { clipFor = null; });
+      }
+      const src = KanaCore.audioPath(it);
+      clipFor = it;
+      if (clip.getAttribute('src') !== src || clip.error) clip.src = src;
+      else { clip.pause(); clip.currentTime = 0; }
+      const p = clip.play();
+      if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') clipFail(it); }); // AbortError = 被下一次播放打断
+    } catch (e) { clipFail(it); }
+  }
+  // 会话开始时预载本次用到的录音（iOS 可能忽略预载，不影响播放）
+  let preloaded = [];
+  const preloadKana = items => {
+    try { preloaded = [...new Set(items.map(KanaCore.audioPath))].map(src => { const a = new Audio(); a.preload = 'auto'; a.src = src; return a; }); } catch (e) { preloaded = []; }
+  };
+  function speak(w) {
     if (!TTS.on) return;
     if (!TTS.voice) loadVoices();
     try {
@@ -2489,6 +2521,7 @@ const KanaCore = (() => {
     show('<div class="card set"><div class="row"><h2 style="margin:0">设置</h2><button class="small" data-act="back">完成</button></div>' +
       '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
       voiceSelect() + '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
+      '<p class="muted">' + KANA_AUDIO + '上面的语音只用于单词。</p>' +
       '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 O-ren、Kyoko 等语音，并在那里把它设为日语默认语音。Safari 不会把下载的语音列在上面的列表里，选“自动”时本页按系统默认日语语音朗读。</p>' +
       '<h3>iPhone 与 iPad 同步</h3>' +
       '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
@@ -2654,7 +2687,7 @@ const KanaCore = (() => {
       '<button data-act="krules">' + icon('rules') + '规则卡</button></div>' +
       '<div class="sw-row"><span id="romaji-l">答案面显示罗马音注音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div>' +
       '<p class="muted" style="margin:4px 0 0">没有日语语音的设备上，罗马音始终显示。</p>' +
-      '<p class="muted" data-voice style="margin:10px 0 0">' + voiceText() + '</p></div></section>' +
+      '<p class="muted" style="margin:10px 0 0">' + KANA_AUDIO + '</p></div></section>' +
       '<section class="lessons"><h2>五十音图</h2>' +
       '<div class="seg" role="group" aria-label="平假名或片假名">' + ['h', 'k'].map(x => segBtn('script', x, SCRIPT[x])).join('') + '</div>' +
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
@@ -2731,6 +2764,7 @@ const KanaCore = (() => {
   // ---------- 假名会话（复用 startSession 的骨架：record / next / 复测 / quit）----------
   function kSession(queue, practice, newGroup) {
     S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup };
+    preloadKana(queue.map(c => c.w));
     render(); cue();
   }
   // 预览和听音题进入时自动发音（都在点击/按键事件中调用）

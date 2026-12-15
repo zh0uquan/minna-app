@@ -489,4 +489,21 @@ t('UI script compiles; storage keys unchanged; token kept only under minna-sync-
   assert.ok(!/data-act="(export|import)"|exportData|importFile/.test(ui), 'export/import removed');
 });
 
+t('kana audio: every item maps to an existing audio/kana/*.mp3, every file is used, CREDITS.md lists every file', () => {
+  const adir = path.join(dir, 'audio', 'kana');
+  const files = fs.readdirSync(adir).filter(f => !f.startsWith('.')).sort();
+  const used = new Set(K.ITEMS.map(it => {
+    const p = K.audioPath(it);
+    assert.match(p, /^audio\/kana\/[a-z]+\.mp3$/, it.id);
+    assert.ok(fs.statSync(path.join(dir, p)).size > 1000, 'missing or empty ' + p);
+    return path.basename(p);
+  }));
+  assert.equal(K.audioPath(kid('h:か')), K.audioPath(kid('k:カ')), 'hiragana/katakana share a file');
+  assert.deepEqual([K.audioPath(kid('h:を')), K.audioPath(kid('h:ぢ')), K.audioPath(kid('h:づ'))], ['audio/kana/o.mp3', 'audio/kana/ji.mp3', 'audio/kana/zu.mp3']);
+  assert.deepEqual(files, [...used].sort(), 'audio/kana holds exactly the referenced files');
+  assert.equal(files.length, 107);
+  const credits = fs.readFileSync(path.join(dir, 'audio', 'CREDITS.md'), 'utf8');
+  for (const f of files) assert.ok(new RegExp('(^|[\\s|`/])' + f.replace('.', '\\.') + '([\\s|`]|$)', 'm').test(credits), 'CREDITS.md lacks ' + f);
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');
