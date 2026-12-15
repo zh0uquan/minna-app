@@ -506,4 +506,18 @@ t('kana audio: every item maps to an existing audio/kana/*.mp3, every file is us
   for (const f of files) assert.ok(new RegExp('(^|[\\s|`/])' + f.replace('.', '\\.') + '([\\s|`]|$)', 'm').test(credits), 'CREDITS.md lacks ' + f);
 });
 
+t('furigana: reading sits only over kanji; okurigana and kana stay bare; fallback = whole word', () => {
+  const f = Core.furiSegments;
+  assert.deepEqual(f('行きます', 'いきます'), [['行', 'い'], ['きます', null]]);
+  assert.deepEqual(f('会社員', 'かいしゃいん'), [['会社員', 'かいしゃいん']]);
+  assert.deepEqual(f('お元気で', 'おげんきで'), [['お', null], ['元気', 'げんき'], ['で', null]]);
+  assert.deepEqual(f('コンピューター室', 'コンピューターしつ'), [['コンピューター', null], ['室', 'しつ']]);
+  assert.deepEqual(f('〜人', '〜じん'), [['〜', null], ['人', 'じん']]);
+  assert.deepEqual(f('あなた', 'あなた'), [['あなた', null]]);
+  assert.deepEqual(f('〜分', '〜ふん／〜ぷん'), [['〜分', '〜ふん／〜ぷん']], 'alternatives: whole-word ruby');
+  let joined = 0;
+  for (const w of words) { const s = f(w.base, w.reading); assert.equal(s.map(x => x[0]).join(''), w.base, w.raw); if (s.length > 1) joined++; }
+  assert.ok(joined > 100, 'many words get split ruby: ' + joined);
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');

@@ -140,9 +140,10 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .wrap>.card{max-width:900px}
 .session .card{padding:20px 24px 24px;min-height:min(70vh,640px);display:flex;flex-direction:column}
 .session .stage{flex:1;display:flex;flex-direction:column;justify-content:center}
-.jpw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom}
-.jpw .rd{font-size:.5em;color:var(--label-2);line-height:1.3}
-.jpw .bs{line-height:1.25}
+.jpw{display:inline-block;line-height:1.9;text-align:start}
+/* 读音浮在汉字正上方、居中；读音比汉字宽时向两边伸出，汉字本身不移位，所以词语始终左对齐 */
+.jpw ruby{position:relative;display:inline-block;line-height:inherit}
+.jpw rt{position:absolute;left:50%;bottom:calc(100% - .68em);transform:translateX(-50%);white-space:nowrap;font-size:.5em;color:var(--label-2);line-height:1;letter-spacing:0;text-align:center;transition:opacity .2s ease-out}
 .note{color:var(--label-2);font-size:.6em}
 .big{font-size:clamp(2.25rem,6vw,4rem);text-align:center;margin:24px 0 12px;word-break:break-word}
 .big.zh{font-size:clamp(1.75rem,4.4vw,2.75rem);font-weight:600}
@@ -163,7 +164,12 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .it{display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--separator);padding:12px 0}
 .list .w{font-size:1.5rem;min-width:0;flex:1}
 .list .m{font-size:.9375rem;margin-top:2px}
-.list .st{font-size:.8125rem;color:var(--label-2)}
+.list .st{font-size:.8125rem;color:var(--label-2);margin-top:2px}
+.list .lv{display:flex;align-items:center;gap:3px}
+.list .lv i{width:6px;height:6px;border-radius:50%;background:var(--fill)}
+.list .lv i.on{background:var(--accent)}
+.list .lv span{margin-left:5px}
+.list .jpw{line-height:2}
 .list .say{min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
 @media (min-width:744px){.list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
 .res{text-align:center;font-size:1.25rem;font-weight:600;margin:12px 0 4px;border-radius:var(--r-md);padding:10px}
@@ -238,9 +244,14 @@ body.in-session .gear{visibility:hidden}
 .lessons>.row{margin:24px 0 6px}.lessons>.row h2{margin:0}
 @media (min-width:744px){.lessons>.row{margin-top:0}}
 /* 题目中的词语：读音先藏起（保留位置），点按显示 */
-button.furi{display:inline-flex;flex-direction:column;align-items:center;font:inherit;font-weight:inherit;color:inherit;background:none;padding:2px 10px;min-height:0;border-radius:var(--r-md)}
-button.furi[aria-expanded="false"] .rd{color:transparent;background:var(--fill-2);border-radius:6px;box-shadow:inset 0 0 0 1px var(--separator)}
-@media (hover:hover){button.furi:hover:not(:disabled){filter:none;background:var(--fill-2)}}
+.furi-box{display:inline-flex;flex-direction:column;align-items:center}
+.furi-box .tap{cursor:pointer}
+.furi-box[data-open="false"] rt{opacity:0}
+.furi-row{display:block;margin-top:6px}
+.furi-tog{font-size:.9375rem;font-weight:500;min-height:36px;padding:4px 14px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);gap:6px;position:relative}
+.furi-tog::before{content:"";position:absolute;inset:-4px 0}
+.furi-tog svg.i{width:1.1em;height:1.1em}
+.furi-box[data-open="true"] .furi-tog{color:var(--label-2)}
 .tools{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
 /* 抄写：田字格（虚线十字），格子跟随词语居中，长词自动换行 */
 .copy{margin-top:16px}
@@ -1341,6 +1352,29 @@ const Core = (() => {
   const NON_KANA = new RegExp('[^' + KANA + '〜～、。？！?!・／\\s]');
   const KANA_ONLY = new RegExp('^[' + KANA + '〜～、・／\\s]+$');
 
+  // 注音分段：送假名（き、ます…）不注音，读音只放在汉字上方。返回 [[文字, 读音或 null], …]；对不上时整词一段注音
+  const toHira = t => t.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const KANA_CH = new RegExp('[' + KANA + '〜～、・\\s]');
+  function furiSegments(base, reading) {
+    if (!reading || reading === base || !NON_KANA.test(base)) return [[base, null]];
+    if (/[／/]/.test(reading)) return [[base, reading]]; // 两种读法（ふん／ぷん）：整词一段
+    const runs = [];
+    for (const ch of base) {
+      const k = KANA_CH.test(ch);
+      if (runs.length && runs[runs.length - 1].k === k) runs[runs.length - 1].t += ch; else runs.push({ k, t: ch });
+    }
+    const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('^' + runs.map(r => (r.k ? esc(toHira(r.t)) : '(.+?)')).join('') + '$');
+    const m = toHira(reading).match(re);
+    if (!m) return [[base, reading]];
+    let gi = 1, pos = 0;
+    return runs.map(r => {
+      if (r.k) { pos += r.t.length; return [r.t, null]; }
+      const len = m[gi++].length, rt = reading.slice(pos, pos + len); pos += len;
+      return [r.t, rt];
+    });
+  }
+
   function parseLine(line, lesson) {
     const i = line.indexOf('：');
     if (i <= 0) return null;
@@ -1618,7 +1652,7 @@ const Core = (() => {
 
   return { INTERVALS, NEW_PER_DAY, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
-    pickVoice, jaVoices, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
+    pickVoice, jaVoices, furiSegments, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
 </script>
 
@@ -2029,20 +2063,22 @@ const KanaCore = (() => {
   // hide = 词语是题目时先藏起假名（点按 / F 键显示）；藏起时仍占位，版面不跳动
   function wordHTML(w, hide) {
     const notes = w.notes.map(n => '<span class="note">（' + esc(n) + '）</span>').join('');
-    const rd = w.reading !== w.base ? esc(w.reading) : '&nbsp;';
-    if (hide && w.reading !== w.base) {
-      return '<button class="jpw furi" data-act="furi" lang="ja" aria-expanded="false" data-label="' + esc(w.base + '，读音 ' + w.reading) + '" aria-label="' + esc(w.base + '，点按显示读音') + '">' +
-        '<span class="rd" aria-hidden="true">' + rd + '</span><span class="bs" aria-hidden="true">' + esc(w.base) + notes + '</span></button>';
-    }
-    return '<span class="jpw" lang="ja"><span class="rd">' + rd + '</span><span class="bs">' + esc(w.base) + notes + '</span></span>';
+    const segs = Core.furiSegments(w.base, w.reading);
+    const ruby = segs.map(([t, r]) => (r ? '<ruby>' + esc(t) + '<rt>' + esc(r) + '</rt></ruby>' : esc(t))).join('');
+    const word = '<span class="jpw" lang="ja">' + ruby + notes + '</span>';
+    if (!hide || !segs.some(x => x[1])) return word;
+    // 题目：读音先隐藏但占位；点词语或下方按钮（或按 F）淡入显示
+    return '<span class="furi-box" data-open="false"><span class="jpw tap" lang="ja" data-act="furi">' + ruby + notes + '</span>' +
+      '<span class="furi-row"><button class="furi-tog" data-act="furi" aria-expanded="false">' + icon('eye') + '<span>显示读音</span></button></span></span>';
   }
   function toggleFuri() {
-    const b = document.querySelector('.furi');
-    if (!b) return;
-    const on = b.getAttribute('aria-expanded') !== 'true';
+    const box = document.querySelector('.furi-box');
+    if (!box) return;
+    const on = box.dataset.open !== 'true';
+    box.dataset.open = on;
+    const b = box.querySelector('.furi-tog');
     b.setAttribute('aria-expanded', on);
-    const l = b.getAttribute('aria-label');
-    b.setAttribute('aria-label', b.dataset.label); b.dataset.label = l;
+    b.lastChild.textContent = on ? '隐藏读音' : '显示读音';
   }
   // ---------- 抄写（田字格；只练习，不保存不评分）----------
   const copyChars = w => [...w.base].filter(c => !/[\s〜～]/.test(c));
@@ -2126,6 +2162,13 @@ const KanaCore = (() => {
   const sayBtn = w => '<button class="say" data-act="say" data-id="' + esc(w.id) + '" aria-label="朗读 ' + esc(w.reading) + '">' + icon('say') + '朗读</button>';
   const kbd = s => '<div class="kbd">键盘：' + s + '</div>';
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
+  // 词表里只显示一条 5 格级别（日→中）；详细的两个方向写在读屏文字里
+  const lvDots = c => {
+    if (!c.jazh) return '<div class="st">未学</div>';
+    const lv = c.jazh.box;
+    return '<div class="st lv" role="img" aria-label="' + esc('日→中 ' + boxLabel(c.jazh) + '，中→日 ' + boxLabel(c.zhja)) + '">' +
+      [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '<span>' + lv + '级</span></div>';
+  };
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
   function refreshTop() {
@@ -2227,7 +2270,7 @@ const KanaCore = (() => {
     const answer = c.dir === 'jazh' ? '<div class="ans zh">' + esc(w.meaning) + '</div>' : '<div class="ans">' + wordHTML(w) + '</div>';
     show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prompt +
       (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w)
-        : '<p class="hint">先在心里回忆答案，再看答案' + (hideRd ? '<br>点按词语可看读音' : '') + '</p>') + '</div>' +
+        : '<p class="hint">先在心里回忆答案，再看答案</p>') + '</div>' +
       (S.revealed
         ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
         : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案' + (hideRd ? ' · <kbd>F</kbd> 读音' : ''))) +
@@ -2325,7 +2368,7 @@ const KanaCore = (() => {
     const items = words.filter(w => w.lesson === L).map(w => {
       const c = state.cards[w.id] || {};
       return '<div class="it"><div class="w">' + wordHTML(w) + '<div class="m">' + esc(w.meaning) + (w.custom ? '<span class="tag own">自加</span>' : '') + (Core.isMastered(c) ? '<span class="badge">已掌握</span>' : '') + '</div>' +
-        '<div class="st">日→中 ' + boxLabel(c.jazh) + ' · 中→日 ' + boxLabel(c.zhja) + '</div></div>' +
+        lvDots(c) + '</div>' +
         (w.custom ? '<button class="say del" data-act="delWord" data-id="' + esc(w.id) + '" aria-label="' + esc('删除自加单词 ' + w.base) + '">删除</button>' : '') + sayBtn(w) + '</div>';
     }).join('');
     show('<div class="card"><div class="row"><h2 style="margin:0">词表浏览</h2><div class="row"><button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button><button class="small" data-act="home">返回</button></div></div>' +
@@ -2443,7 +2486,7 @@ const KanaCore = (() => {
     const cur = S.queue[S.i];
     const kanaRead = S.mode === 'kana' && cur && cur.dir === 'read';
     if (k === 'r' && cur && !(kanaRead && !S.revealed)) return act('say', { id: cur.w.id }); // 认读题的声音就是答案，翻面前不播放
-    if (k === 'f' && document.querySelector('.furi')) return act('furi');
+    if (k === 'f' && document.querySelector('.furi-box')) return act('furi');
     if (S.mode === 'kana' && cur && cur.kind === 'preview') { if (k === ' ' || k === 'Enter') act('knext'); return; }
     if (S.mode === 'kana' && cur && cur.dir === 'listen') {
       if (S.picked == null && /^[1-4]$/.test(k) && +k <= cur.opts.length) return act('kpick', { k: String(+k - 1) });
