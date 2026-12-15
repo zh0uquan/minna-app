@@ -1974,6 +1974,8 @@ const KanaCore = (() => {
   }
   function voiceSelect() {
     if (!TTS.all.length) return '<p class="muted" id="voicesel">浏览器没有列出日语语音，将按系统默认日语语音朗读。</p>';
+    // 只有一种像真人的声音（iPhone 上常见：只有 Kyoko）时，不需要下拉选择
+    if (new Set(TTS.all.map(v => v.name)).size < 2) return '<span id="voicesel" hidden></span>';
     return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
       '<select id="voicesel" class="field" style="margin-top:6px">' +
       '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
@@ -2178,8 +2180,7 @@ const KanaCore = (() => {
       '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
       '<p class="muted" data-voice style="margin:14px 0 0">' + voiceText() + '</p></div></section>' +
       '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div></section>' +
-      '<section class="data"><h2>进度数据</h2><div class="card"><div class="muted">进度只存在本浏览器（localStorage），清理浏览器数据或换浏览器会丢失。连接 Gist 同步可以在设备间保留进度。</div>' +
-      '<button class="link" data-act="reset" style="color:var(--ng-text)">重置单词进度</button>' + syncMini() + '</div>' +
+      '<section class="data">' + syncMini() +
       '<footer>共 ' + words.length + ' 词（第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课' + (words.length > vocabWords.length ? '，含自加 ' + (words.length - vocabWords.length) + ' 词' : '') + '）' + (skipped.length ? '，' + skipped.length + ' 行无法解析已跳过' : '') +
       '。间隔：1/3/7/14/30 天；中→日到 5 级且答对为“掌握”。</footer></section></div>'
     );
@@ -2352,7 +2353,7 @@ const KanaCore = (() => {
     pick: d => { const q = S.queue[S.i]; S.picked = +d.k; if (q.opts[S.picked] === q.w) S.ok++; else S.ng++; renderListen(); },
     listenNext: () => { S.i++; S.picked = null; if (S.i >= S.queue.length) return summary(); renderListen(); say(S.queue[S.i].w); },
     browse: d => browse(+d.l),
-    reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); home(); scheduleSync(300); } },
+    reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); settings(); scheduleSync(300); } },
     tab: d => {
       if (d.tab === tab) views[tab] = ROOT[tab]; // 再点当前标签回到该标签首页
       tab = d.tab === 'kana' ? 'kana' : 'vocab';
@@ -2379,7 +2380,7 @@ const KanaCore = (() => {
       document.querySelector('.sw').setAttribute('aria-checked', kana.prefs.romaji);
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
-    kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); kanaHome(); scheduleSync(300); } },
+    kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); settings(); scheduleSync(300); } },
     furi: toggleFuri,
     copy: (d, b) => {
       const box = document.getElementById('copy');
@@ -2522,7 +2523,7 @@ const KanaCore = (() => {
       '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
       voiceSelect() + '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
       '<p class="muted">' + KANA_AUDIO + '上面的语音只用于单词。</p>' +
-      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 O-ren、Kyoko 等语音，并在那里把它设为日语默认语音。Safari 不会把下载的语音列在上面的列表里，选“自动”时本页按系统默认日语语音朗读。</p>' +
+      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。Safari 不让网页使用下载的 O-ren。</p>' +
       '<h3>iPhone 与 iPad 同步</h3>' +
       '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
       (sync.token
@@ -2533,7 +2534,9 @@ const KanaCore = (() => {
           '<input type="password" id="tok" name="tok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_…" aria-describedby="tok-h"></div>' +
           '<p class="muted" id="tok-h">需要 classic 令牌，只勾选 “gist” 一项权限（不要勾选其他权限）。' +
           '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">在 GitHub 创建令牌</a>，复制后粘贴到这里。两台设备粘贴同一个令牌。</p>' +
-          '<div class="btns"><button class="pri" type="submit">连接并同步</button></div></form>' + syncSt()) + '</div>');
+          '<div class="btns"><button class="pri" type="submit">连接并同步</button></div></form>' + syncSt()) +
+      '<h3>重置进度</h3><p class="muted" style="margin:0">没连接同步时，进度只存在本浏览器，清理浏览器数据就会丢失。</p>' +
+      '<div class="btns two"><button data-act="reset" style="color:var(--ng-text)">重置单词进度</button><button data-act="kreset" style="color:var(--ng-text)">重置假名进度</button></div></div>');
     view = 'settings';
   }
 
@@ -2588,7 +2591,7 @@ const KanaCore = (() => {
     return sync.last ? '上次同步：' + fmtTime(sync.last) : '尚未同步。';
   }
   const syncSt = () => '<p class="sync-st' + (sync.err ? ' bad' : '') + '" id="sync-st" role="status">' + esc(syncStatus()) + '</p>';
-  const syncMini = () => (sync.token ? '<p class="muted sync-mini' + (sync.err ? ' bad' : '') + '" id="sync-mini">' + esc(syncStatus()) + (sync.err ? ' <button class="link" data-act="settings">打开设置</button>' : '') + '</p>' : '');
+  const syncMini = () => '<p class="muted sync-mini bad" id="sync-mini"' + (sync.token && sync.err ? '>' + esc(syncStatus()) + ' <button class="link" data-act="settings">打开设置</button>' : ' hidden>') + '</p>';
   function renderSyncStatus() {
     const st = document.getElementById('sync-st');
     if (st) { st.textContent = syncStatus(); st.classList.toggle('bad', !!sync.err && !Sync.busy); }
@@ -2693,8 +2696,7 @@ const KanaCore = (() => {
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
       '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。</footer></section>' +
-      '<section class="data"><h2>假名进度数据</h2><div class="card"><div class="muted">假名进度与单词进度分开保存；Gist 同步时两者一起同步。</div>' +
-      '<button class="link" data-act="kreset" style="color:var(--ng-text)">重置假名进度</button>' + syncMini() + '</div>' +
+      '<section class="data">' + syncMini() +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
   }
