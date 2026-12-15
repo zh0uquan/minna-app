@@ -1974,7 +1974,7 @@ const KanaCore = (() => {
     return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
       '<select id="voicesel" class="field" style="margin-top:6px">' +
       '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐：跳过 Eddy 等趣味语音）</option>' +
-      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select>';
+      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : /eloquence/i.test(v.voiceURI || '') ? '（趣味）' : '') + '</option>').join('') + '</select>';
   }
   // 只在点击/按键事件处理中调用
   function say(w) {
