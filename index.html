@@ -142,8 +142,9 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .session .stage{flex:1;display:flex;flex-direction:column;justify-content:center}
 .jpw{display:inline-block;line-height:1.9;text-align:start}
 /* 读音浮在汉字正上方、居中；读音比汉字宽时向两边伸出，汉字本身不移位，所以词语始终左对齐 */
-.jpw ruby{position:relative;display:inline-block;line-height:inherit}
-.jpw rt{position:absolute;left:50%;bottom:calc(100% - .68em);transform:translateX(-50%);white-space:nowrap;font-size:.5em;color:var(--label-2);line-height:1;letter-spacing:0;text-align:center;transition:opacity .2s ease-out}
+/* 不用原生 <ruby>：iOS Safari 不让 rt 按 ruby 定位，读音会偏到左边 */
+.jpw .rb{position:relative;display:inline-block;line-height:inherit}
+.jpw .rt{position:absolute;left:50%;bottom:calc(100% - .68em);transform:translateX(-50%);white-space:nowrap;font-size:.5em;color:var(--label-2);line-height:1;letter-spacing:0;text-align:center;pointer-events:none;transition:opacity .2s ease-out,visibility .2s}
 .note{color:var(--label-2);font-size:.6em}
 .big{font-size:clamp(2.25rem,6vw,4rem);text-align:center;margin:24px 0 12px;word-break:break-word}
 .big.zh{font-size:clamp(1.75rem,4.4vw,2.75rem);font-weight:600}
@@ -246,7 +247,7 @@ body.in-session .gear{visibility:hidden}
 /* 题目中的词语：读音先藏起（保留位置），点按显示 */
 .furi-box{display:inline-flex;flex-direction:column;align-items:center}
 .furi-box .tap{cursor:pointer}
-.furi-box[data-open="false"] rt{opacity:0}
+.furi-box[data-open="false"] .rt{opacity:0;visibility:hidden}
 .furi-row{display:block;margin-top:6px}
 .furi-tog{font-size:.9375rem;font-weight:500;min-height:36px;padding:4px 14px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);gap:6px;position:relative}
 .furi-tog::before{content:"";position:absolute;inset:-4px 0}
@@ -2064,7 +2065,7 @@ const KanaCore = (() => {
   function wordHTML(w, hide) {
     const notes = w.notes.map(n => '<span class="note">（' + esc(n) + '）</span>').join('');
     const segs = Core.furiSegments(w.base, w.reading);
-    const ruby = segs.map(([t, r]) => (r ? '<ruby>' + esc(t) + '<rt>' + esc(r) + '</rt></ruby>' : esc(t))).join('');
+    const ruby = segs.map(([t, r]) => (r ? '<span class="rb">' + esc(t) + '<span class="rt">' + esc(r) + '</span></span>' : esc(t))).join('');
     const word = '<span class="jpw" lang="ja">' + ruby + notes + '</span>';
     if (!hide || !segs.some(x => x[1])) return word;
     // 题目：读音先隐藏但占位；点词语或下方按钮（或按 F）淡入显示
