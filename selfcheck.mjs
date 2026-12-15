@@ -354,10 +354,10 @@ t('pickVoice: Apple ja-JP local > other ja-JP (local first) > ja > none', () => 
   assert.equal(Core.pickVoice([eddy, flo, kyokoC]), kyokoC, 'real Apple voice beats novelty voices');
   assert.equal(Core.pickVoice([eddy, google]), google, 'novelty voice loses even to Google ja-JP');
   assert.equal(Core.pickVoice([eddy, flo]), null, 'novelty only: no voice object, speak by lang = system default');
-  assert.equal(Core.pickVoice([eddy, flo], eddy.voiceURI), eddy, 'user can still pick Eddy');
-  assert.equal(Core.pickVoice([eddy, orenEnh], eddy.voiceURI), eddy, 'user choice wins');
+  assert.equal(Core.pickVoice([eddy, flo, kyokoC], eddy.voiceURI), kyokoC, 'saved Eddy pick is ignored');
+  assert.equal(Core.pickVoice([eddy, orenEnh, kyokoC], kyokoC.voiceURI), kyokoC, 'user choice wins');
   assert.equal(Core.pickVoice([eddy, orenEnh], 'gone'), orenEnh, 'missing user choice falls back to auto');
-  assert.deepEqual(Core.jaVoices([en, eddy, jaOnly]), [eddy, jaOnly]);
+  assert.deepEqual(Core.jaVoices([en, eddy, flo, kyokoC, jaOnly]), [kyokoC, jaOnly], 'novelty voices hidden from the list');
 });
 t('records get t (ms) on answer; auto-opened direction has t=0; sanitize keeps t, old records → t=0', () => {
   const st = Core.blankState(), w = words[1];

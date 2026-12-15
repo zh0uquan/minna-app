@@ -1513,7 +1513,7 @@ const Core = (() => {
   const QUALITY = /enhanced|premium|增强|优化|高音质|拡張|プレミアム/i;
   function pickVoice(voices, preferURI) {
     const ja = (voices || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')));
-    if (preferURI) { const p = ja.find(v => v.voiceURI === preferURI); if (p) return p; } // 用户在设置里选的
+    if (preferURI) { const p = ja.find(v => v.voiceURI === preferURI && !NOVELTY.test((v.name || '') + ' ' + (v.voiceURI || ''))); if (p) return p; } // 用户在设置里选的（趣味语音不再接受）
     let best = null, bestScore = -Infinity;
     for (const v of ja) {
       const lang = String(v.lang).replace('_', '-'), id = (v.name || '') + ' ' + (v.voiceURI || '');
@@ -1524,7 +1524,8 @@ const Core = (() => {
     // 只剩趣味语音时不指定 voice：iOS Safari 不把下载的 O-ren/优化音质语音列给网页，只按 lang 朗读才可能用上系统设置里的日语语音
     return best && bestScore < 0 ? null : best;
   }
-  const jaVoices = vs => (vs || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')));
+  // 列表里只给像真人的日语语音，Eddy/Flo 等趣味语音不显示
+  const jaVoices = vs => (vs || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')) && !NOVELTY.test((v.name || '') + ' ' + (v.voiceURI || '')));
 
   // ---------- 同步合并（纯函数）：每个词每个方向保留 t 更新的那条；t 相同保留本机 ----------
   const newerRec = (a, b) => (!b ? a : !a ? b : (b.t || 0) > (a.t || 0) ? b : a);
@@ -1973,8 +1974,8 @@ const KanaCore = (() => {
     if (!TTS.all.length) return '<p class="muted" id="voicesel">浏览器没有列出日语语音，将按系统默认日语语音朗读。</p>';
     return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
       '<select id="voicesel" class="field" style="margin-top:6px">' +
-      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐：跳过 Eddy 等趣味语音）</option>' +
-      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : /eloquence/i.test(v.voiceURI || '') ? '（趣味）' : '') + '</option>').join('') + '</select>';
+      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
+      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select>';
   }
   // 只在点击/按键事件处理中调用
   function say(w) {
