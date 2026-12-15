@@ -1521,7 +1521,8 @@ const Core = (() => {
         (/com\.apple/i.test(id) ? 1 : 0) + (v.localService ? 1 : 0) - (NOVELTY.test(id) ? 30 : 0);
       if (score > bestScore) { best = v; bestScore = score; }
     }
-    return best;
+    // 只剩趣味语音时不指定 voice：iOS Safari 不把下载的 O-ren/优化音质语音列给网页，只按 lang 朗读才可能用上系统设置里的日语语音
+    return best && bestScore < 0 ? null : best;
   }
   const jaVoices = vs => (vs || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')));
 
@@ -1961,17 +1962,18 @@ const KanaCore = (() => {
     } catch (e) { /* 忽略 */ }
   }
   // 列表里确实没有日语语音（多见于桌面 Linux/部分 Android）：仍然尝试朗读，同时显示文字提示
-  const noJaVoice = () => !TTS.on || (TTS.listed && !TTS.voice);
+  const noJaVoice = () => !TTS.on || (TTS.listed && !TTS.all.length);
   function voiceText() {
     if (!TTS.on) return '日语发音：此浏览器不支持语音合成（只显示文字）';
     if (TTS.voice) return '日语发音：' + TTS.voice.name;
+    if (TTS.all.length) return '日语发音：系统默认日语语音（iPhone/iPad 设置里选的那个）';
     return TTS.listed ? '日语发音：未找到日语语音，将用系统默认语音尝试朗读' : '日语发音：使用系统日语语音';
   }
   function voiceSelect() {
     if (!TTS.all.length) return '<p class="muted" id="voicesel">浏览器没有列出日语语音，将按系统默认日语语音朗读。</p>';
     return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
       '<select id="voicesel" class="field" style="margin-top:6px">' +
-      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
+      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐：跳过 Eddy 等趣味语音）</option>' +
       TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select>';
   }
   // 只在点击/按键事件处理中调用
@@ -2486,7 +2488,7 @@ const KanaCore = (() => {
     show('<div class="card set"><div class="row"><h2 style="margin:0">设置</h2><button class="small" data-act="back">完成</button></div>' +
       '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
       voiceSelect() + '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
-      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 O-ren、Kyoko 等语音；“优化音质”版更自然。下载后请刷新本页。</p>' +
+      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 O-ren、Kyoko 等语音，并在那里把它设为日语默认语音。Safari 不会把下载的语音列在上面的列表里，选“自动”时本页按系统默认日语语音朗读。</p>' +
       '<h3>iPhone 与 iPad 同步</h3>' +
       '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
       (sync.token

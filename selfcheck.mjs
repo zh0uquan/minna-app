@@ -353,7 +353,8 @@ t('pickVoice: Apple ja-JP local > other ja-JP (local first) > ja > none', () => 
   assert.equal(Core.pickVoice([eddy, flo, kyokoC, orenEnh]), orenEnh, 'enhanced O-ren beats Eddy/Flo/compact Kyoko');
   assert.equal(Core.pickVoice([eddy, flo, kyokoC]), kyokoC, 'real Apple voice beats novelty voices');
   assert.equal(Core.pickVoice([eddy, google]), google, 'novelty voice loses even to Google ja-JP');
-  assert.equal(Core.pickVoice([eddy]), eddy, 'novelty only: still speak');
+  assert.equal(Core.pickVoice([eddy, flo]), null, 'novelty only: no voice object, speak by lang = system default');
+  assert.equal(Core.pickVoice([eddy, flo], eddy.voiceURI), eddy, 'user can still pick Eddy');
   assert.equal(Core.pickVoice([eddy, orenEnh], eddy.voiceURI), eddy, 'user choice wins');
   assert.equal(Core.pickVoice([eddy, orenEnh], 'gone'), orenEnh, 'missing user choice falls back to auto');
   assert.deepEqual(Core.jaVoices([en, eddy, jaOnly]), [eddy, jaOnly]);
