@@ -345,6 +345,18 @@ t('pickVoice: Apple ja-JP local > other ja-JP (local first) > ja > none', () => 
   assert.equal(Core.pickVoice([en, v('Otoya', 'ja_JP', true)]).name, 'Otoya', 'Android-style ja_JP');
   assert.equal(Core.pickVoice([en, v('Javanese', 'jv-ID', true)]), null);
   assert.equal(Core.pickVoice([]), null); assert.equal(Core.pickVoice(undefined), null);
+  // iOS：Eddy 等趣味语音也是 com.apple、ja-JP、本机，且排在前面；必须选 O-ren（优化音质）
+  const eddy = v('Eddy (日语（日本）)', 'ja-JP', true, 'com.apple.eloquence.ja-JP.Eddy');
+  const flo = v('Flo', 'ja-JP', true, 'com.apple.eloquence.ja-JP.Flo');
+  const orenEnh = v('O-ren（优化音质）', 'ja-JP', true, 'com.apple.voice.enhanced.ja-JP.O-ren');
+  const kyokoC = v('Kyoko', 'ja-JP', true, 'com.apple.voice.compact.ja-JP.Kyoko');
+  assert.equal(Core.pickVoice([eddy, flo, kyokoC, orenEnh]), orenEnh, 'enhanced O-ren beats Eddy/Flo/compact Kyoko');
+  assert.equal(Core.pickVoice([eddy, flo, kyokoC]), kyokoC, 'real Apple voice beats novelty voices');
+  assert.equal(Core.pickVoice([eddy, google]), google, 'novelty voice loses even to Google ja-JP');
+  assert.equal(Core.pickVoice([eddy]), eddy, 'novelty only: still speak');
+  assert.equal(Core.pickVoice([eddy, orenEnh], eddy.voiceURI), eddy, 'user choice wins');
+  assert.equal(Core.pickVoice([eddy, orenEnh], 'gone'), orenEnh, 'missing user choice falls back to auto');
+  assert.deepEqual(Core.jaVoices([en, eddy, jaOnly]), [eddy, jaOnly]);
 });
 t('records get t (ms) on answer; auto-opened direction has t=0; sanitize keeps t, old records → t=0', () => {
   const st = Core.blankState(), w = words[1];

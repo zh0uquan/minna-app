@@ -1506,19 +1506,24 @@ const Core = (() => {
   }
 
   // ---------- 发音：挑日语语音（纯函数，便于测试）----------
-  // 顺序：Apple 的 ja-JP 本机语音 > 其他 ja-JP（本机优先）> 其他 ja* > 无（返回 null，界面仍按 lang='ja-JP' 朗读）
+  // 顺序：ja-JP > Apple 真人语音（Kyoko/Otoya/O-ren/Hattori）> 优化/高音质版 > 本机 > 其他；
+  // iOS 也把 Eddy、Flo、Grandma 等“趣味语音”（com.apple.eloquence）标成 Apple ja-JP 本机语音，必须压到最后
   const APPLE_JA = /kyoko|otoya|o-ren|hattori/i;
-  function pickVoice(voices) {
-    let best = null, bestScore = -1;
-    for (const v of voices || []) {
-      const lang = String(v && v.lang || '').replace('_', '-');
-      if (!/^ja\b/i.test(lang)) continue;
-      const apple = APPLE_JA.test(v.name || '') || /com\.apple/i.test(v.voiceURI || '');
-      const score = (/^ja-JP$/i.test(lang) ? 4 : 0) + (apple ? 2 : 0) + (v.localService ? 1 : 0);
+  const NOVELTY = /eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bubbles|jester|organ|bells|boing|cellos|trinoids|whisper|zarvox|bad news|good news|superstar|wobble|albert|fred|junior|ralph|kathy)\b/i;
+  const QUALITY = /enhanced|premium|增强|优化|高音质|拡張|プレミアム/i;
+  function pickVoice(voices, preferURI) {
+    const ja = (voices || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')));
+    if (preferURI) { const p = ja.find(v => v.voiceURI === preferURI); if (p) return p; } // 用户在设置里选的
+    let best = null, bestScore = -Infinity;
+    for (const v of ja) {
+      const lang = String(v.lang).replace('_', '-'), id = (v.name || '') + ' ' + (v.voiceURI || '');
+      const score = (/^ja-JP$/i.test(lang) ? 16 : 0) + (APPLE_JA.test(id) ? 8 : 0) + (QUALITY.test(id) ? 4 : 0) +
+        (/com\.apple/i.test(id) ? 1 : 0) + (v.localService ? 1 : 0) - (NOVELTY.test(id) ? 30 : 0);
       if (score > bestScore) { best = v; bestScore = score; }
     }
     return best;
   }
+  const jaVoices = vs => (vs || []).filter(v => /^ja\b/i.test(String(v && v.lang || '').replace('_', '-')));
 
   // ---------- 同步合并（纯函数）：每个词每个方向保留 t 更新的那条；t 相同保留本机 ----------
   const newerRec = (a, b) => (!b ? a : !a ? b : (b.t || 0) > (a.t || 0) ? b : a);
@@ -1611,7 +1616,7 @@ const Core = (() => {
 
   return { INTERVALS, NEW_PER_DAY, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
-    pickVoice, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
+    pickVoice, jaVoices, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
 </script>
 
@@ -1934,14 +1939,18 @@ const KanaCore = (() => {
 
   // ---------- 发音 ----------
   // iOS Safari 的 getVoices() 常常为空或很晚才有，但按 lang='ja-JP' 照样能读；所以只要有 speechSynthesis 就一定朗读，找到日语语音对象时再指定它
-  const TTS = { on: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', voice: null, listed: false };
+  const TTS = { on: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', voice: null, listed: false, all: [] };
+  const VOICE_KEY = 'minna-voice'; // 每台设备自己选，不同步
+  let voicePref = ''; try { voicePref = localStorage.getItem(VOICE_KEY) || ''; } catch (e) { /* 无存储 */ }
   function loadVoices() {
     if (!TTS.on) return 0;
     let vs = [];
     try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
     TTS.listed = vs.length > 0;
-    TTS.voice = Core.pickVoice(vs);
+    TTS.all = Core.jaVoices(vs);
+    TTS.voice = Core.pickVoice(vs, voicePref);
     for (const el of document.querySelectorAll('[data-voice]')) el.textContent = voiceText();
+    const sel = document.getElementById('voicesel'); if (sel) sel.outerHTML = voiceSelect();
     return vs.length;
   }
   if (TTS.on) {
@@ -1957,6 +1966,13 @@ const KanaCore = (() => {
     if (!TTS.on) return '日语发音：此浏览器不支持语音合成（只显示文字）';
     if (TTS.voice) return '日语发音：' + TTS.voice.name;
     return TTS.listed ? '日语发音：未找到日语语音，将用系统默认语音尝试朗读' : '日语发音：使用系统日语语音';
+  }
+  function voiceSelect() {
+    if (!TTS.all.length) return '<p class="muted" id="voicesel">浏览器没有列出日语语音，将按系统默认日语语音朗读。</p>';
+    return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
+      '<select id="voicesel" class="field" style="margin-top:6px">' +
+      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
+      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select>';
   }
   // 只在点击/按键事件处理中调用
   function say(w) {
@@ -2361,6 +2377,13 @@ const KanaCore = (() => {
     if (!b || b.disabled || !actions[b.dataset.act]) return;
     actions[b.dataset.act](b.dataset, b);
   });
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'voicesel') return;
+    voicePref = e.target.value;
+    try { if (voicePref) localStorage.setItem(VOICE_KEY, voicePref); else localStorage.removeItem(VOICE_KEY); } catch (err) { /* 无存储 */ }
+    TTS.voice = Core.pickVoice(TTS.all, voicePref);
+    for (const el of document.querySelectorAll('[data-voice]')) el.textContent = voiceText();
+  });
   document.addEventListener('submit', e => {
     e.preventDefault();
     if (e.target.dataset.form === 'add') return addSave();
@@ -2462,8 +2485,8 @@ const KanaCore = (() => {
     if (S) return;
     show('<div class="card set"><div class="row"><h2 style="margin:0">设置</h2><button class="small" data-act="back">完成</button></div>' +
       '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
-      '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
-      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。</p>' +
+      voiceSelect() + '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
+      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 O-ren、Kyoko 等语音；“优化音质”版更自然。下载后请刷新本页。</p>' +
       '<h3>iPhone 与 iPad 同步</h3>' +
       '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
       (sync.token
