@@ -4,35 +4,42 @@ Study app for 《大家的日语》初级Ⅰ (lessons 1–25), used mainly on iP
 
 ## Shape of the code
 
-`index.html` is the whole app: inline CSS plus five scripts, each with an `id` that `selfcheck.mjs` extracts by regex. Keep these ids and the `<script type="text/plain" id="vocab">` block intact.
+`index.html` is the whole app: inline CSS plus six scripts, each with an `id` that `selfcheck.mjs` extracts by regex. Keep these ids and the `<script type="text/plain" id="vocab">` block intact.
 
 | Script id | Job |
 |---|---|
 | `vocab` | Word list, verbatim copy of `vocab-L1-25.md` (selfcheck compares them) |
-| `core` | Pure logic: parser, Leitner SRS, merge, furigana split, voice pick |
-| `kana-core` | Pure kana logic: items, groups, distractors, audio path |
+| `core` | Pure logic: parser, Leitner SRS, merge, furigana split, voice pick, token check |
+| `kana-core` | Pure kana logic: items, groups, distractors, audio path, backup/merge bundle |
+| `num-core` | Pure 专项 logic: `NumCore` (number/time/date/counter readings) and `ZxCore` (card catalogue, questions, progress, dictation check) |
 | `art` | Inline SVG: 饭团君 mascot and the 25 lesson icons |
 | `ui` | DOM, events, TTS, Gist sync, service-worker registration |
 
-Logic goes in `core` / `kana-core` as pure functions with a selfcheck assert; `ui` only wires it.
+Logic goes in `core` / `kana-core` / `num-core` as pure functions with a selfcheck assert; `ui` only wires it.
 
-Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-screen app), `audio/kana/*.mp3` (one clip per kana sound, see `audio/CREDITS.md`).
+Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-screen app), `audio/kana/*.mp3` (one clip per kana sound, see `audio/CREDITS.md`), `design-drill-numbers-time.md` (the 专项 design).
 
 ## Checks before you finish
 
 1. `node selfcheck.mjs` passes. Add an assert for any new logic.
-2. Any layout or CSS change is checked in the Safari engine: Playwright `webkit` with the `iPhone 15 Pro` and `iPad Pro 11` (portrait and landscape) device profiles, light and dark, no page errors. Desktop Chrome alone is not enough; iOS Safari has broken "fixed" layouts before.
+2. Any layout or CSS change is checked in the Safari engine: Playwright `webkit` with the `iPhone 15 Pro` and `iPad Pro 11` device profiles, each in portrait and landscape (`… landscape`), light and dark, no page errors. Desktop Chrome alone is not enough; iOS Safari has broken "fixed" layouts before. The splash plays in every fresh context: set `sessionStorage['minna-splash-v1']` in `addInitScript` unless you are testing the splash.
 3. Every text/background pair reaches 4.5:1 in light, dark and increased contrast; graphics 3:1.
 4. Look at the screenshots yourself before calling the work done.
 
 ## Conventions the code does not explain
 
 - **Furigana** uses plain `<span class="rb">` / `<span class="rt">`, never native `<ruby>`: iOS Safari mispositions `<rt>`. The reading sits over the kanji only (`Core.furiSegments`); `.lead` starts a wide leading reading at the word's left edge.
-- **Saved data** lives in localStorage keys `minna-srs-v1`, `minna-kana-v1`, `minna-custom-v1`, `minna-sync-v1`, `minna-tab`, `minna-voice`, `minna-hints-v1`. Users have real progress in them: keep keys and record shapes backward compatible, and extend `sanitize*` / merge functions instead of replacing them.
-- **Gist sync** merges per card by the newer `t` timestamp; a tie keeps local. The token stays in `minna-sync-v1` only, never in synced data or logs.
+- **Saved data** lives in localStorage keys `minna-srs-v1`, `minna-kana-v1`, `minna-zx-v1`, `minna-custom-v1`, `minna-sync-v1`, `minna-tab`, `minna-voice`, `minna-hints-v1`. Users have real progress in them: keep keys and record shapes backward compatible, and extend `sanitize*` / merge functions instead of replacing them.
+- **Gist sync** merges per card by the newer `t` timestamp; a tie keeps local. The payload holds `state`, `kana`, `custom` and `zx`; a payload without `zx` (older app) still imports and leaves local 专项 progress alone. Each "重置…进度" sets `resetAt`, so older records from another device are dropped, not restored. The token stays in `minna-sync-v1` only, never in synced data or logs; `Core.tokenProblem` rejects a pasted gist URL or gist id with a plain hint.
 - **Service worker**: bump `SHELL` in `sw.js` when you add a precached file. `index.html` is network-first so deploys reach users; requests to other origins (api.github.com) are never intercepted.
-- **Voices**: words use the browser's Japanese TTS. On iOS web pages only built-in voices (Kyoko) are exposed; downloaded ones like O-ren are not. Novelty voices (Eddy, Flo, Rocko…) are filtered out. Kana play the recorded clips and fall back to TTS.
-- **Colour**: Apple system colours via `:root` tokens; the 单词 tab tints blue, the 假名 tab pink (`body.tab-kana`). Green means correct, red wrong. Add new colours as tokens with light, dark and increased-contrast values.
+- **Voices**: words use the browser's Japanese TTS. On iOS web pages only built-in voices (Kyoko) are exposed; downloaded ones like O-ren are not. Novelty voices (Eddy, Flo, Rocko…) are filtered out. Kana play the recorded clips and fall back to TTS. 专项 sends TTS the kana reading (ごごよじよんじゅっぷん), never digits, so the engine cannot guess a wrong reading; there are no 专项 audio files.
+- **Colour**: Apple system colours via `:root` tokens. Each tab has one tint, switched by a body class: 单词 blue (default), 假名 pink (`body.tab-kana`), 专项 Clock orange (`body.tab-zx`, `--num-*`). The orange tint is its own token set and never borrows the warning banner's `--warn-*`. Green means correct, red wrong. Add new colours as tokens with light, dark and increased-contrast (light and dark) values.
+- **Level dots**: 5 levels, one colour each, from an OKLCH ramp of the tab tint with even lightness steps (light mode L 0.80→0.40, dark 0.50→0.90, increased contrast darker/brighter): tokens `--wlv1–5`, `--klv1–5`, `--nlv1–5`, mapped to `--lv1–5` per tab and used by `.lv.l1–l5` (lists) and `.dots.l1–l5` (kana grid). Lit dots are 7px, empty ones 5px grey, so colour is not the only signal; levels 3–5 reach 3:1 on the cell background. Mastered is a soft tint background (`--tint-bg`), never a solid fill.
+- **Calm UI**: status text appears once (one-line toolbar stats, one legend per list or grid, not per row); rows stay compact; the toolbar title follows the page, and the lesson/topic picker is the title's pop-up menu. No points, streaks or badges.
+- **Settings copy** is for users only: plain words about what happens to their progress, no developer terms (gist id, JSON, localStorage…).
+- **Splash** plays once per app open (`sessionStorage` `minna-splash-v1`; `?splash` replays it), not at all under reduced motion. While it plays the page and `theme-color` are blue; after the seal lands it holds 0.6 s, then zooms out and fades while the home page rises in. Tap or any key skips.
+- **Kana 抄写** is a 田字格 canvas per character: practice only, never saved or scored; Apple Pencil pressure changes the stroke and palm touches are ignored while the pen writes.
+- **专项 tab** (`ZxCore`): topics 数字 / 价格 / 时刻 / 日期 / 时间长短 / 相对时间 / 量词 (extra counters 冊 個 本 杯 匹 頭 羽 足 度 last). No order, no locks, no daily new-card cap: any topic or lesson starts at once, a session holds up to 12 cards and the next one follows. Items that are literally in the word list (先週, 14日, 一つ, 一人, 午前, 百…) reuse that word's record in `minna-srs-v1`: 认读 = 日→中, 听写/选择 = 中→日, so learning a word in either tab shows in both; they never take the 单词 daily new-word quota. Rule-generated cards (price tags, clocks, dates, counts) live in `minna-zx-v1` under `n:` ids with skills `read` / `hear`; once shipped an id is never renamed. A card draws a fresh number seeded by card id + day. Readings follow the textbook (7時 しちじ, 9時 くじ first, other readings shown and accepted), clock times are 12-hour with 午前/午後, years are Western calendar only. Dictation is graded by the app; reading is self-graded.
 - **Motion** plays once, answers a user action, and is off under `prefers-reduced-motion`.
 - **UI copy** is Simplified Chinese. Keep the UI minimal: remove elements that stop serving a purpose.
 
@@ -41,8 +48,8 @@ Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-
 - Study flow is recall → reveal → self-grade.
 - Write only romaji-free vocab screens; romaji appears only as the optional answer-side label on the 假名 tab.
 - Keep it free of points, streaks and leaderboards. 饭团君 appears only on completion, empty and summary screens.
-- Example sentences and word data come from people or licensed sources, never generated text.
-- The word list was compiled from memory and is not checked against the book; corrections go into both `vocab-L1-25.md` and the `vocab` block.
+- Example sentences and word data come from people or licensed sources, never generated text. 专项 readings are rule-generated from `NumCore`, not AI text.
+- The word list was compiled from memory and is not checked against the book; corrections go into both `vocab-L1-25.md` and the `vocab` block. Never edit an existing line casually: word ids are `lesson|写法|读音`, so a changed line loses its progress.
 
 ## Deploy
 

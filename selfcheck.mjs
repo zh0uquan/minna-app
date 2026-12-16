@@ -654,4 +654,185 @@ t('splash: once per app open (sessionStorage minna-splash-v1), ?splash to replay
   assert.ok(head.includes('みんな') && head.includes('の日本語') && head.includes('sp-seal'));
 });
 
+// ================= 专项（数字、时间、日期、量词）：design-drill-numbers-time.md =================
+const numSrc = html.match(/<script id="num-core">([\s\S]*?)<\/script>/)[1];
+const { NumCore: N, ZxCore: Z } = new Function('Core', numSrc + '\nreturn { NumCore, ZxCore };')(Core);
+const zItems = Z.build(words);
+const zTopic = k => zItems.filter(it => it.topic === k);
+console.log('\n专项: ' + zItems.length + ' cards, ' + zItems.filter(i => i.wordId).length + ' shared with the word list');
+
+t('reading algorithm: the 104 cases of design doc §5.4 (numbers, counters, dates, times, phone, parsing, seeded rng, range)', () => {
+  let cases = 0;
+  const eq = (got, want, label) => { cases++; assert.equal(Array.isArray(got) ? got.join('|') : got, want, label); };
+  const R = [[0, 'ゼロ'], [4, 'よん'], [7, 'なな'], [9, 'きゅう'], [10, 'じゅう'], [11, 'じゅういち'], [14, 'じゅうよん'], [40, 'よんじゅう'], [70, 'ななじゅう'], [99, 'きゅうじゅうきゅう'],
+    [100, 'ひゃく'], [105, 'ひゃくご'], [300, 'さんびゃく'], [400, 'よんひゃく'], [600, 'ろっぴゃく'], [800, 'はっぴゃく'], [900, 'きゅうひゃく'],
+    [1000, 'せん'], [2008, 'にせんはち'], [3000, 'さんぜん'], [8000, 'はっせん'], [9000, 'きゅうせん'], [3800, 'さんぜんはっぴゃく'],
+    [10000, 'いちまん'], [38000, 'さんまんはっせん'], [100000, 'じゅうまん'], [1000000, 'ひゃくまん'], [10000000, 'いっせんまん'], [18000000, 'いっせんはっぴゃくまん'],
+    [100000000, 'いちおく'], [120000000, 'いちおくにせんまん'], [2026, 'にせんにじゅうろく'], [10005, 'いちまんご'], [600600, 'ろくじゅうまんろっぴゃく']];
+  for (const [x, w] of R) eq(N.readNum(x), w, 'readNum ' + x);
+  const K = [[[4, 'ji'], 'よじ'], [[7, 'ji'], 'しちじ|ななじ'], [[9, 'ji'], 'くじ'], [[14, 'ji'], 'じゅうよじ'], [[24, 'ji'], 'にじゅうよじ'], [[20, 'ji'], 'にじゅうじ'],
+    [[1, 'fun'], 'いっぷん'], [[3, 'fun'], 'さんぷん'], [[4, 'fun'], 'よんぷん'], [[10, 'fun'], 'じゅっぷん|じっぷん'], [[20, 'fun'], 'にじゅっぷん|にじっぷん'], [[45, 'fun'], 'よんじゅうごふん'], [[58, 'fun'], 'ごじゅうはっぷん|ごじゅうはちふん'],
+    [[4, 'jikan'], 'よじかん'], [[9, 'jikan'], 'くじかん'], [[1, 'shu'], 'いっしゅうかん'], [[8, 'shu'], 'はっしゅうかん'], [[6, 'kagetsu'], 'ろっかげつ'], [[10, 'kagetsu'], 'じゅっかげつ|じっかげつ'],
+    [[4, 'nen'], 'よねん'], [[2014, 'nen'], 'にせんじゅうよねん'], [[2026, 'nen'], 'にせんにじゅうろくねん'], [[2000, 'nen'], 'にせんねん'],
+    [[1, 'nin'], 'ひとり'], [[2, 'nin'], 'ふたり'], [[4, 'nin'], 'よにん'], [[11, 'nin'], 'じゅういちにん'], [[22, 'nin'], 'にじゅうににん'], [[20, 'nin'], 'にじゅうにん'],
+    [[4, 'dai'], 'よんだい'], [[3, 'mai'], 'さんまい'], [[1, 'kai'], 'いっかい'], [[3, 'kaiF'], 'さんがい|さんかい'], [[6, 'kai'], 'ろっかい'],
+    [[1, 'sai'], 'いっさい'], [[8, 'sai'], 'はっさい'], [[20, 'sai'], 'はたち|にじゅっさい'], [[21, 'sai'], 'にじゅういっさい'],
+    [[4, 'en'], 'よえん'], [[14, 'en'], 'じゅうよえん'], [[104, 'en'], 'ひゃくよえん'], [[3800, 'en'], 'さんぜんはっぴゃくえん'], [[100, 'en'], 'ひゃくえん'], [[10000, 'en'], 'いちまんえん'],
+    [[4, 'tsu'], 'よっつ'], [[10, 'tsu'], 'とお'], [[11, 'tsu'], 'じゅういち']];
+  for (const [[x, k], w] of K) eq(N.count(x, k), w, 'count ' + x + k);
+  eq(N.gatsu(4), 'しがつ', '4月'); eq(N.gatsu(7), 'しちがつ', '7月'); eq(N.gatsu(9), 'くがつ', '9月');
+  eq(N.hi(1), 'ついたち', '1日'); eq(N.hi(8), 'ようか', '8日'); eq(N.hi(14), 'じゅうよっか', '14日'); eq(N.hi(20), 'はつか', '20日'); eq(N.hi(24), 'にじゅうよっか', '24日'); eq(N.hi(19), 'じゅうくにち', '19日');
+  eq(N.nichikan(1), 'いちにち', '1日間'); eq(N.nichikan(3), 'みっか', '3日間');
+  eq(N.time(4, 40, 'pm'), 'ごごよじよんじゅっぷん|ごごよじよんじっぷん', '午後4:40');
+  eq(N.time(9, 30, 'am'), 'ごぜんくじはん|ごぜんくじさんじゅっぷん|ごぜんくじさんじっぷん', '午前9:30');
+  eq(N.time(7, 0, null), 'しちじ|ななじ', '7:00');
+  eq(N.phone('03-3292-6521'), 'ゼロさんのさんにきゅうにのろくごにいち', 'phone');
+  eq(N.youbi(3), 'すいようび', '水曜日');
+  eq(JSON.stringify(N.parseTime('840')), '{"h":8,"m":40}', 'parse 840'); eq(JSON.stringify(N.parseTime('8:40')), '{"h":8,"m":40}', 'parse 8:40');
+  eq(JSON.stringify(N.parseTime('１２：０５')), '{"h":12,"m":5}', 'parse fullwidth'); eq(JSON.stringify(N.parseTime('9時半')), '{"h":9,"m":30}', 'parse 半');
+  eq(N.normDigits('３,８００円'), '3800', 'norm');
+  const r1 = N.rng('L3|en|3d|20700'), r2 = N.rng('L3|en|3d|20700'); eq(String(r1() === r2()), 'true', 'rng repeatable');
+  let threw = 0; try { N.readNum(1e12); } catch { threw = 1; } eq(String(threw), '1', 'range');
+  assert.equal(cases, 104);
+});
+t('专项 catalogue: 7 topics in the agreed order, card count per topic, ids unique, every card generates valid kana for 60 days', () => {
+  assert.deepEqual(Z.TOPICS.map(x => x.name), ['数字', '价格', '时刻', '日期', '时间长短', '相对时间', '量词']);
+  const per = {}; for (const it of zItems) per[it.topic] = (per[it.topic] || 0) + 1;
+  assert.deepEqual(per, { num: 31, price: 4, clock: 20, date: 27, dur: 18, rel: 23, cnt: 44 });
+  assert.equal(zItems.length, 167);
+  assert.equal(new Set(zItems.map(i => i.id)).size, 167);
+  assert.ok(zItems.every(i => i.wordId || /^n:[\w-]+$/.test(i.id)), 'rule cards use n: ids');
+  for (const it of zItems) for (let d = 0; d < 60; d++) {
+    const q = Z.gen(it, 20000 + d), rd = q.segs.map(x => x[0]).join('');
+    assert.match(rd, /^[\u3041-\u309f\u30a0-\u30ff]+$/, it.id + ' ' + rd);
+    assert.ok(q.speech && !/undefined|NaN/.test(rd + q.speech + JSON.stringify(q.rule) + q.label), it.id);
+    if (it.hear === 'type') assert.ok(q.ans && Z.check(q.ans, q.ans.type === 'num' ? String(q.ans.v) : q.ans.type === 'digits' ? q.ans.v : q.ans.h + ':' + String(q.ans.m).padStart(2, '0'), q.ans.ap), it.id + ' answer self-check');
+    else assert.ok(it.group && q.pickArt, it.id + ' has a pick prompt');
+  }
+  assert.deepEqual(Z.gen(zItems.find(i => i.id === 'n:p4'), 20500), Z.gen(zItems.find(i => i.id === 'n:p4'), 20500), 'same card + same day = same question');
+  const q = Z.gen(zItems.find(i => i.id === 'n:ampm'), 20500);
+  assert.ok(/^(ごぜん|ごご)/.test(q.speech) && q.ans.ap, 'clock: 12-hour + 午前/午後 only');
+  assert.ok(zItems.filter(i => i.topic === 'date').every(i => !/令和|れいわ/.test(JSON.stringify(Z.gen(i, 20500)))), 'Western calendar only');
+});
+t('专项 shared records: word-list items reuse the word id (relative time, dates, weekdays, つ, 一人/二人, 二十歳, 百/千, 半, 午前/午後…); learning in either tab updates the same record', () => {
+  const shared = zItems.filter(i => i.wordId);
+  assert.equal(shared.length, 65);
+  assert.ok(zTopic('rel').every(i => i.wordId), 'all 相对时间 items are words');
+  for (const it of shared) { assert.ok(words.some(w => w.id === it.wordId && w.lesson === it.L), it.wordId); assert.equal(it.id, it.wordId); }
+  const ids = shared.map(i => i.wordId);
+  for (const id of ['4|おととい|おととい', '4|今日|きょう', '4|毎晩|まいばん', '5|先週|せんしゅう', '5|再来週|さらいしゅう', '5|再来月|さらいげつ', '5|おととし|おととし', '5|再来年|さらいねん', '5|14日|じゅうよっか', '4|水曜日|すいようび',
+    '11|一つ|ひとつ', '11|十|とお', '11|一人|ひとり', '11|二人|ふたり', '11|二十歳|はたち', '3|百|ひゃく', '3|千|せん', '4|半|はん', '4|午前|ごぜん', '4|夜|よる']) assert.ok(ids.includes(id), id);
+  const st = Core.blankState(), zx = Core.blankZx(), sen = zItems.find(i => i.wordId === '5|先週|せんしゅう');
+  Core.applyAnswer(st, words.find(w => w.id === '5|先週|せんしゅう'), 'jazh', true, 300, 111); // 在「单词」学
+  assert.equal(Z.recOf(sen, st, zx).read.box, 2, 'learned in 单词 → learned in 专项');
+  assert.equal(Z.level(Z.recOf(sen, st, zx)), 2);
+  const kon = zItems.find(i => i.wordId === '5|今週|こんしゅう');
+  assert.equal(Z.apply(kon, 'read', true, st, zx, 301, 222), 'words'); // 在「专项」学
+  assert.deepEqual([st.cards['5|今週|こんしゅう'].jazh.box, st.cards['5|今週|こんしゅう'].jazh.t, st.cards['5|今週|こんしゅう'].zhja.t], [2, 222, 0], '→ same word record, second skill opens next day');
+  Z.apply(kon, 'hear', true, st, zx, 302, 333); assert.equal(st.cards['5|今週|こんしゅう'].zhja.box, 2, 'hear/pick = 中→日 of the word');
+  assert.deepEqual(Object.keys(zx.cards), [], 'no duplicate record in minna-zx-v1');
+  assert.deepEqual(st.newLog.ids, ['5|先週|せんしゅう'], '专项 does not use up the 单词 daily new-word quota');
+  // 规则卡：自己的记录，认读答对后次日开放听写
+  const p4 = zItems.find(i => i.id === 'n:p4');
+  assert.equal(Z.apply(p4, 'read', true, st, zx, 400, 9), 'zx');
+  assert.deepEqual([zx.cards['n:p4'].read.box, zx.cards['n:p4'].hear.box, zx.cards['n:p4'].hear.due, zx.cards['n:p4'].hear.t], [2, 1, 401, 0]);
+  assert.deepEqual(Z.due([p4], st, zx, 401).map(d => d.dir), ['hear']);
+  assert.ok(!st.cards['n:p4'], 'rule cards never written into word progress');
+});
+t('专项: no locks, no order, no daily new-card cap — any topic and lesson starts at once; sessions of 12 keep coming the same day', () => {
+  assert.ok(!/unlock|highWater|PER_DAY|locked/.test(numSrc), 'no unlock / cap code in 专项');
+  const st = Core.blankState(), zx = Core.blankZx(), day = 500;
+  for (const tp of Z.TOPICS) {
+    const all = zTopic(tp.key);
+    for (const L of [0, ...new Set(all.map(i => i.L))]) {
+      const scope = L ? all.filter(i => i.L === L) : all, q = Z.queue(scope, st, zx, day);
+      assert.equal(q.list.length, Math.min(Z.SESSION, scope.length), tp.name + ' L' + L);
+      assert.ok(q.list.every(c => c.isNew && c.dir === 'read'));
+    }
+  }
+  const cnt = zTopic('cnt');
+  for (let round = 0; round < 3; round++) {
+    const q = Z.queue(cnt, st, zx, day);
+    assert.equal(q.list.length, Z.SESSION, 'round ' + round);
+    for (const c of q.list) Z.apply(c.w, 'read', true, st, zx, day);
+  }
+  assert.equal(Z.stats(cnt, st, zx).started, 36, '36 new cards on one day');
+  assert.equal(Z.queue(zItems, st, zx, day, undefined, true).list.length, 0, 'review button = due cards only');
+  assert.equal(Z.queue(cnt, st, zx, day + 1, 'hear').list.length, 12, 'hear opens the next day');
+});
+t('专项 量词: lesson order, the extra L11 counters (冊 個 本 杯 匹 頭 羽 足 度) at the end, with sound changes', () => {
+  const c = zTopic('cnt');
+  assert.deepEqual(c.slice(-9).map(i => i.id), ['n:x-satsu', 'n:x-ko', 'n:x-hon', 'n:x-hai', 'n:x-hiki', 'n:x-tou', 'n:x-wa', 'n:x-soku', 'n:x-do']);
+  assert.ok(c.slice(0, -9).every(i => !i.id.startsWith('n:x-')));
+  assert.deepEqual([1, 3, 6, 8, 10].map(n => N.count(n, 'hon')[0]), ['いっぽん', 'さんぼん', 'ろっぽん', 'はっぽん', 'じゅっぽん']);
+  assert.deepEqual([1, 3, 6].map(n => N.count(n, 'hai')[0]).concat([1, 3, 6].map(n => N.count(n, 'hiki')[0])), ['いっぱい', 'さんばい', 'ろっぱい', 'いっぴき', 'さんびき', 'ろっぴき']);
+  assert.equal(N.count(21, 'hon')[0], 'にじゅういっぽん');
+});
+t('专项 dictation check: digits with commas / full width, 840 / 8:40 / 9時半, 午前午後 choice or 24-hour input, phone digits', () => {
+  assert.ok(Z.check({ type: 'num', v: 3800, suf: '円' }, '３,８００円'));
+  assert.ok(Z.check({ type: 'num', v: 3800 }, '3800') && !Z.check({ type: 'num', v: 3800 }, '3600') && !Z.check({ type: 'num', v: 0 }, ''));
+  const tm = { type: 'time', h: 8, m: 40, ap: null };
+  assert.ok(Z.check(tm, '840') && Z.check(tm, '8:40') && Z.check(tm, '8時40分') && !Z.check(tm, '850'));
+  assert.ok(Z.check({ type: 'time', h: 9, m: 30, ap: null }, '9時半'));
+  const pm = { type: 'time', h: 4, m: 40, ap: 'pm' };
+  assert.ok(Z.check(pm, '440', 'pm') && !Z.check(pm, '440', 'am') && !Z.check(pm, '440', null) && Z.check(pm, '1640') && !Z.check({ type: 'time', h: 4, m: 40, ap: 'am' }, '1640'));
+  assert.ok(Z.check({ type: 'time', h: 12, m: 5, ap: null }, '1205'));
+  assert.ok(Z.check({ type: 'digits', v: '0312345678' }, '03-1234-5678') && !Z.check({ type: 'digits', v: '0312345678' }, '0312345679'));
+});
+t('专项 sync: minna-zx-v1 merges per card by newer t (tie keeps local), resets drop older records, old payloads without zx still import and keep local 专项 progress', () => {
+  assert.equal(Z.KEY, 'minna-zx-v1');
+  assert.throws(() => Core.sanitizeZx({}));
+  const s = Core.sanitizeZx({ cards: { 'n:p4': { read: rec(3, 10) }, 'n:bad id': { read: rec(2, 1) }, '5|先週|せんしゅう': { read: rec(2, 1) }, 'n:p3': { read: rec(9, 1) } }, resetAt: 5 });
+  assert.deepEqual([Object.keys(s.cards), s.resetAt], [['n:p4'], 5]);
+  const L = Core.sanitizeZx({ cards: { 'n:a': { read: rec(3, 200), hear: rec(1, 100) }, 'n:b': { read: rec(2, 50) }, 'n:l': { read: rec(1, 5) } } });
+  const R = Core.sanitizeZx({ cards: { 'n:a': { read: rec(1, 150), hear: rec(4, 300) }, 'n:b': { read: rec(5, 50) }, 'n:r': { hear: rec(2, 7) } } });
+  const m = Core.mergeZx(L, R);
+  assert.deepEqual([m.cards['n:a'].read.box, m.cards['n:a'].hear.box, m.cards['n:b'].read.box], [3, 4, 2]);
+  assert.deepEqual(Object.keys(m.cards).sort(), ['n:a', 'n:b', 'n:l', 'n:r']);
+  assert.deepEqual(Core.sanitizeZx(m), m);
+  const reset = Object.assign(Core.blankZx(), { resetAt: 160 });
+  assert.deepEqual(Object.keys(Core.mergeZx(reset, L).cards), ['n:a'], 'only records studied after the reset survive');
+  assert.deepEqual(Object.keys(Core.mergeZx(reset, L).cards['n:a']), ['read'], 'older skill dropped');
+  assert.equal(Core.mergeZx(L, reset).resetAt, 160);
+  // 云端是旧数据（没有 zx）：本机专项进度保留；两边都有时按卡合并
+  const base = { state: Core.blankState(), kana: K.blankState(), custom: [] };
+  const old = K.parseBackup({ app: 'minna-srs', exported: 'x', state: Core.blankState(), kana: K.blankState(), custom: [] }, K.blankState(), [], undefined);
+  assert.deepEqual([old.hasZx, old.zx], [false, undefined]);
+  const mb = K.mergeBackup(Object.assign({ zx: L }, base), old);
+  assert.deepEqual(Object.keys(mb), ['state', 'kana', 'custom', 'zx']); assert.deepEqual(mb.zx.cards, L.cards);
+  assert.deepEqual(Object.keys(K.mergeBackup(base, base)), ['state', 'kana', 'custom'], 'no zx on either side → no zx key');
+  const file = JSON.parse(JSON.stringify(K.buildBackup(Core.blankState(), K.blankState(), 'now', [], m)));
+  assert.deepEqual(Object.keys(file), ['app', 'exported', 'state', 'kana', 'custom', 'zx']);
+  const back = K.parseBackup(file, K.blankState(), [], Core.blankZx());
+  assert.ok(back.hasZx); assert.deepEqual(back.zx, m);
+  assert.deepEqual(K.mergeBackup(Object.assign({ zx: L }, base), Object.assign({ zx: R }, base)).zx, m);
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes('const bundle = () => ({ state, kana, custom, zx })') && ui.includes('b.zx)'), 'zx in the synced payload');
+  assert.ok(/zreset[\s\S]{0,400}zx\.resetAt = Date\.now\(\)/.test(ui) && ui.includes('重置专项进度'), 'settings reset uses resetAt');
+});
+t('专项 tokens: --num-* and the --nlv1–5 ramp in all four appearance blocks; tab-zx tint; levels 3–5 ≥3:1 against the cell background', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const blocks = [css.match(/^:root\{color-scheme:light dark;([\s\S]*?)\}\n/m)[1], css.match(/@media \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/)[1],
+    css.match(/@media \(prefers-contrast:more\)\{:root\{([\s\S]*?)\}\}/)[1], css.match(/@media \(prefers-contrast:more\) and \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/)[1]];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]), ratio = (a, b) => { const x = lum(hex(a)), y = lum(hex(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  blocks.forEach((b, i) => {
+    for (const k of ['--num', '--num-fill', '--num-text', '--num-bg', '--nlv1', '--nlv2', '--nlv3', '--nlv4', '--nlv5']) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))[;}\\s]', 'i'), i + ' ' + k);
+    const cell = i % 2 ? '#1c1c1e' : '#ffffff';
+    for (const lv of [3, 4, 5]) assert.ok(ratio(b.match(new RegExp('--nlv' + lv + ':(#[0-9a-f]{6})'))[1], cell) >= 3, 'block ' + i + ' level ' + lv);
+    assert.ok(ratio('#ffffff', b.match(/--num-fill:(#[0-9a-f]{6})/)[1]) >= 4.5, 'white on --num-fill');
+  });
+  assert.ok(css.includes('body.tab-zx{--tint:var(--num);') && css.includes('--lv5:var(--nlv5)'), 'tab-zx maps tint and level ramp');
+  assert.ok(!/--(warn|num)[\w-]*:var\(--(warn|num)/.test(css), 'orange tab tint kept separate from the warning colour (no token borrows the other)');
+  assert.notEqual(blocks[0].match(/--num-text:(#[0-9a-f]{6})/)[1], blocks[0].match(/--warn-text:(#[0-9a-f]{6})/)[1]);
+});
+t('专项 UI wiring: third tab remembered in minna-tab, topic picker, rule cards and words in one byId, vocab gained 4 lesson-5 words', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes("t === 'kana' || t === 'zx'") && ui.includes('data-tab="zx"') && ui.includes("'tab-zx'"));
+  assert.ok(ui.includes('id="ztopicsel"') && ui.includes("ZxCore.build(vocabWords)"));
+  for (const raw of ['おととし：前年', '再来週（さらいしゅう）：下下周', '再来月（さらいげつ）：下下个月', '再来年（さらいねん）：后年']) assert.equal(find(5, raw).lesson, 5);
+  const l5 = words.filter(w => w.lesson === 5).map(w => w.base), i = l5.indexOf('来年');
+  assert.deepEqual(l5.slice(i, i + 5), ['来年', 'おととし', '再来週', '再来月', '再来年'], 'placed right after 来年');
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');

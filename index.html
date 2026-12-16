@@ -29,6 +29,7 @@
   --green:#34c759;--red:#ff3b30;--orange:#ff9500;
   --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
   --wlv1:#91c1ff;--wlv2:#54a0fe;--wlv3:#127eee;--wlv4:#0161bd;--wlv5:#02468b;--klv1:#ff9daf;--klv2:#ff5d87;--klv3:#db3869;--klv4:#b7014d;--klv5:#870037;
+  --num:#d06400;--num-fill:#c45000;--num-text:#a84800;--num-bg:rgba(255,149,0,.14);--nlv1:#ffa666;--nlv2:#ed7b06;--nlv3:#c16302;--nlv4:#964c04;--nlv5:#6e3602;
   --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
   --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
   --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#0071ec;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
@@ -42,6 +43,9 @@
   --dur:.22s}
 :root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint);--lv1:var(--wlv1);--lv2:var(--wlv2);--lv3:var(--wlv3);--lv4:var(--wlv4);--lv5:var(--wlv5);}
 body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv1:var(--klv1);--lv2:var(--klv2);--lv3:var(--klv3);--lv4:var(--klv4);--lv5:var(--klv5);}
+/* 专项：钟表橙（系统 Clock app 的强调色）。和警告条的橙色（--warn-*）是两套 token，互不借用 */
+body.tab-zx{--tint:var(--num);--tint-fill:var(--num-fill);--tint-text:var(--num-text);--tint-bg:var(--num-bg);--bar:var(--num-fill);--lv1:var(--nlv1);--lv2:var(--nlv2);--lv3:var(--nlv3);--lv4:var(--nlv4);--lv5:var(--nlv5);}
+@media (prefers-color-scheme:dark){body.tab-zx{--bar:var(--num)}}
 @media (prefers-color-scheme:dark){:root{
   --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
   --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
@@ -49,6 +53,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:#3f9eff;
   --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
   --wlv1:#0161bd;--wlv2:#127eee;--wlv3:#54a0fe;--wlv4:#91c1ff;--wlv5:#c9e0fe;--klv1:#b7014d;--klv2:#db3869;--klv3:#ff5d87;--klv4:#ff9daf;--klv5:#fed0d7;
+  --num:#ff9f0a;--num-fill:#b34700;--num-text:#ffa733;--num-bg:rgba(255,159,10,.2);--nlv1:#964c04;--nlv2:#c16302;--nlv3:#ed7b06;--nlv4:#ffa666;--nlv5:#fed4b9;
   --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
   --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
   --glass-bg:rgba(28,28,30,.9);--bar-label-2:var(--label-2);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
@@ -63,6 +68,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#0040dd;
   --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
   --wlv1:#4699fe;--wlv2:#0b7bea;--wlv3:#0161bd;--wlv4:#004b96;--wlv5:#02376f;--klv1:#f85581;--klv2:#d73466;--klv3:#b7014d;--klv4:#91003b;--klv5:#6c002a;
+  --num:#c93400;--num-fill:#8f3300;--num-text:#7a2c00;--num-bg:rgba(201,52,0,.12);--nlv1:#e47602;--nlv2:#bd6100;--nlv3:#964c04;--nlv4:#763b03;--nlv5:#582a00;
   --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
   --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
   --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55);
@@ -75,6 +81,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:#a6d1ff;
   --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
   --wlv1:#1d84f5;--wlv2:#54a0fe;--wlv3:#86bafe;--wlv4:#b3d4ff;--wlv5:#dfedfe;--klv1:#e2406f;--klv2:#ff5d87;--klv3:#fe92a7;--klv4:#ffbcc7;--klv5:#fee3e7;
+  --num:#ffb340;--num-fill:#8f3300;--num-text:#ffc670;--num-bg:rgba(255,179,64,.18);--nlv1:#c96805;--nlv2:#ed7b06;--nlv3:#ff9b52;--nlv4:#ffc29a;--nlv5:#fee6d6;
   --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
   --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
   --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55);
@@ -102,6 +109,8 @@ svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-
 .tabbar svg.i{width:24px;height:24px}
 .tabbar [aria-current="page"]{color:var(--accent-text)}
 .tabbar [data-tab="kana"][aria-current="page"]{color:var(--pink-text)}
+.tabbar [data-tab="zx"][aria-current="page"]{color:var(--num-text)}
+.tabbar [aria-current="page"] svg.i .cut{stroke:var(--bg-grouped);fill:none} /* 钟面图标实心后，指针用底色描出来 */
 .tabbar [aria-current="page"] svg.i{fill:currentColor}
 body.in-session .tabbar{display:none}
 @media (max-width:743.98px){.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
@@ -112,8 +121,9 @@ body.in-session .tabbar{display:none}
   .tabbar::before{display:none}
   .tabbar button{flex-direction:row;gap:6px;min-height:44px;padding:4px 20px;border-radius:999px;font-size:.9375rem;color:var(--label)}
   .tabbar svg.i{width:20px;height:20px}
-  .tabbar [aria-current="page"],.tabbar [data-tab="kana"][aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .tabbar [aria-current="page"] svg.i{color:var(--accent-text)}.tabbar [data-tab="kana"][aria-current="page"] svg.i{color:var(--pink-text)}
+  .tabbar [aria-current="page"],.tabbar [data-tab="kana"][aria-current="page"],.tabbar [data-tab="zx"][aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .tabbar [aria-current="page"] svg.i{color:var(--accent-text)}.tabbar [data-tab="kana"][aria-current="page"] svg.i{color:var(--pink-text)}.tabbar [data-tab="zx"][aria-current="page"] svg.i{color:var(--num-text)}
+  .tabbar [aria-current="page"] svg.i .cut{stroke:var(--seg-sel)}
   body.in-session .tabbar{display:flex;visibility:hidden} /* 保留占位，工具栏布局不跳动 */
 }
 .top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;justify-content:space-between}
@@ -224,7 +234,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .jpw{font-size:1.375rem;line-height:2}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
 .list .lv{display:flex;align-items:center;gap:3px;flex:none;height:7px}
-.list .lv i{width:6px;height:6px;border-radius:50%;background:var(--fill)}
+.list .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
 /* 级别圆点：5 级各一个色（OKLCH 等距明度、同一色相，类似 GitHub 贡献图）；亮的点比空点大一号，颜色不是唯一信号 */
 .list .lv i.on,.kc .dots i.on{width:7px;height:7px}
 .lv.l1 i.on,.dots.l1 i.on{background:var(--lv1)}
@@ -399,6 +409,78 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 @keyframes bloom{0%{opacity:0;transform:scale(.2) rotate(-40deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 专项：题面画成数字所在的实物（钟面、电子钟、日历页、价签、人数），线条语言同各课图标；其余沿用现有组件 ---------- */
+.c-zx{background:var(--num-fill)}
+.art{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 4px}
+.clock{width:min(220px,58vw);height:auto;overflow:visible}
+@media (min-width:744px){.clock{width:260px}}
+.clock .face{fill:var(--bg-cell);stroke:var(--label);stroke-width:4}
+.clock .tk{stroke:var(--label-2);stroke-width:2;stroke-linecap:round}
+.clock .tk.q{stroke:var(--label);stroke-width:3.5}
+.clock .hh{stroke:var(--label);stroke-width:8;stroke-linecap:round}
+.clock .mh{stroke:var(--label);stroke-width:4.5;stroke-linecap:round}
+.clock .hub{fill:var(--num)}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:2px 14px;border-radius:999px;background:var(--num-bg);color:var(--num-text);font-weight:600;font-size:1.0625rem}
+.digi{display:inline-flex;align-items:baseline;gap:2px;padding:10px 26px;border-radius:var(--r-lg);border:3px solid var(--label);font-size:clamp(3.5rem,15vw,5rem);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.digi i{font-style:normal;color:var(--num-text)} /* 冒号用色调：电子钟的一个小记号 */
+.calp{width:184px;border-radius:var(--r-lg);overflow:hidden;background:var(--bg-cell);box-shadow:0 0 0 1px var(--separator),0 6px 18px rgba(0,0,0,.08);text-align:center}
+.calp.wide{width:min(280px,72vw)}
+@media (min-width:744px){.calp{width:220px}.calp.wide{width:300px}}
+.calp .mo{background:var(--num-fill);color:var(--on-accent);font-weight:600;font-size:1.25rem;padding:8px 0;font-variant-numeric:tabular-nums}
+.calp .dd{font-size:5.5rem;line-height:1.1;font-weight:400;font-variant-numeric:tabular-nums;padding:8px 0 16px;letter-spacing:-.02em}
+.calp.wide .dd,.calp .dd.sm2{font-size:4rem;padding:12px 0 18px}
+@media (min-width:744px){.calp .dd{font-size:6.5rem}.calp.wide .dd,.calp .dd.sm2{font-size:4.5rem}}
+.tagp{width:min(280px,72vw);height:auto;overflow:visible}
+.tagp .body{fill:var(--bg-cell);stroke:var(--label);stroke-width:3;stroke-linejoin:round}
+.tagp .hole{fill:var(--bg-grouped);stroke:var(--label);stroke-width:2.5}
+.tagp text{fill:var(--label);font-family:var(--font);font-variant-numeric:tabular-nums}
+.tagp .v{font-size:46px;font-weight:700;letter-spacing:-.01em}.tagp .u{font-size:26px;font-weight:600}
+.cnt{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cnt .ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:300px;color:var(--label-2)}.cnt .ppl svg.i{width:34px;height:34px}
+.cnt .nn,.tx{font-size:clamp(3.25rem,10vw,4.5rem);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;text-align:center;word-break:keep-all}
+.tx.long{font-size:clamp(2rem,8vw,3rem)}
+.tx small{display:block;font-size:.9375rem;font-weight:400;color:var(--label-2);margin-top:4px}
+.ask{text-align:center;color:var(--label-2);font-size:.9375rem;margin:6px 0 0}
+/* 相对时间：一排格子，中间一格是“现在”，亮的一格是要说的词 */
+.strip{display:flex;gap:6px;justify-content:center}
+.strip span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:60px;border-radius:12px;background:var(--fill-2);font-size:.8125rem;color:var(--label-2)}
+.strip span.now{box-shadow:inset 0 0 0 2px var(--label-2);color:var(--label);font-weight:600}
+.strip span.on{background:var(--num-fill);color:var(--on-accent);font-weight:600}
+.strip span.on.now{box-shadow:none}
+.strip-l{font-size:.875rem;color:var(--label-2);text-align:center}
+.week span{width:40px;height:48px}
+.mean{font-size:clamp(1.75rem,4.4vw,2.5rem);font-weight:600;text-align:center}
+/* 答案面：读音；本卡练的那一段用色调 + 加粗 + 下划线标出（不只靠颜色） */
+.rd{text-align:center;font-family:var(--font-ja);font-size:clamp(1.5rem,5.6vw,2.5rem);line-height:1.35;margin:10px 0 2px;padding-top:14px;border-top:.5px solid var(--separator);animation:rise var(--dur) cubic-bezier(.32,.72,0,1)}
+.rd span{display:inline-block;max-width:100%;margin:0 .2em} /* 每段尽量不断开；一段比卡片还宽（大数字）时才在段内换行 */
+.rd .hl{color:var(--num-text);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}
+.rd.long{font-size:clamp(1.25rem,4.6vw,2rem)}
+.rule{text-align:center;font-size:.9375rem;color:var(--label);margin:6px auto 0;max-width:30em}
+.rule b{font-family:var(--font-ja);font-weight:600;white-space:nowrap}
+.also{text-align:center;font-size:.875rem;color:var(--label-2);margin:2px 0 0}
+.zmean{text-align:center;font-size:1.25rem;font-weight:600;margin:2px 0 0}
+/* 显示答案后题面缩小，手机上「答错 / 答对」留在首屏 */
+.art.sm{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:0}.art.sm .clock{width:132px}.art.sm .calp{width:132px}.art.sm .calp.wide{width:200px}.art.sm .calp .dd{font-size:3.5rem}.art.sm .calp.wide .dd,.art.sm .calp .dd.sm2{font-size:2.5rem}.art.sm .calp .mo{font-size:1rem;padding:5px 0}.art.sm .tagp{width:200px}
+.art.sm .cnt .ppl svg.i{width:24px;height:24px}.art.sm .cnt .nn,.art.sm .tx{font-size:2.5rem}.art.sm .tx.long{font-size:1.75rem}.art.sm .digi{font-size:2.5rem;padding:6px 16px}
+@media (min-width:744px){.art.sm .clock{width:200px}.art.sm .calp{width:170px}.art.sm .tagp{width:240px}}
+/* 听写：大播放键 + 数字键盘输入 */
+.play{width:96px;height:96px;min-height:0;border-radius:50%;padding:0;background:var(--tint-fill);color:var(--on-accent)}
+.play svg.i{width:40px;height:40px}
+.ptools{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.numf{display:flex;align-items:center;gap:8px;max-width:340px;margin:18px auto 0;background:var(--fill-2);border-radius:var(--r-md);padding:0 16px}
+.numf input{flex:1;min-width:0;font:inherit;font-size:1.75rem;font-variant-numeric:tabular-nums;text-align:center;min-height:60px;border:0;background:none;color:var(--label);padding:0}
+.numf input:focus{outline:none}.numf:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.numf input::placeholder{color:var(--placeholder);opacity:1;font-size:1.0625rem}
+.numf .suf{font-size:1.375rem;font-weight:600;color:var(--label-2);white-space:nowrap}
+.apseg{width:100%;max-width:240px;margin:16px auto 0}.apseg button{font-size:1rem}
+.session .art{margin-top:16px}.art.sm{margin-top:4px}
+.zopts{grid-template-columns:1fr 1fr}.zopts .opt{min-height:72px;font-size:1.375rem;padding:10px 6px}
+.zrow .m{margin-top:0}
+@media (max-height:520px){.art.sm .clock,.art.sm .calp{width:100px}.art.sm .calp .dd{font-size:2.5rem}.art.sm .tagp{width:160px}.art.sm .tx,.art.sm .cnt .nn,.art.sm .digi{font-size:1.75rem}.rd{margin-top:6px;padding-top:8px}} /* 手机横屏：答对/答错少滚一点 */
+.zrow .zl{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.zrow .zr{font-family:var(--font-ja);font-size:1.0625rem}
+.ztopic{font-size:.875rem;color:var(--label-2);margin-top:2px}
 
 /* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
 .splash{display:none}
@@ -715,6 +797,10 @@ html.splashing{overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区
 去年（きょねん）：去年
 ことし：今年
 来年（らいねん）：明年
+おととし：前年
+再来週（さらいしゅう）：下下周
+再来月（さらいげつ）：下下个月
+再来年（さらいねん）：后年
 〜月（〜がつ）：〜月份
 何月（なんがつ）：几月
 1日（ついたち）：1号
@@ -1647,14 +1733,15 @@ const Core = (() => {
   function newUsed(newLog, today) { return newLog && newLog.day === today ? newLog.ids.length : 0; }
 
   // now = 作答时刻（ms），存为记录的 t，供同步合并比较“谁更新”；自动开启的另一方向记录 t=0（还没学过，任何学过的记录都比它新）
-  function applyAnswer(state, word, dir, ok, today, now) {
+  // noLog = 专项标签里学到的共用词：记录照常更新，但不占「单词」每天的新词额度
+  function applyAnswer(state, word, dir, ok, today, now, noLog) {
     const c = state.cards[word.id] || (state.cards[word.id] = {});
     const isNew = dir === 'jazh' && !c.jazh;
     c[dir] = grade(c[dir], ok, today);
     c[dir].t = now == null ? Date.now() : now;
     // 先认读后产出：日→中第一次答对后，次日开始出现中→日
     if (dir === 'jazh' && ok && !c.zhja) c.zhja = { box: 1, due: today + 1, ok: 0, ng: 0, lastOk: null, t: 0 };
-    if (isNew) {
+    if (isNew && !noLog) {
       if (!state.newLog || state.newLog.day !== today) state.newLog = { day: today, ids: [] };
       if (!state.newLog.ids.includes(word.id)) state.newLog.ids.push(word.id);
     }
@@ -1783,6 +1870,26 @@ const Core = (() => {
     return out;
   }
   const mergeState = (l, r) => mergeProgress(l, r, ['jazh', 'zhja'], 'newLog', 'ids');
+  // 专项（minna-zx-v1）：规则卡 id 以 n: 开头，技能 read / hear；没有每日额度，所以没有日志
+  const ZX_DIRS = ['read', 'hear'];
+  const blankZx = () => ({ v: 1, cards: {} });
+  function sanitizeZx(obj) {
+    if (!obj || typeof obj !== 'object' || !obj.cards || typeof obj.cards !== 'object') throw new Error('不是有效的专项进度数据');
+    const out = blankZx();
+    for (const [id, c] of Object.entries(obj.cards)) {
+      if (!/^n:[\w-]{1,40}$/.test(id)) continue;
+      const cc = {};
+      for (const d of ZX_DIRS) { const s = c && c[d]; if (s && Number.isInteger(s.box) && s.box >= 1 && s.box <= 5 && Number.isFinite(s.due)) cc[d] = sanitizeRec(s); }
+      if (cc.read || cc.hear) out.cards[id] = cc;
+    }
+    if (Number.isFinite(obj.resetAt) && obj.resetAt > 0) out.resetAt = obj.resetAt;
+    return out;
+  }
+  function mergeZx(l, r) {
+    const m = mergeProgress(l, r, ZX_DIRS, 'log', 'ids'), out = { v: 1, cards: m.cards };
+    if (m.resetAt) out.resetAt = m.resetAt;
+    return out;
+  }
 
   // ---------- 自加单词 ----------
   // 存储记录：{ id:'u:…', lesson, base, reading, meaning, created, updated } 或删除后的墓碑 { id, deleted:true, updated }
@@ -1867,7 +1974,7 @@ const Core = (() => {
 
   return { INTERVALS, NEW_PER_DAY, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
-    pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
+    pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
 </script>
 
@@ -2119,21 +2226,404 @@ const KanaCore = (() => {
     if (Number.isFinite(obj.resetAt) && obj.resetAt > 0) out.resetAt = obj.resetAt;
     return out;
   }
-  // 导出 = 单词 + 假名 + 自加单词（不含同步令牌）；导入旧版（无 kana / custom 字段）只换单词进度，其余保持不变
-  const buildBackup = (state, kana, iso, custom) => (custom ? { app: 'minna-srs', exported: iso, state, kana, custom } : { app: 'minna-srs', exported: iso, state, kana });
-  function parseBackup(obj, currentKana, currentCustom) {
+  // 导出 = 单词 + 假名 + 自加单词 + 专项（不含同步令牌）；导入旧版（无 kana / custom / zx 字段）只换单词进度，其余保持不变
+  function buildBackup(state, kana, iso, custom, zx) {
+    const o = custom ? { app: 'minna-srs', exported: iso, state, kana, custom } : { app: 'minna-srs', exported: iso, state, kana };
+    if (zx) o.zx = zx;
+    return o;
+  }
+  function parseBackup(obj, currentKana, currentCustom, currentZx) {
     if (!obj || typeof obj !== 'object') throw new Error('不是有效的进度文件');
     const state = Core.sanitizeState(obj.state || obj);
-    const hasKana = obj.kana != null, hasCustom = Array.isArray(obj.custom);
-    return { state, kana: hasKana ? sanitize(obj.kana) : currentKana, hasKana, custom: hasCustom ? Core.sanitizeCustom(obj.custom) : currentCustom, hasCustom };
+    const hasKana = obj.kana != null, hasCustom = Array.isArray(obj.custom), hasZx = obj.zx != null;
+    return { state, kana: hasKana ? sanitize(obj.kana) : currentKana, hasKana, custom: hasCustom ? Core.sanitizeCustom(obj.custom) : currentCustom, hasCustom, zx: hasZx ? Core.sanitizeZx(obj.zx) : currentZx, hasZx };
   }
   const merge = (l, r) => Core.mergeProgress(l, r, DIRS, 'groupLog', 'groups');
   // 同步：本机 {state,kana,custom} 与云端同结构的数据合并（纯函数）
-  const mergeBackup = (local, remote) => ({ state: Core.mergeState(local.state, remote.state), kana: merge(local.kana, remote.kana), custom: Core.mergeCustom(local.custom, remote.custom) });
+  // 专项一节只在至少一边有时出现；旧数据（没有 zx）合并时保留本机的专项进度
+  function mergeBackup(local, remote) {
+    const out = { state: Core.mergeState(local.state, remote.state), kana: merge(local.kana, remote.kana), custom: Core.mergeCustom(local.custom, remote.custom) };
+    if (local.zx || remote.zx) out.zx = Core.mergeZx(local.zx || Core.blankZx(), remote.zx || Core.blankZx());
+    return out;
+  }
 
   return { KEY, GROUPS_PER_DAY, ITEMS, GROUPS, BY_ID, RULES, RULE_AFTER, toKata, audioPath, counterpart, makeup, tip: it => TIPS[it.kana] || null,
     confusablesOf, voicingOf, apply, isMastered, level, groupStats, groupReady, unlockedGroups, newGroupsUsed, pickNewGroups, dueCards, taskDone,
     distractors, examples, ruleExamples, hasLongVowel, blankState, sanitize, buildBackup, parseBackup, merge, mergeBackup };
+})();
+</script>
+
+<!-- 专项（数字、时间、日期、量词）纯逻辑（无 DOM，依赖 Core），selfcheck.mjs 同样抽出测试。设计：design-drill-numbers-time.md -->
+<script id="num-core">
+// 数字 → 假名读音（规则生成，不用 AI 句子）。读音表每项第一个是主读音（教材写法），alt 是也接受的读法
+const NumCore = (() => {
+  'use strict';
+  const DIG = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+  const HUN = { 1: 'ひゃく', 3: 'さんびゃく', 6: 'ろっぴゃく', 8: 'はっぴゃく' };
+  const THO = { 1: 'せん', 3: 'さんぜん', 8: 'はっせん' };
+  // 1~9999 的一组；lead=true 表示后面还跟着 万/億（一千万 = いっせんまん，一万 = いちまん）
+  function group4(n, lead) {
+    if (lead && n === 1) return 'いち';
+    const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, o = n % 10;
+    let s = '';
+    if (th) s += lead && th === 1 ? 'いっせん' : THO[th] || DIG[th] + 'せん';
+    if (h) s += HUN[h] || DIG[h] + 'ひゃく';
+    if (t) s += (t === 1 ? '' : DIG[t]) + 'じゅう';
+    if (o) s += DIG[o];
+    return s;
+  }
+  // shortcut: 只到 9999億（< 1兆），初级Ⅰ只用到 億；要「兆」时加一组
+  function readNum(n) {
+    if (!Number.isInteger(n) || n < 0 || n >= 1e12) throw new RangeError('readNum: ' + n);
+    if (n === 0) return 'ゼロ';
+    const oku = Math.floor(n / 1e8), man = Math.floor(n / 1e4) % 1e4, rest = n % 1e4;
+    return (oku ? group4(oku, true) + 'おく' : '') + (man ? group4(man, true) + 'まん' : '') + (rest ? group4(rest, false) : '');
+  }
+  // 量词：std[1..10] 是单独使用时的读音；cmp 覆盖「十几、二十几…」个位的读法（11人 = じゅういちにん，不是 じゅうひとり）
+  const T = s => s.split(' ');
+  const C = {
+    ji: { suf: 'じ', std: T('- いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ'), alt: { 7: 'ななじ' } },
+    fun: { suf: 'ふん', std: T('- いっぷん にふん さんぷん よんぷん ごふん ろっぷん ななふん はっぷん きゅうふん じゅっぷん'), alt: { 7: 'しちふん', 8: 'はちふん', 10: 'じっぷん' } },
+    jikan: { suf: 'じかん', std: T('- いちじかん にじかん さんじかん よじかん ごじかん ろくじかん ななじかん はちじかん くじかん じゅうじかん'), alt: { 7: 'しちじかん' } },
+    shu: { suf: 'しゅうかん', std: T('- いっしゅうかん にしゅうかん さんしゅうかん よんしゅうかん ごしゅうかん ろくしゅうかん ななしゅうかん はっしゅうかん きゅうしゅうかん じゅっしゅうかん'), alt: { 10: 'じっしゅうかん' } },
+    kagetsu: { suf: 'かげつ', std: T('- いっかげつ にかげつ さんかげつ よんかげつ ごかげつ ろっかげつ ななかげつ はっかげつ きゅうかげつ じゅっかげつ'), alt: { 8: 'はちかげつ', 10: 'じっかげつ' } },
+    nen: { suf: 'ねん', std: T('- いちねん にねん さんねん よねん ごねん ろくねん ななねん はちねん きゅうねん じゅうねん'), alt: { 7: 'しちねん' } },
+    nin: { suf: 'にん', std: T('- ひとり ふたり さんにん よにん ごにん ろくにん しちにん はちにん きゅうにん じゅうにん'), alt: { 7: 'ななにん', 9: 'くにん' }, cmp: { 1: 'いちにん', 2: 'ににん' } },
+    dai: { suf: 'だい', std: T('- いちだい にだい さんだい よんだい ごだい ろくだい ななだい はちだい きゅうだい じゅうだい') },
+    mai: { suf: 'まい', std: T('- いちまい にまい さんまい よんまい ごまい ろくまい ななまい はちまい きゅうまい じゅうまい') },
+    kai: { suf: 'かい', std: T('- いっかい にかい さんかい よんかい ごかい ろっかい ななかい はっかい きゅうかい じゅっかい'), alt: { 8: 'はちかい', 10: 'じっかい' } },
+    kaiF: { suf: 'かい', std: T('- いっかい にかい さんがい よんかい ごかい ろっかい ななかい はっかい きゅうかい じゅっかい'), alt: { 3: 'さんかい', 8: 'はちかい', 10: 'じっかい' } }, // 〜階（楼层）
+    sai: { suf: 'さい', std: T('- いっさい にさい さんさい よんさい ごさい ろくさい ななさい はっさい きゅうさい じゅっさい'), alt: { 10: 'じっさい' }, special: { 20: ['はたち', 'にじゅっさい'] } },
+    en: { suf: 'えん', std: T('- いちえん にえん さんえん よえん ごえん ろくえん ななえん はちえん きゅうえん じゅうえん') },
+    tsu: { std: T('- ひとつ ふたつ みっつ よっつ いつつ むっつ ななつ やっつ ここのつ とお') },
+    // 词表第11课里多出的量词（教材附录的量词表），只练 1~10
+    satsu: { suf: 'さつ', std: T('- いっさつ にさつ さんさつ よんさつ ごさつ ろくさつ ななさつ はっさつ きゅうさつ じゅっさつ'), alt: { 10: 'じっさつ' } },
+    ko: { suf: 'こ', std: T('- いっこ にこ さんこ よんこ ごこ ろっこ ななこ はっこ きゅうこ じゅっこ'), alt: { 8: 'はちこ', 10: 'じっこ' } },
+    hon: { suf: 'ほん', std: T('- いっぽん にほん さんぼん よんほん ごほん ろっぽん ななほん はっぽん きゅうほん じゅっぽん'), alt: { 8: 'はちほん', 10: 'じっぽん' } },
+    hai: { suf: 'はい', std: T('- いっぱい にはい さんばい よんはい ごはい ろっぱい ななはい はっぱい きゅうはい じゅっぱい'), alt: { 8: 'はちはい', 10: 'じっぱい' } },
+    hiki: { suf: 'ひき', std: T('- いっぴき にひき さんびき よんひき ごひき ろっぴき ななひき はっぴき きゅうひき じゅっぴき'), alt: { 8: 'はちひき', 10: 'じっぴき' } },
+    tou: { suf: 'とう', std: T('- いっとう にとう さんとう よんとう ごとう ろくとう ななとう はっとう きゅうとう じゅっとう'), alt: { 8: 'はちとう', 10: 'じっとう' } },
+    wa: { suf: 'わ', std: T('- いちわ にわ さんわ よんわ ごわ ろくわ ななわ はちわ きゅうわ じゅうわ'), alt: { 3: 'さんば', 6: 'ろっぱ', 8: 'はっぱ', 10: 'じゅっぱ' } },
+    soku: { suf: 'そく', std: T('- いっそく にそく さんぞく よんそく ごそく ろくそく ななそく はっそく きゅうそく じゅっそく'), alt: { 10: 'じっそく' } },
+    do: { suf: 'ど', std: T('- いちど にど さんど よんど ごど ろくど ななど はちど きゅうど じゅうど') }
+  };
+  const GATSU = T('- いちがつ にがつ さんがつ しがつ ごがつ ろくがつ しちがつ はちがつ くがつ じゅうがつ じゅういちがつ じゅうにがつ');
+  const HI = T('- ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか じゅういちにち じゅうににち じゅうさんにち じゅうよっか じゅうごにち じゅうろくにち じゅうしちにち じゅうはちにち じゅうくにち はつか にじゅういちにち にじゅうににち にじゅうさんにち にじゅうよっか にじゅうごにち にじゅうろくにち にじゅうしちにち にじゅうはちにち にじゅうくにち さんじゅうにち さんじゅういちにち');
+  const YOUBI = T('にちようび げつようび かようび すいようび もくようび きんようび どようび'); // Date.getDay() 顺序
+  const PHONE = T('ゼロ いち に さん よん ご ろく なな はち きゅう');
+
+  // 返回 [主读音, ...也接受的读音]
+  function count(n, key) {
+    const c = C[key];
+    if (!c || !Number.isInteger(n) || n < 1) throw new RangeError('count: ' + key + ' ' + n);
+    if (c.special && c.special[n]) return c.special[n].slice();
+    if (n <= 10) return [c.std[n]].concat(c.alt && c.alt[n] ? [c.alt[n]] : []);
+    if (key === 'tsu') return [readNum(n)]; // 11 以上不用 〜つ，直接说数字
+    const o = n % 10;
+    if (o) { // 21人 = にじゅう + いちにん；14時 = じゅう + よじ
+      const head = readNum(n - o), tails = [(c.cmp && c.cmp[o]) || c.std[o]].concat(!c.cmp || !c.cmp[o] ? (c.alt && c.alt[o] ? [c.alt[o]] : []) : []);
+      return tails.map(t => head + t);
+    }
+    const r = readNum(n);
+    // shortcut: 整十只处理「…じゅう」结尾（20~90）；100回、100分这类「ひゃっ」促音没做，题目范围 ≤ 99 时够用
+    if (r.endsWith('じゅう')) return [c.std[10]].concat(c.alt && c.alt[10] ? [c.alt[10]] : []).map(t => r.slice(0, -3) + t);
+    return [r + c.suf];
+  }
+  const gatsu = m => { if (m < 1 || m > 12) throw new RangeError('gatsu ' + m); return GATSU[m]; };
+  const hi = d => { if (d < 1 || d > 31) throw new RangeError('hi ' + d); return HI[d]; };
+  const nichikan = d => (d === 1 ? 'いちにち' : hi(d)); // 期间的「〜日」：1 天 = いちにち，其余同日期
+  // 时刻：ap = 'am' | 'pm' | null；30 分主读 はん
+  function time(h, m, ap) {
+    if (h < 0 || h > 24 || m < 0 || m > 59) throw new RangeError('time');
+    const pre = ap === 'am' ? 'ごぜん' : ap === 'pm' ? 'ごご' : '';
+    const hs = h === 0 ? ['れいじ'] : count(h, 'ji');
+    const ms = m === 0 ? [''] : m === 30 ? ['はん'].concat(count(30, 'fun')) : count(m, 'fun');
+    const out = [];
+    for (const a of hs) for (const b of ms) out.push(pre + a + b);
+    return out;
+  }
+  const phone = s => String(s).split('').map(ch => (ch === '-' ? 'の' : PHONE[+ch])).join('');
+  const yen = n => count(n, 'en');
+  const youbi = i => YOUBI[i];
+  // 听写判分：全角转半角，去掉逗号空格和单位字；时间接受 840 / 8:40 / 8時40分 / 9時半
+  function normDigits(s) { return String(s).normalize('NFKC').replace(/[,\s、，円日時分月年歳人台枚回階つ本杯匹冊個頭羽足度]/g, ''); }
+  function parseTime(s) {
+    const v = String(s).normalize('NFKC').replace(/\s/g, '');
+    const m = v.match(/^(\d{1,2})[:：時](\d{1,2})分?$/) || v.match(/^(\d{1,2})(\d{2})$/) || v.match(/^(\d{1,2})時?(半)$/);
+    if (!m) { const h = v.match(/^(\d{1,2})時?$/); return h ? { h: +h[1], m: 0 } : null; }
+    return { h: +m[1], m: m[2] === '半' ? 30 : +m[2] };
+  }
+  const normKana = s => String(s).normalize('NFKC').replace(/[\s・、。ー]/g, '');
+  // 带种子的随机：同一张卡同一天出同一个数（刷新不换题，selfcheck 可复现）
+  function rng(seedStr) {
+    let h = 2166136261;
+    for (const ch of String(seedStr)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  }
+  return { DIG, HUN, THO, C, readNum, count, gatsu, hi, nichikan, time, phone, yen, youbi, normDigits, parseTime, normKana, rng, GATSU, HI, YOUBI };
+})();
+
+// 专项卡目录与进度。两种卡：
+// ① 词表里原样有的词（先週、14日、一つ、午前…）：直接用单词进度 minna-srs-v1 里那条记录（认读 = 日→中，听写/选择 = 中→日），两个标签共用；
+// ② 按规则现抽一个数的卡（价签、钟面、几百几千…）：记在 minna-zx-v1，技能 read / hear。
+// 不分先后、不上锁、不设每日新卡上限：一次最多 SESSION 张，学完可以接着学
+const ZxCore = (() => {
+  'use strict';
+  const N = NumCore, KEY = 'minna-zx-v1', SESSION = 12;
+  const TOPICS = [
+    { key: 'num', name: '数字', sub: '0 到 1 亿、电话' },
+    { key: 'price', name: '价格', sub: '价签上的日元' },
+    { key: 'clock', name: '时刻', sub: '几点几分' },
+    { key: 'date', name: '日期', sub: '星期、几月几号' },
+    { key: 'dur', name: '时间长短', sub: '几小时、几个月' },
+    { key: 'rel', name: '相对时间', sub: '昨天、下周…' },
+    { key: 'cnt', name: '量词', sub: '岁、人、个、次…' }
+  ];
+  const R = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // 日本价签：三位一逗号
+  const naive = (d, key) => (d === 10 ? 'じゅう' : N.DIG[d]) + N.C[key].suf;
+  // 量词读音切成 [前段, 本卡练的后段]
+  function cSegs(n, key) {
+    const all = N.count(n, key), o = n % 10, head = n > 10 && o ? N.readNum(n - o) : n > 10 ? N.readNum(n).slice(0, -3) : '';
+    return { segs: head ? [[head, 0], [all[0].slice(head.length), 1]] : [[all[0], 1]], alts: all.slice(1) };
+  }
+  // 一行规则：字符串 = 普通文字，[字] = 加粗的日文
+  function cRule(d, key, unit) {
+    const r = N.count(d, key), nv = naive(d, key);
+    return [[d + unit], ' 读 ', [r[0]]].concat(r.includes(nv) ? [] : ['，不读 ' + nv]);
+  }
+  const alsoOf = alts => (alts.length ? '也读 ' + alts.join('、') : '');
+
+  // ---------- 规则卡：gen(rnd) 返回一道题 ----------
+  // 题 = { art, aria, ask, segs, alts, rule, also, ans, speech, label }
+  //   art：题面数据（num / price / clock / digital / cal / count / text / phone / strip / week / word），ans：听写答案（num / time / digits）
+  const q = o => Object.assign({ alts: [], also: '', rule: [] }, o, { speech: o.speech || o.segs.map(s => s[0]).join('') });
+  const numQ = (n, segs, rule, also, ask) => q({ art: { t: 'num', text: fmt(n) }, aria: '数字：' + n, ask: ask || '读出数字', segs, rule, also: also || '', ans: { type: 'num', v: n, suf: '' }, label: fmt(n) });
+  // n 的读音里把 part（本卡练的那一段）标出来
+  const hlPart = (n, part) => { const r = N.readNum(n), i = r.indexOf(part); return i < 0 ? [[r, 0]] : [[r.slice(0, i), 0], [part, 1], [r.slice(i + part.length), 0]].filter(s => s[0]); };
+  const counterQ = (n, key, unit, rule, opt) => {
+    const { segs, alts } = cSegs(n, key);
+    opt = opt || {};
+    return q({ art: { t: opt.icon && n <= 10 ? 'count' : 'text', n, text: n + unit, icon: opt.icon }, aria: opt.aria ? opt.aria(n) : n + unit, ask: opt.ask || '读出来', segs, alts, also: alsoOf(alts), rule, ans: { type: 'num', v: n, suf: unit }, label: n + unit });
+  };
+  const timeQ = (h, m, ap, hl, rule) => {
+    const all = N.time(h, m, ap), pre = ap === 'am' ? 'ごぜん' : ap === 'pm' ? 'ごご' : '', ji = h === 0 ? 'れいじ' : N.count(h, 'ji')[0];
+    const segs = [[pre, hl === 'ap'], [ji, hl === 'ji'], [all[0].slice(pre.length + ji.length), hl === 'fun']].filter(s => s[0]).map(([t, b]) => [t, b ? 1 : 0]);
+    const zh = (ap === 'am' ? '上午 ' : ap === 'pm' ? '下午 ' : '') + h + ' 点' + (m ? ' ' + m + ' 分' : '整');
+    const hm = h + ':' + String(m).padStart(2, '0');
+    // “也读”只列每一段的另一种读法（7時 ななじ；30分 さんじゅっぷん），不列组合
+    const ja = h ? N.count(h, 'ji')[1] : '', fa = m === 30 ? 'さんじゅっぷん' : m ? N.count(m, 'fun')[1] : '';
+    const also = [ja && h + '時 ' + ja, fa && m + '分 ' + fa].filter(Boolean).join('；');
+    return q({ art: { t: m % 5 ? 'digital' : 'clock', h, m, ap }, aria: (m % 5 ? '时间：' : '钟面：') + zh, ask: '读出时间', segs, alts: all.slice(1), also: also && '也读 ' + also, rule,
+      ans: { type: 'time', h, m, ap }, label: (ap === 'am' ? '午前 ' : ap === 'pm' ? '午後 ' : '') + hm });
+  };
+  const H12 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const dateQ = (mo, d, rule) => q({ art: { t: 'cal', top: mo + '月', big: String(d) }, aria: '日历：' + mo + '月' + d + '日', ask: '读出日期', segs: [[N.gatsu(mo), 0], [N.hi(d), 1]], rule,
+    ans: { type: 'num', v: d, suf: '日' }, speech: N.gatsu(mo) + N.hi(d), hearSpeech: N.hi(d), label: mo + '月' + d + '日' });
+  const freqPer = [['1日', 'いちにち', '一天'], ['1週間', 'いっしゅうかん', '一周'], ['1か月', 'いっかげつ', '一个月'], ['1年', 'いちねん', '一年']];
+
+  // 卡目录。[key, 课, 标签, 例句读音来源, gen]；shared = 共用单词的写法（课次 + 写法）
+  const SPEC = { num: [], price: [], clock: [], date: [], dur: [], rel: [], cnt: [] };
+  const rule = (topic, key, L, label, gen, hear) => SPEC[topic].push({ id: 'n:' + key, key, L, label, gen, hear: hear || 'type' });
+  const word = (topic, L, base, o) => SPEC[topic].push(Object.assign({ L, base, hear: 'pick' }, o));
+
+  // 数字
+  for (let d = 0; d <= 10; d++) {
+    const also = { 0: '也读 れい', 4: '数数时也读 し', 7: '也读 しち', 9: '也读 く' }[d];
+    rule('num', 'n' + d, 1, String(d), () => numQ(d, [[N.readNum(d), 1]], [], also)); // 读音就是答案，不再重复一行规则
+  }
+  for (const d of [40, 70, 90]) rule('num', 'n' + d, 1, String(d), r => { const n = d + R(r, 0, 9); return numQ(n, hlPart(n, N.readNum(d)), [[String(d)], ' 读 ', [N.readNum(d)]]); });
+  rule('num', 'n11-99', 1, '两位数', r => { const n = R(r, 11, 99); return numQ(n, [[N.readNum(n), 1]], ['十位 ＋ ', ['じゅう'], ' ＋ 个位']); });
+  word('num', 3, '百', { art: () => ({ t: 'num', text: '100' }), aria: '数字：100', hear: 'type', ans: { type: 'num', v: 100, suf: '' }, rule: [['100'], ' 读 ', ['ひゃく'], '，不说 いちひゃく'] });
+  for (const d of [300, 600, 800]) rule('num', 'n' + d, 3, String(d), r => { const n = d + R(r, 0, 99), h = N.HUN[d / 100]; return numQ(n, hlPart(n, h), [[String(d)], ' 读 ', [h], '，不读 ' + N.DIG[d / 100] + 'ひゃく']); });
+  rule('num', 'n100x', 3, '其余几百', r => { const n = pickOf(r, [2, 4, 5, 7, 9]) * 100 + R(r, 0, 99); return numQ(n, [[N.readNum(n), 1]], ['其余：数字 ＋ ', ['ひゃく']]); });
+  word('num', 3, '千', { art: () => ({ t: 'num', text: '1,000' }), aria: '数字：1000', hear: 'type', ans: { type: 'num', v: 1000, suf: '' }, rule: [['1,000'], ' 读 ', ['せん'], '，不说 いちせん'] });
+  for (const d of [3000, 8000]) rule('num', 'n' + d, 3, fmt(d), r => { const n = d + R(r, 0, 999), t = N.THO[d / 1000]; return numQ(n, hlPart(n, t), [[fmt(d)], ' 读 ', [t], '，不读 ' + N.DIG[d / 1000] + 'せん']); });
+  rule('num', 'n1000x', 3, '其余几千', r => { const n = pickOf(r, [2, 4, 5, 6, 7, 9]) * 1000 + R(r, 0, 999); return numQ(n, [[N.readNum(n), 1]], ['其余：数字 ＋ ', ['せん']]); });
+  rule('num', 'n1man', 3, '1万', r => { const n = 10000 + (r() < 0.4 ? 0 : R(r, 1, 9999)); return numQ(n, hlPart(n, 'いちまん'), [['1万'], ' 读 ', ['いちまん'], '，要说 いち']); });
+  rule('num', 'n1000man', 3, '1000万', r => { const n = 1e7 + (r() < 0.4 ? 0 : R(r, 1, 999) * 1e4); return numQ(n, hlPart(n, 'いっせん'), [['1000万'], ' 读 ', ['いっせんまん']]); });
+  rule('num', 'nman', 3, '几万', r => { const n = R(r, 11, 99) * 1000; return numQ(n, [[N.readNum(n), 1]], ['四位一组：', ['〜まん'], ' ＋ 后四位（和中文一样）']); });
+  rule('num', 'nzero', 3, '中间有 0', r => { const a = R(r, 1, 9), b = R(r, 1, 9), n = r() < 0.5 ? a * 100 + b : a * 1000 + b * (r() < 0.5 ? 1 : 10); return numQ(n, [[N.readNum(n), 1]], ['中间的 0 不读：105 读 ', ['ひゃくご']]); });
+  rule('num', 'phone', 4, '电话号码', r => {
+    const d = k => Array.from({ length: k }, () => R(r, 0, 9)).join(''), s = '0' + R(r, 1, 9) + '-' + d(4) + '-' + d(4);
+    return q({ art: { t: 'phone', text: s }, aria: '电话号码：' + s.split('').join(' '), ask: '读出电话号码', segs: [[N.phone(s), 1]], rule: ['一位一位读，横线读 ', ['の'], '，0 读 ', ['ゼロ']], ans: { type: 'digits', v: s.replace(/\D/g, ''), show: s }, label: s });
+  });
+  rule('num', 'n1oku', 25, '1億', r => { const n = 1e8 + (r() < 0.5 ? 0 : R(r, 1, 9999) * 1e4); return numQ(n, hlPart(n, 'いちおく'), [['1億'], ' 读 ', ['いちおく']]); });
+  rule('num', 'noku', 25, '几亿', r => { const n = R(r, 2, 99) * 1e8 + R(r, 0, 9999) * 1e4; return numQ(n, [[N.readNum(n), 1]], ['四位一组：', ['〜おく'], ' ＋ ', ['〜まん']]); });
+
+  // 价格
+  const priceRule = n => {
+    const h = Math.floor(n / 100) % 10, th = Math.floor(n / 1000) % 10;
+    if (N.HUN[h] && h !== 1) return [String(h) + '00 读 ', [N.HUN[h]], '：3、6、8 后的 百 要变音'];
+    if (N.THO[th] && th !== 1) return [String(th) + ',000 读 ', [N.THO[th]], '：3、8 后的 千 要变音'];
+    return n >= 10000 ? ['按 万 切分：', [N.readNum(Math.floor(n / 10000) * 10000)], ' ＋ 后四位'] : ['数字 ＋ ', ['えん']];
+  };
+  const priceQ = n => q({ art: { t: 'price', v: n, text: fmt(n) }, aria: '价签：' + n + ' 日元', ask: '读出价钱', segs: [[N.readNum(n), 0], ['えん', 0]], rule: priceRule(n), ans: { type: 'num', v: n, suf: '円' }, label: fmt(n) + '円' });
+  rule('price', 'p3', 3, '三位数价格', r => priceQ(R(r, 11, 99) * 10));
+  rule('price', 'p4', 3, '四位数价格', r => priceQ(R(r, 101, 999) * 10));
+  rule('price', 'p5', 3, '五位数价格', r => priceQ(R(r, 1001, 9999) * 10));
+  rule('price', 'p4yen', 3, '末位 4 円', r => {
+    const n = 4 + 10 * R(r, 0, 99), base = priceQ(n), y = N.yen(n);
+    return Object.assign(base, { segs: n > 10 ? [[N.readNum(n - 4), 0], ['よえん', 1]] : [['よえん', 1]], rule: [['4円'], ' 读 ', ['よえん'], '，不读 よんえん'], speech: y[0] });
+  });
+
+  // 时刻
+  for (const d of [4, 7, 9]) rule('clock', 'ji' + d, 4, d + '時', r => timeQ(d, pickOf(r, [0, 0, 10, 15, 20, 30, 45, 50]), null, 'ji', cRule(d, 'ji', '時')));
+  rule('clock', 'jix', 4, '其余 〜時', r => timeQ(pickOf(r, [1, 2, 3, 5, 6, 8, 10, 11, 12]), pickOf(r, [0, 0, 5, 30, 45]), null, 'ji', ['其余：数字 ＋ ', ['じ']]));
+  for (const d of [1, 3, 4, 6, 8, 10]) rule('clock', 'fun' + d, 4, d + '分', r => timeQ(pickOf(r, H12), d === 10 ? pickOf(r, [10, 10, 20, 40, 50]) : d + 10 * R(r, 0, 5), null, 'fun', cRule(d, 'fun', '分')));
+  rule('clock', 'funF', 4, '2、5、7、9 分', r => timeQ(pickOf(r, H12), pickOf(r, [2, 5, 7, 9]) + 10 * R(r, 0, 5), null, 'fun', ['2、5、7、9 分读 ', ['ふん'], '：にふん、ごふん、ななふん、きゅうふん']));
+  rule('clock', 'funT', 4, '整十分', r => timeQ(pickOf(r, H12), pickOf(r, [20, 40, 50]), null, 'fun', ['整十分读 ', ['〜じゅっぷん']]));
+  word('clock', 4, '半', { gen: r => timeQ(pickOf(r, H12), 30, null, 'fun', ['30 分读 ', ['はん'], '（半）']), hear: 'type' });
+  word('clock', 4, '午前', { group: 'part' }); word('clock', 4, '午後', { group: 'part' });
+  rule('clock', 'ampm', 4, '午前／午後 ＋ 时刻', r => timeQ(pickOf(r, H12), 5 * R(r, 0, 11), r() < 0.5 ? 'am' : 'pm', 'ap', ['上午 ', ['ごぜん'], '、下午 ', ['ごご'], '，放在时刻前面']));
+  for (const b of ['朝', '昼', '晩', '夜']) word('clock', 4, b, { group: 'part' });
+
+  // 日期
+  for (const b of ['月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日', '日曜日']) word('date', 4, b, { group: 'week' });
+  const thisYear = new Date().getFullYear();
+  const monthQ = (m, rl) => q({ art: { t: 'cal', top: String(thisYear), big: m + '月' }, aria: '日历：' + m + '月', ask: '读出月份', segs: [[N.gatsu(m), 1]], rule: rl, ans: { type: 'num', v: m, suf: '月' }, label: m + '月' });
+  for (const d of [4, 7, 9]) rule('date', 'gatsu' + d, 5, d + '月', () => monthQ(d, [[d + '月'], ' 读 ', [N.gatsu(d)], '，不读 ' + N.DIG[d] + 'がつ']));
+  rule('date', 'gatsux', 5, '其余 〜月', r => monthQ(pickOf(r, [1, 2, 3, 5, 6, 8, 10, 11, 12]), ['其余：数字 ＋ ', ['がつ']]));
+  const DAY_RULE = d => (d <= 10 ? ['1–10 号用和语读法：', [N.hi(d)]] : d === 20 ? [['20日'], ' 读 ', ['はつか']] : [[d + '日'], ' 读 ', [N.hi(d)], '，同 4日 ', ['よっか']]);
+  for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24]) word('date', 5, d + '日', { gen: r => dateQ(R(r, 1, 12), d, DAY_RULE(d)), hear: 'type' });
+  rule('date', 'hix', 5, '其余 〜日', r => dateQ(R(r, 1, 12), pickOf(r, [11, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31]), ['其余：数字 ＋ ', ['にち'], '（17日 じゅうしちにち、19日 じゅうくにち）']));
+  const yearQ = (y, rl) => { const { segs, alts } = cSegs(y, 'nen'); return q({ art: { t: 'cal', top: '年份', big: String(y), wide: 1 }, aria: '年份：' + y + '年', ask: '读出年份', segs, alts, rule: rl, ans: { type: 'num', v: y, suf: '年' }, label: y + '年' }); };
+  rule('date', 'year', 5, '西历年份', r => { let y; do y = R(r, 1990, 2030); while (y % 10 === 4); return yearQ(y, ['西历年份：数字 ＋ ', ['ねん']]); });
+  rule('date', 'year4', 5, '末位 4 年', r => yearQ(pickOf(r, [1994, 2004, 2014, 2024]), ['末位 4 读 ', ['よねん'], '，不读 よんねん']));
+
+  // 时间长短
+  const durQ = (n, key, unit, rl) => counterQ(n, key, unit, rl, { ask: '读出时间长短', aria: n2 => '时间长短：' + n2 + unit });
+  rule('dur', 'nichi1', 11, '1日（一天）', () => q({ art: { t: 'text', text: '1日', sub: '一天' }, aria: '时间长短：1 天', ask: '读出时间长短', segs: [['いちにち', 1]], rule: ['一天读 ', ['いちにち'], '，1号才读 ついたち'], ans: { type: 'num', v: 1, suf: '日' }, label: '1日（一天）' }));
+  rule('dur', 'nichi', 11, '2–10日（几天）', r => { const n = R(r, 2, 10); return q({ art: { t: 'text', text: n + '日', sub: '几天' }, aria: '时间长短：' + n + ' 天', ask: '读出时间长短', segs: [[N.hi(n), 1]], rule: ['2–10 天和日期同读：', ['ふつか…とおか']], ans: { type: 'num', v: n, suf: '日' }, label: n + '日（几天）' }); });
+  const DUR = [['jikan', '時間', [4, 7, 9], [1, 2, 3, 5, 6, 8, 10, 11, 12]], ['shu', '週間', [1, 8, 10], [2, 3, 4, 5, 6, 7, 9]], ['kagetsu', 'か月', [1, 6, 8, 10], [2, 3, 4, 5, 7, 9, 11]], ['nen', '年', [4, 7], [1, 2, 3, 5, 6, 8, 9, 10, 20]]];
+  for (const [key, unit, ds, rest] of DUR) {
+    for (const d of ds) rule('dur', key + d, 11, d + unit, () => durQ(d, key, unit, cRule(d, key, unit)));
+    rule('dur', key + 'x', 11, '其余 〜' + unit, r => durQ(pickOf(r, rest), key, unit, ['其余：数字 ＋ ', [N.C[key].suf]]));
+  }
+
+  // 相对时间：全部是单词表里的词，和「单词」共用进度
+  for (const b of ['おととい', '昨日', '今日', '明日', 'あさって']) word('rel', 4, b, { group: 'day' });
+  for (const b of ['今朝', '今晩', '毎朝', '毎晩', '毎日']) word('rel', 4, b, { group: 'every' });
+  for (const b of ['先週', '今週', '来週', '再来週']) word('rel', 5, b, { group: 'wk' });
+  for (const b of ['先月', '今月', '来月', '再来月']) word('rel', 5, b, { group: 'mo' });
+  for (const b of ['おととし', '去年', 'ことし', '来年', '再来年']) word('rel', 5, b, { group: 'yr' });
+
+  // 量词（课次顺序；附录量词放在最后）
+  for (const d of [1, 8, 10]) rule('cnt', 'sai' + d, 1, d + '歳', () => counterQ(d, 'sai', '歳', cRule(d, 'sai', '歳'), { ask: '读出年龄' }));
+  word('cnt', 11, '二十歳', { art: () => ({ t: 'text', text: '20歳' }), aria: '年龄：20 岁', hear: 'type', ans: { type: 'num', v: 20, suf: '歳' }, rule: [['20歳'], ' 读 ', ['はたち'], '（也说 にじゅっさい）'] });
+  rule('cnt', 'saix', 1, '其余 〜歳', r => { let n; do n = R(r, 2, 99); while ([8, 10, 20].includes(n)); return counterQ(n, 'sai', '歳', ['其余：数字 ＋ ', ['さい']], { ask: '读出年龄' }); });
+  for (const d of [1, 3, 6, 8, 10]) rule('cnt', 'kaiF' + d, 3, d + '階', () => counterQ(d, 'kaiF', '階', cRule(d, 'kaiF', '階'), { ask: '读出楼层' }));
+  rule('cnt', 'kaiFx', 3, '其余 〜階', r => counterQ(pickOf(r, [2, 4, 5, 7, 9]), 'kaiF', '階', ['其余：数字 ＋ ', ['かい']], { ask: '读出楼层' }));
+  ['一つ', '二つ', '三つ', '四つ', '五つ', '六つ', '七つ', '八つ', '九つ', '十'].forEach((b, i) => word('cnt', 11, b, { art: () => ({ t: 'count', n: i + 1, icon: 'dot', text: b }), aria: (i + 1) + ' 个', hear: 'type', ans: { type: 'num', v: i + 1, suf: 'つ' }, rule: ['东西 1–10 个用和语：', [N.count(i + 1, 'tsu')[0]]] }));
+  ['一人', '二人'].forEach((b, i) => word('cnt', 11, b, { art: () => ({ t: 'count', n: i + 1, icon: 'user', text: b }), aria: (i + 1) + ' 个人', hear: 'type', ans: { type: 'num', v: i + 1, suf: '人' }, rule: ['1人 ', ['ひとり'], '、2人 ', ['ふたり'], ' 是和语，3人 起读 〜にん'] }));
+  const ppl = { icon: 'user', ask: '读出人数', aria: n => n + ' 个人' };
+  for (const d of [4, 7, 9]) rule('cnt', 'nin' + d, 11, d + '人', () => counterQ(d, 'nin', '人', cRule(d, 'nin', '人'), ppl));
+  rule('cnt', 'ninx', 11, '其余 〜人', r => counterQ(pickOf(r, [3, 5, 6, 8, 10, 11, 12, 21, 22, 30]), 'nin', '人', ['其余：数字 ＋ ', ['にん'], '（11人 じゅういちにん）'], ppl));
+  rule('cnt', 'dai', 11, '〜台', r => counterQ(R(r, 1, 10), 'dai', '台', ['数字 ＋ ', ['だい'], '，不变音']));
+  rule('cnt', 'mai', 11, '〜枚', r => counterQ(R(r, 1, 10), 'mai', '枚', ['数字 ＋ ', ['まい'], '，不变音'], { icon: 'sheet' }));
+  for (const d of [1, 6, 8, 10]) rule('cnt', 'kai' + d, 11, d + '回', () => counterQ(d, 'kai', '回', cRule(d, 'kai', '回'), { ask: '读出次数' }));
+  rule('cnt', 'kaix', 11, '其余 〜回', r => counterQ(pickOf(r, [2, 3, 4, 5, 7, 9]), 'kai', '回', ['其余：数字 ＋ ', ['かい']], { ask: '读出次数' }));
+  rule('cnt', 'freq', 11, '〜に〜回', r => {
+    const [per, pr, zh] = pickOf(r, freqPer), k = R(r, 1, 5), kr = N.count(k, 'kai')[0];
+    return q({ art: { t: 'text', text: per + 'に' + k + '回' }, aria: zh + ' ' + k + ' 次', ask: '读出频率', segs: [[pr + 'に', 0], [kr, 1]], rule: ['频率：期间 ＋ ', ['に'], ' ＋ 次数'], ans: { type: 'num', v: k, suf: '回', pre: per + 'に' }, label: per + 'に' + k + '回' });
+  });
+  const EXTRA = [['satsu', '冊', 'book'], ['ko', '個', 'dot'], ['hon', '本', 'pencil'], ['hai', '杯', 'cup'], ['hiki', '匹'], ['tou', '頭'], ['wa', '羽'], ['soku', '足'], ['do', '度']];
+  for (const [key, unit, icon] of EXTRA) {
+    const odd = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(d => N.C[key].std[d] !== naive(d, key)).map(d => N.C[key].std[d]);
+    const rl = key === 'wa' ? ['数字 ＋ ', ['わ'], '；3、6、8、10 也读 さんば、ろっぱ、はっぱ、じゅっぱ'] : odd.length ? ['会变音的：', [odd.join('、')]] : ['数字 ＋ ', [N.C[key].suf], '，不变音'];
+    rule('cnt', 'x-' + key, 11, '〜' + unit + '（附录）', r => counterQ(R(r, 1, 10), key, unit, rl, { icon }));
+  }
+
+  // 相对时间的题面：一排格子（中间是“现在”），亮的那格是要说的词
+  const STRIP = { day: ['天', -2], wk: ['周', -1], mo: ['个月', -1], yr: ['年', -2] };
+  // 由词表建出全部卡；共用的词找不到时直接报错（selfcheck 会发现）
+  function build(words) {
+    const items = [];
+    for (const t of TOPICS) for (const s of SPEC[t.key]) {
+      if (!s.base) {
+        // 列表里的一行：标签就是一个数（4時、1万）时只写这一段的读音；泛指的卡（其余 〜時、两位数）写一个例子
+        const sq = s.gen(N.rng(s.id)), hl = sq.segs.filter(x => x[1]).map(x => x[0]).join(''), fixed = /^\d[\d,]*\D*$/.test(s.label) && !s.label.includes('–');
+        const own = sq.rule[1] === ' 读 ' && Array.isArray(sq.rule[2]) ? sq.rule[2][0] : hl; // 「4時 读 よじ」里的 よじ
+        const sample = fixed && own ? { label: s.label, reading: own } : { label: sq.label, reading: sq.speech };
+        items.push(Object.assign({ topic: t.key }, s, { speech: sample.reading, sample }));
+        continue;
+      }
+      const w = words.find(x => x.lesson === s.L && x.base === s.base && !x.custom);
+      if (!w) throw new Error('专项：词表里没有第' + s.L + '课「' + s.base + '」');
+      const it = Object.assign({ topic: t.key, key: w.id, id: w.id, wordId: w.id, word: w, label: w.base, speech: w.speech }, s);
+      delete it.base;
+      if (!it.gen) it.gen = () => wordQ(it, items);
+      items.push(it);
+    }
+    for (const it of items) if (it.group) { const g = items.filter(o => o.group === it.group); it.gi = g.indexOf(it); it.gn = g.length; }
+    return items;
+  }
+  // 共用单词的题：题面是词本身（读音先藏起），答案面是读音 + 意思；有格子题面的词同时画出它在时间线上的位置
+  function wordQ(it) {
+    const w = it.word, art = it.art ? it.art() : { t: 'word' };
+    const st = STRIP[it.group];
+    return q({ art, aria: it.aria || '', ask: it.art ? '读出来' : '读出这个词', segs: [[w.reading.replace(/[〜～]/g, ''), 1]], rule: it.rule || [], meaning: w.meaning,
+      pickArt: st ? { t: 'strip', unit: st[0], from: st[1], n: it.gn, at: it.gi } : it.group === 'week' ? { t: 'week', at: (it.gi + 1) % 7 } : { t: 'meaning', text: w.meaning },
+      ans: it.ans || null, label: w.base, speech: w.speech });
+  }
+  // 当天的题：种子 = 卡 id + 日期；复测、刷新都出同一个数
+  const gen = (it, day, salt) => it.gen(N.rng(it.id + '|' + day + (salt ? '|' + salt : '')));
+
+  // ---- 进度：共用词读写单词记录（jazh/zhja），规则卡读写 zx.cards（read/hear）----
+  const DIR = { read: 'jazh', hear: 'zhja' };
+  const recOf = (it, state, zx) => {
+    if (it.wordId) { const c = state.cards[it.wordId] || {}; return { read: c.jazh, hear: c.zhja }; }
+    return zx.cards[it.id] || {};
+  };
+  function apply(it, skill, ok, state, zx, today, now) {
+    now = now == null ? Date.now() : now;
+    if (it.wordId) { Core.applyAnswer(state, it.word, DIR[skill], ok, today, now, true); return 'words'; } // 不占「单词」每天的新词额度
+    const c = zx.cards[it.id] || (zx.cards[it.id] = {});
+    c[skill] = Core.grade(c[skill], ok, today);
+    c[skill].t = now;
+    if (skill === 'read' && ok && !c.hear) c.hear = { box: 1, due: today + 1, ok: 0, ng: 0, lastOk: null, t: 0 }; // 先认读后听写，次日开放
+    return 'zx';
+  }
+  const level = r => (r && r.read ? r.read.box : 0); // 圆点 = 认读级别（同单词标签）
+  const isMastered = r => !!(r && r.hear && r.hear.box === 5 && r.hear.lastOk === true);
+  function stats(items, state, zx) {
+    let ready = 0, mastered = 0, started = 0;
+    for (const it of items) { const r = recOf(it, state, zx); if (r.read) started++; if (r.read && r.read.box >= 2) ready++; if (isMastered(r)) mastered++; }
+    return { total: items.length, ready, mastered, started };
+  }
+  function due(items, state, zx, today, skill) {
+    const out = [];
+    for (const it of items) { const r = recOf(it, state, zx); for (const s of ['read', 'hear']) if ((!skill || s === skill) && Core.isDue(r[s], today)) out.push({ w: it, dir: s }); }
+    return out;
+  }
+  // 一次会话：先到期的，再按目录顺序补新卡，最多 SESSION 张；没有每日上限，学完一组可以接着学下一组
+  function queue(items, state, zx, today, skill, dueOnly) {
+    const d = due(items, state, zx, today, skill);
+    const fresh = skill === 'hear' || dueOnly ? [] : items.filter(it => !recOf(it, state, zx).read).map(it => ({ w: it, dir: 'read', isNew: true }));
+    const all = d.concat(fresh);
+    return { list: all.slice(0, SESSION), more: Math.max(0, all.length - SESSION) };
+  }
+  // 选择题的 4 个选项：同一组的词（昨天/今天…、这周/下周…）
+  function options(it, items, rnd) {
+    const g = items.filter(o => o.group === it.group && o !== it);
+    for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
+    const out = [it].concat(g.slice(0, 3));
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+  // 听写判分。ap = 用户在「午前｜午後」里选的值（题目有上下午时才用）
+  function check(ans, input, ap) {
+    if (!ans) return false;
+    if (ans.type === 'digits') return String(input).normalize('NFKC').replace(/\D/g, '') === ans.v;
+    if (ans.type === 'num') { const v = N.normDigits(input); return /^\d+$/.test(v) && +v === ans.v; }
+    const t = N.parseTime(input);
+    if (!t || t.m !== ans.m || t.h > 24) return false;
+    if (!ans.ap) return t.h % 12 === ans.h % 12;
+    if (t.h > 12) return t.h - 12 === ans.h % 12 && ans.ap === 'pm'; // 输入 16:40 也算 午後 4:40
+    return t.h % 12 === ans.h % 12 && ap === ans.ap;
+  }
+  return { KEY, SESSION, TOPICS, SPEC, build, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
 })();
 </script>
 
@@ -2233,17 +2723,22 @@ const Art = (() => {
   const CUSTOM_KEY = 'minna-custom-v1';
   let custom = load(CUSTOM_KEY, o => Core.sanitizeCustom(o.words), () => []);
   const saveCustom = () => store(CUSTOM_KEY, { v: 1, words: custom });
+  // 专项（minna-zx-v1）：只存规则卡；和单词表共用的词记在 minna-srs-v1 的那条单词记录里
+  let zx = load(ZxCore.KEY, Core.sanitizeZx, Core.blankZx);
+  const saveZx = () => store(ZxCore.KEY, zx);
+  const zxItems = ZxCore.build(vocabWords);
   let words = [], byId = new Map();
   function rebuildWords() {
     words = Core.withCustom(vocabWords, custom);
     byId = new Map(words.map(w => [w.id, w]));
-    for (const it of KanaCore.ITEMS) byId.set(it.id, it); // 假名 id（h:か）、单词 id（课|写法|读音）、自加词 id（u:…）互不冲突
+    for (const it of KanaCore.ITEMS) byId.set(it.id, it); // 假名 id（h:か）、单词 id（课|写法|读音）、自加词 id（u:…）、专项规则卡 id（n:…）互不冲突
+    for (const it of zxItems) if (!it.wordId) byId.set(it.id, it);
   }
   rebuildWords();
   const TAB_KEY = 'minna-tab';
   let tab = 'vocab';
-  try { if (localStorage.getItem(TAB_KEY) === 'kana') tab = 'kana'; } catch (e) { /* 无存储时默认单词 */ }
-  const ROOT = { vocab: home, kana: kanaHome }, views = { vocab: home, kana: kanaHome }; // 每个标签记住自己的页面
+  try { const t = localStorage.getItem(TAB_KEY); if (t === 'kana' || t === 'zx') tab = t; } catch (e) { /* 无存储时默认单词 */ }
+  const ROOT = { vocab: home, kana: kanaHome, zx: zxHome }, views = { vocab: home, kana: kanaHome, zx: zxHome }; // 每个标签记住自己的页面
   const goHome = () => views[tab]();
 
   // ---------- 发音 ----------
@@ -2323,7 +2818,7 @@ const Art = (() => {
   const preloadKana = items => {
     try { preloaded = [...new Set(items.map(KanaCore.audioPath))].map(src => { const a = new Audio(); a.preload = 'auto'; a.src = src; return a; }); } catch (e) { preloaded = []; }
   };
-  function speak(w) {
+  function speak(w, rate) {
     if (!TTS.on) return;
     if (!TTS.voice) loadVoices();
     try {
@@ -2332,6 +2827,7 @@ const Art = (() => {
       const u = new SpeechSynthesisUtterance(w.speech);
       if (TTS.voice) u.voice = TTS.voice;
       u.lang = 'ja-JP';
+      if (rate) u.rate = rate;
       speechSynthesis.speak(u);
     } catch (e) { /* 静默降级 */ }
   }
@@ -2435,6 +2931,14 @@ const Art = (() => {
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     pen: '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
     plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline class="cut" points="12 6 12 12 16 14"/>',
+    hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    hourglass: '<path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
+    rel: '<line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.5"/><polyline points="6 9 3 12 6 15"/><polyline points="18 9 21 12 18 15"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    dot: '<circle cx="12" cy="12" r="7"/>', sheet: '<rect x="5" y="3" width="14" height="18" rx="2"/>',
     chevL: '<polyline points="15 18 9 12 15 6"/>', chevR: '<polyline points="9 18 15 12 9 6"/>', chevD: '<polyline points="6 9 12 15 18 9"/>'
   };
   const icon = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>';
@@ -2461,6 +2965,12 @@ const Art = (() => {
   // 工具栏统计只占一行；两个方向的明细放在 title 里（鼠标悬停可见）
   function refreshTop() {
     const t = today();
+    if (tab === 'zx') {
+      const zd = ZxCore.due(zxItems, state, zx, t), st = ZxCore.stats(zxItems, state, zx), nr = zd.filter(d => d.dir === 'read').length;
+      top.innerHTML = '复习 <b>' + zd.length + '</b> · 已学 <b>' + st.started + '</b>/' + st.total;
+      top.title = '今日待复习 ' + zd.length + ' 张（认读 ' + nr + ' · 听写/选择 ' + (zd.length - nr) + '），已学 ' + st.started + '/' + st.total + ' 张';
+      return;
+    }
     if (tab === 'kana') {
       const kd = KanaCore.dueCards(kana.cards, t), nr = kd.filter(d => d.dir === 'read').length, used = KanaCore.newGroupsUsed(kana.groupLog, t);
       top.innerHTML = '复习 <b>' + kd.length + '</b> · 新组 <b>' + used + '</b>/' + KanaCore.GROUPS_PER_DAY;
@@ -2479,13 +2989,14 @@ const Art = (() => {
     return u;
   }
   // bar = { title 或 titleHTML, back: 返回按钮的 data-act, gear: false 隐藏设置按钮 }。标题跟着页面走，应用名只在 <title> 里（toolbars.md › Titles）
-  const TAB_TITLE = { vocab: '单词', kana: '假名' };
+  const TAB_TITLE = { vocab: '单词', kana: '假名', zx: '专项' };
   function show(html, bar) {
     bar = bar || {};
     view = '';
     app.innerHTML = html;
     document.body.classList.toggle('in-session', !!S);
-    document.body.classList.toggle('tab-kana', tab === 'kana'); // 标签色调：单词蓝 / 假名粉
+    document.body.classList.toggle('tab-kana', tab === 'kana'); // 标签色调：单词蓝 / 假名粉 / 专项橙
+    document.body.classList.toggle('tab-zx', tab === 'zx');
     document.body.classList.toggle('sub', !!bar.back);
     document.body.classList.toggle('no-gear', bar.gear === false);
     document.getElementById('ttl').innerHTML = bar.titleHTML || esc(bar.title || TAB_TITLE[tab]);
@@ -2575,6 +3086,7 @@ const Art = (() => {
   function render() {
     if (!S) return goHome();
     if (S.mode === 'kana') return renderKana();
+    if (S.mode === 'zx') return renderZx();
     if (S.mode === 'listen') return renderListen();
     if (S.mode === 'spell' && !state.prefs.spellSelf) return renderSpell();
     const c = S.queue[S.i], w = c.w;
@@ -2609,12 +3121,15 @@ const Art = (() => {
   function record(ok) {
     const c = S.queue[S.i];
     if (S.phase === 'main') {
-      if (S.practice) { /* 练习不计进度 */ } else if (S.mode === 'kana') { KanaCore.apply(kana, c.w, c.dir, ok, today()); saveKana(); } else { Core.applyAnswer(state, c.w, c.dir, ok, today()); save(); }
-      if (ok) S.ok++; else { S.ng++; if (!S.wrong.some(x => x.w === c.w && x.dir === c.dir)) S.wrong.push({ w: c.w, dir: c.dir }); }
+      if (S.practice) { /* 练习不计进度 */ } else if (S.mode === 'kana') { KanaCore.apply(kana, c.w, c.dir, ok, today()); saveKana(); }
+      else if (S.mode === 'zx') { if (ZxCore.apply(c.w, c.dir, ok, state, zx, today()) === 'words') save(); else saveZx(); } // 共用词写回单词记录
+      else { Core.applyAnswer(state, c.w, c.dir, ok, today()); save(); }
+      const h = S.mode === 'zx' && c.dir === 'hear' ? 'h' : ''; // 专项小结分开数认读和听写
+      if (ok) S[h + 'ok']++; else { S[h + 'ng']++; if (!S.wrong.some(x => x.w === c.w && x.dir === c.dir)) S.wrong.push({ w: c.w, dir: c.dir, q: c.q }); }
     } else if (ok) S.rok++; else S.rng++;
   }
   function next() {
-    S.i++; S.revealed = false; S.result = null; S.picked = null;
+    S.i++; S.revealed = false; S.result = null; S.picked = null; S.ap = null;
     if (S.i < S.queue.length) return render();
     endPhase();
   }
@@ -2632,6 +3147,7 @@ const Art = (() => {
     S = null;
     scheduleSync(300); // 每次学习结束推送
     if (s.mode === 'kana') return kSummary(s);
+    if (s.mode === 'zx') return zSummary(s);
     const done = Core.taskDone(words, state, today());
     show('<div class="card">' + sumHead(s, done) +
       (s.mode === 'listen'
@@ -2701,7 +3217,11 @@ const Art = (() => {
       const pool = words.filter(w => state.cards[w.id] && state.cards[w.id].jazh);
       startSession('spell', shuffle(pool).slice(0, 10).map(w => ({ w, dir: 'zhja' })), true);
     },
-    reveal: () => { S.revealed = true; render(); say(S.queue[S.i].w); },
+    reveal: () => {
+      S.revealed = true; render();
+      if (S.mode !== 'zx') return say(S.queue[S.i].w);
+      zSpeak(); zKeepBtn();
+    },
     grade: d => { const ok = d.ok === '1'; record(ok); S.prevOk = ok; next(); if (S) S.prevOk = false; cue(); },
     giveUp: () => { record(false); S.result = { ok: false, val: '' }; render(); say(S.queue[S.i].w); },
     next: () => next(),
@@ -2720,7 +3240,7 @@ const Art = (() => {
     reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); settings(); scheduleSync(300); } },
     tab: d => {
       if (d.tab === tab) views[tab] = ROOT[tab]; // 再点当前标签回到该标签首页
-      tab = d.tab === 'kana' ? 'kana' : 'vocab';
+      tab = d.tab === 'kana' || d.tab === 'zx' ? d.tab : 'vocab';
       try { localStorage.setItem(TAB_KEY, tab); } catch (e) { /* 忽略 */ }
       goHome();
     },
@@ -2744,6 +3264,19 @@ const Art = (() => {
       document.querySelector('.sw').setAttribute('aria-checked', kana.prefs.romaji);
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
+    zhome: () => zxHome(),
+    ztopic: d => zxTopic(d.topic, 0),
+    zl: d => zxTopic(zScope.topic, +d.l),
+    zstart: d => zStart(d),
+    zplay: () => zSpeak(),
+    zsayNow: () => zSpeak(),
+    zslow: () => zSpeak(0.6),
+    zgiveup: () => zCheck(true),
+    zap: d => { S.ap = d.ap; for (const b of document.querySelectorAll('[data-act="zap"]')) b.setAttribute('aria-pressed', b.dataset.ap === S.ap); const p = document.getElementById('tprev'); if (p) p.textContent = timePrev(); },
+    zpick: d => { const c = S.queue[S.i]; if (S.picked != null) return; S.picked = +d.k; record(c.opts[S.picked] === c.w); render(); zSpeak(); zKeepBtn(); },
+    znext: () => { next(); cue(); },
+    zsayq: d => { const x = zLast && zLast[+d.i]; if (x) speak({ speech: x.q.speech }); },
+    zreset: () => { if (confirm('确定清空专项进度？和单词表共用的词（如 先週、14日）属于单词进度，不会清空。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { zx = Core.blankZx(); zx.resetAt = Date.now(); saveZx(); settings(); scheduleSync(300); } },
     kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); settings(); scheduleSync(300); } },
     furi: toggleFuri,
     copy: (d, b) => {
@@ -2777,7 +3310,7 @@ const Art = (() => {
     if (!b || b.disabled || !actions[b.dataset.act]) return;
     actions[b.dataset.act](b.dataset, b);
   });
-  document.addEventListener('change', e => { if (e.target.id === 'lessonsel') browse(+e.target.value); });
+  document.addEventListener('change', e => { if (e.target.id === 'lessonsel') browse(+e.target.value); if (e.target.id === 'ztopicsel') zxTopic(e.target.value, 0); });
   document.addEventListener('change', e => {
     if (e.target.id !== 'voicesel') return;
     voicePref = e.target.value;
@@ -2789,6 +3322,7 @@ const Art = (() => {
     e.preventDefault();
     if (e.target.dataset.form === 'add') return addSave();
     if (e.target.dataset.form === 'token') return connectToken();
+    if (e.target.dataset.form === 'zx') return zCheck(false);
     if (e.target.dataset.form !== 'spell' || !S || S.result) return;
     const inp = document.getElementById('sp'), val = inp.value;
     if (!Core.normKana(val)) { inp.focus(); return; }
@@ -2807,6 +3341,8 @@ const Art = (() => {
     const act = (name, d) => { e.preventDefault(); actions[name](d || {}); };
     const cur = S.queue[S.i];
     const kanaRead = S.mode === 'kana' && cur && cur.dir === 'read';
+    const zKind = S.mode === 'zx' && cur ? (cur.dir === 'read' ? 'read' : cur.w.hear) : '';
+    if (k === 'r' && zKind) { if (zKind !== 'read' || S.revealed) act('zsayNow'); return; } // 认读题的声音就是答案，翻面前不播放
     if (k === 'r' && cur && !(kanaRead && !S.revealed)) return act('say', { id: cur.w.id }); // 认读题的声音就是答案，翻面前不播放
     if (k === 'f' && document.querySelector('.furi-box')) return act('furi');
     if (S.mode === 'kana' && cur && cur.kind === 'preview') { if (k === ' ' || k === 'Enter') act('knext'); return; }
@@ -2820,6 +3356,12 @@ const Art = (() => {
       if (S.picked != null && (k === 'Enter' || k === ' ')) return act('listenNext');
       return;
     }
+    if (zKind === 'pick') {
+      if (S.picked == null && /^[1-4]$/.test(k) && +k <= cur.opts.length) return act('zpick', { k: String(+k - 1) });
+      if (S.picked != null && (k === 'Enter' || k === ' ')) return act('znext');
+      return;
+    }
+    if (zKind === 'type') { if (k === 'p') return act('zplay'); if (S.result && (k === 'Enter' || k === ' ')) act('znext'); return; }
     if (S.mode === 'spell' && !state.prefs.spellSelf) { if (S.result && (k === 'Enter' || k === ' ')) act('next'); return; }
     if (!S.revealed && (k === ' ' || k === 'Enter')) return act('reveal');
     if (S.revealed && (k === 'ArrowLeft' || k === '1')) return act('grade', { ok: '0' });
@@ -2901,7 +3443,7 @@ const Art = (() => {
           '<p class="gf" id="tok-h">在 iPhone 和 iPad 上填同一个令牌，进度就会自动同步。' +
           '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">获取令牌</a></p>') +
       '<h3 class="gh">数据</h3><div class="group">' +
-        '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button></div>' +
+        '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button><button class="cell danger" data-act="zreset">重置专项进度</button></div>' +
       '<p class="gf">' + (sync.token ? '重置后，另一台设备也会清空。' : '没有同步时，进度只存在这台设备上。') + '</p>' +
       (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : '<p class="gf">建议：在 Safari 点“分享”›“添加到主屏幕”，像 App 一样打开，进度更安全。</p>') +
       '<h3 class="gh">关于</h3><div class="group">' +
@@ -2922,10 +3464,10 @@ const Art = (() => {
     if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
     return r.json();
   }
-  const bundle = () => ({ state, kana, custom });
-  const payload = b => JSON.stringify(KanaCore.buildBackup(b.state, b.kana, new Date().toISOString(), b.custom));
+  const bundle = () => ({ state, kana, custom, zx });
+  const payload = b => JSON.stringify(KanaCore.buildBackup(b.state, b.kana, new Date().toISOString(), b.custom, b.zx));
   // 比较内容时忽略键顺序和 prefs（prefs 以本机为准，不必来回推送）
-  const stable = b => JSON.stringify({ state: Object.assign({}, b.state, { prefs: 0 }), kana: Object.assign({}, b.kana, { prefs: 0 }), custom: b.custom },
+  const stable = b => JSON.stringify({ state: Object.assign({}, b.state, { prefs: 0 }), kana: Object.assign({}, b.kana, { prefs: 0 }), custom: b.custom, zx: b.zx || null },
     (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   async function findGist() {
     for (let page = 1; page <= 10; page++) {
@@ -2987,8 +3529,8 @@ const Art = (() => {
       }
       const local = bundle(), merged = remote ? KanaCore.mergeBackup(local, remote) : local;
       if (stable(merged) !== stable(local)) {
-        state = merged.state; kana = merged.kana; custom = merged.custom;
-        save(); saveKana(); saveCustom(); rebuildWords(); changed = true;
+        state = merged.state; kana = merged.kana; custom = merged.custom; if (merged.zx) zx = merged.zx;
+        save(); saveKana(); saveCustom(); saveZx(); rebuildWords(); changed = true;
       }
       const ver = Sync.ver, files = { [GIST_FILE]: { content: payload(merged) } };
       if (!sync.gistId) sync.gistId = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESC, public: false, files }) })).id;
@@ -3148,7 +3690,11 @@ const Art = (() => {
     render(); cue();
   }
   // 预览和听音题进入时自动发音（都在点击/按键事件中调用）
-  function cue() { const c = S && S.mode === 'kana' && S.queue[S.i]; if (c && (c.kind === 'preview' || c.dir === 'listen')) say(c.w); }
+  function cue() {
+    const z = S && S.mode === 'zx' && S.queue[S.i];
+    if (z && z.dir === 'hear' && z.w.hear === 'type' && !S.result) return zSpeak(); // 听写题进入时自动播放一次
+    const c = S && S.mode === 'kana' && S.queue[S.i]; if (c && (c.kind === 'preview' || c.dir === 'listen')) say(c.w);
+  }
   function kStartToday() {
     const t = today(), due = shuffle(KanaCore.dueCards(kana.cards, t));
     const g = KanaCore.pickNewGroups(kana.cards, kUnlocked(), kana.groupLog, t)[0];
@@ -3221,9 +3767,221 @@ const Art = (() => {
       '<h2>片假名 <small class="muted">（学完片假名拗音之后）</small></h2>' + sec('k') + '</div>', { title: '规则卡', back: 'khome' });
   }
 
+  // ---------- 专项（数字、时间、日期、量词）----------
+  // 不分先后、不上锁、没有每日新卡上限；和单词表共用的词读写同一条单词记录
+  const ZT = ZxCore.TOPICS, ZT_BY = Object.fromEntries(ZT.map(t => [t.key, t]));
+  const ZT_ICON = { num: 'hash', price: 'tag', clock: 'clockT', date: 'cal', dur: 'hourglass', rel: 'rel', cnt: 'layers' };
+  ICON.tag = Art.LESSON[3][1]; ICON.clockT = Art.LESSON[4][1]; ICON.book = Art.LESSON[2][1]; ICON.cup = Art.LESSON[19][1]; ICON.pencil = ICON.pen;
+  const zChip = k => '<span class="chip c-zx" aria-hidden="true">' + icon(ZT_ICON[k]) + '</span>';
+  const zOf = (k, L) => zxItems.filter(it => (!k || it.topic === k) && (!L || it.L === L));
+  const zRec = it => ZxCore.recOf(it, state, zx);
+  const zDue = () => ZxCore.due(zxItems, state, zx, today());
+  let zScope = { topic: 'num', L: 0 }, zLast = null;
+  const ruleHTML = parts => parts.map(p => (Array.isArray(p) ? '<b lang="ja">' + esc(p[0]) + '</b>' : esc(p))).join('');
+  const recLabel = r => '认读 ' + boxLabel(r.read) + '，听写 ' + boxLabel(r.hear);
+  const zDots = r => {
+    if (!r.read) return '';
+    const lv = r.read.box;
+    return '<span class="lv' + stage(lv) + '" role="img" aria-label="' + esc(recLabel(r)) + '">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span>';
+  };
+
+  function zxHome() {
+    S = null; views.zx = zxHome;
+    const st = ZxCore.stats(zxItems, state, zx), due = zDue().length;
+    // 下一个可学新卡的专项：先找学过一部分的，再找没开始的
+    const open = ZT.filter(t => zOf(t.key).some(it => !zRec(it).read));
+    const nx = open.find(t => ZxCore.stats(zOf(t.key), state, zx).started) || open[0];
+    let task;
+    if (due) task = '<p class="task">今日复习：未完成</p><div class="btns"><button class="pri go" data-act="zstart">开始复习</button></div>';
+    else if (!st.started) task = '<p class="task">从任一专项开始</p><p class="muted" style="margin:0">不分先后，也不上锁。</p><div class="btns"><button class="pri go" data-act="zstart" data-topic="num">开始：数字</button></div>';
+    else task = doneHTML('今日复习：已完成', nx ? '想多练，可以接着学新卡。' : '所有卡都学过了。') + (nx ? '<div class="btns"><button class="pri go" data-act="zstart" data-topic="' + nx.key + '">继续学新卡：' + nx.name + '</button></div>' : '');
+    const card = t => {
+      const s = ZxCore.stats(zOf(t.key), state, zx), pct = Math.round(s.ready / s.total * 100);
+      return '<button class="les" data-act="ztopic" data-topic="' + t.key + '" aria-label="' + esc(t.name + '，' + t.sub + '，认读≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered) + '">' +
+        '<div class="lh">' + zChip(t.key) + '<b>' + t.name + '</b><span class="ls" style="margin:0">' + pct + '%</span></div><div class="ztopic">' + t.sub + '</div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
+    };
+    show('<div class="home"><section class="today">' +
+      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
+      '<div class="card">' + task + voiceHint() + '</div></section>' +
+      '<section class="lessons"><h2 style="margin-top:0">各专项</h2><div class="muted">进度条 = 认读达到 2 级的卡。和单词表共用的词（如 先週、14日）两边进度相同。</div>' +
+      '<div class="lesson-grid">' + ZT.map(card).join('') + '</div></section>' +
+      '<section class="data">' + syncMini() +
+      '<footer>共 ' + zxItems.length + ' 张卡，其中 ' + zxItems.filter(it => it.wordId).length + ' 个是单词表里的词。认读答对后，第二天出听写或选择。间隔同单词：1/3/7/14/30 天。</footer></section></div>');
+  }
+
+  function zxTopic(key, L) {
+    S = null; zScope = { topic: key, L: L || 0 }; views.zx = () => zxTopic(key, L);
+    const all = zOf(key), list = L ? all.filter(it => it.L === L) : all, Ls = [...new Set(all.map(it => it.L))].sort((a, b) => a - b);
+    const kinds = new Set(list.map(it => it.hear)), hearLabel = kinds.size === 2 ? '听写·选择' : kinds.has('pick') ? '选择' : '听写';
+    const st = ZxCore.stats(list, state, zx);
+    const row = it => {
+      const r = zRec(it), badge = ZxCore.isMastered(r) ? '<span class="badge">已掌握</span>' : '';
+      if (it.wordId) return listRow(it.word, badge, zDots(r));
+      const ex = it.sample.label !== it.label ? '<span class="m">例 ' + esc(it.sample.label) + badge + '</span>' : badge ? '<span class="m">' + badge + '</span>' : '';
+      return '<div class="it zrow" data-act="say" data-id="' + esc(it.id) + '"><div class="w"><span class="zl" lang="ja">' + esc(it.label) + '</span><span class="zr" lang="ja">' + esc(it.sample.reading) + '</span>' + ex + '</div>' +
+        zDots(r) + sayIcon(it.id, it.sample.reading) + '</div>';
+    };
+    const dl = 'data-topic="' + key + '" data-l="' + (L || 0) + '"';
+    const sel = '<span class="tselw"><select class="tsel" id="ztopicsel" aria-label="选择专项">' + ZT.map(t => '<option value="' + t.key + '"' + (t.key === key ? ' selected' : '') + '>' + t.name + '</option>').join('') +
+      '</select><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevD + '</svg></span>';
+    show('<div class="card lst"><div class="btns" style="margin-top:4px"><button class="pri go" data-act="zstart" ' + dl + '>学习' + (L ? '第' + L + '课的' : '这个专项的') + '卡</button></div>' +
+      '<div class="modes btns" style="grid-template-columns:1fr 1fr"><button data-act="zstart" ' + dl + ' data-skill="read">' + icon('eye') + '认读</button><button data-act="zstart" ' + dl + ' data-skill="hear">' + icon('listen') + hearLabel + '</button></div>' +
+      (Ls.length > 1 ? '<div class="chips" role="group" aria-label="课次" style="margin-top:16px">' + [0].concat(Ls).map(x => '<button data-act="zl" data-l="' + x + '" aria-pressed="' + (x === (L || 0)) + '">' + (x ? '第' + x + '课' : '全部') + '</button>').join('') + '</div>' : '') +
+      '<p class="muted" style="margin:14px 0 0">≥2级 ' + st.ready + '/' + st.total + ' · 掌握 ' + st.mastered + '。点一行听读音。</p>' +
+      '<div class="list">' + list.map(row).join('') + '</div></div>', { titleHTML: zChip(key) + sel, back: 'zhome' });
+  }
+
+  // 开始：d.topic/d.l 限定范围（不限定 = 全部专项的到期卡），d.skill = read | hear（不限定 = 混合）
+  function zStart(d) {
+    const scope = d.topic ? zOf(d.topic, +d.l || 0) : zxItems, skill = d.skill || undefined;
+    const qd = ZxCore.queue(scope, state, zx, today(), skill, !d.topic); // 首页「开始复习」只出到期卡
+    const sc = { topic: d.topic || '', l: d.l || '0', skill: d.skill || '' };
+    if (qd.list.length) return zSession(qd.list, false, sc);
+    if (!d.topic) return notice('今天没有到期的卡。点一个专项学新卡。', 'zhome', 'sleepy');
+    // 范围里没有到期卡、也没有新卡：随机 10 张练习，不计进度
+    const learned = scope.filter(it => zRec(it).read), pool = learned.length ? learned : scope;
+    zSession(shuffle(pool).slice(0, 10).map(w => ({ w, dir: skill || 'read' })), true, sc);
+  }
+  function zSession(queue, practice, scope) {
+    S = { mode: 'zx', queue, i: 0, phase: 'main', practice, scope, wrong: [], ok: 0, ng: 0, hok: 0, hng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, ap: null, wasDone: !zDue().length };
+    render(); cue();
+  }
+  const zKindOf = c => (c.dir === 'read' ? 'read' : c.w.hear);
+  function zSpeak(rate) {
+    const c = S && S.mode === 'zx' && S.queue[S.i];
+    if (!c || !c.q) return;
+    speak({ speech: (c.dir === 'hear' && c.q.hearSpeech) || c.q.speech }, rate);
+  }
+
+  // ---------- 题面 ----------
+  function clockSVG(h, m, label) {
+    const a = (deg, r) => [100 + r * Math.sin(deg * Math.PI / 180), 100 - r * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(1));
+    let ticks = '';
+    for (let i = 0; i < 12; i++) { const qq = i % 3 === 0, p = a(i * 30, 86), r = a(i * 30, qq ? 70 : 76); ticks += '<line class="tk' + (qq ? ' q' : '') + '" x1="' + p[0] + '" y1="' + p[1] + '" x2="' + r[0] + '" y2="' + r[1] + '"/>'; }
+    const hp = a(((h % 12) + m / 60) * 30, 46), mp = a(m * 6, 68);
+    return '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="' + esc(label) + '"><circle class="face" cx="100" cy="100" r="94"/>' + ticks +
+      '<line class="hh" x1="100" y1="100" x2="' + hp[0] + '" y2="' + hp[1] + '"/><line class="mh" x1="100" y1="100" x2="' + mp[0] + '" y2="' + mp[1] + '"/><circle class="hub" cx="100" cy="100" r="7"/></svg>';
+  }
+  const apPill = ap => (ap ? '<span class="pill" lang="ja">' + (ap === 'am' ? '午前' : '午後') + '</span>' : '');
+  function artHTML(q, it, revealed) {
+    const a = q.art, lab = esc(q.aria || '');
+    switch (a.t) {
+      case 'clock': return clockSVG(a.h, a.m, q.aria) + apPill(a.ap);
+      case 'digital': return apPill(a.ap) + '<div class="digi" role="img" aria-label="' + lab + '"><span aria-hidden="true">' + a.h + '<i>:</i>' + String(a.m).padStart(2, '0') + '</span></div>';
+      case 'price': return '<svg class="tagp" viewBox="0 0 280 120" role="img" aria-label="' + lab + '"><path class="body" d="M36 8h228a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10H36L6 60z"/><circle class="hole" cx="38" cy="60" r="8"/>' +
+        '<text x="160" y="76" text-anchor="middle"><tspan class="v"' + (a.text.length > 6 ? ' style="font-size:38px"' : '') + '>' + esc(a.text) + '</tspan><tspan class="u" dx="4" lang="ja">円</tspan></text></svg>';
+      case 'cal': return '<div class="calp' + (a.wide ? ' wide' : '') + '" role="img" aria-label="' + lab + '"><div class="mo" lang="ja">' + esc(a.top) + '</div><div class="dd' + (a.big.length > 2 && !a.wide ? ' sm2' : '') + '" lang="ja">' + esc(a.big) + '</div></div>';
+      case 'count': return '<div class="cnt" role="img" aria-label="' + lab + '"><div class="ppl" aria-hidden="true">' + icon(a.icon).repeat(a.n) + '</div><div class="nn" lang="ja">' + esc(a.text) + '</div></div>';
+      case 'word': return '<div class="big">' + wordHTML(it.word, !revealed && it.word.reading !== it.word.base) + '</div>';
+      default: return '<div class="tx' + (a.text.length > 8 || a.t === 'phone' ? ' long' : '') + '" role="img" aria-label="' + lab + '" lang="ja">' + esc(a.text) + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>';
+    }
+  }
+  // 选择题的题面：相对时间画成一排格子，星期画成一周，其余写中文意思
+  function pickArtHTML(p) {
+    if (p.t === 'strip') {
+      const cells = [];
+      for (let i = 0; i < p.n; i++) { const off = p.from + i; cells.push('<span class="' + (off === 0 ? 'now' : '') + (i === p.at ? ' on' : '') + '">' + (off === 0 ? '现在' : (off > 0 ? '+' : '−') + Math.abs(off)) + '</span>'); }
+      const off = p.from + p.at, desc = off === 0 ? '现在这一' + (p.unit === '个月' ? '个月' : p.unit) : (off < 0 ? '往前 ' : '往后 ') + Math.abs(off) + ' ' + p.unit;
+      return '<div class="art"><div class="strip" role="img" aria-label="' + esc('时间线：' + desc) + '">' + cells.join('') + '</div><div class="strip-l">一格 = 一' + p.unit + '</div></div>';
+    }
+    if (p.t === 'week') return '<div class="art"><div class="strip week" role="img" aria-label="' + esc('星期' + '日一二三四五六'[p.at]) + '">' + [...'日一二三四五六'].map((d, i) => '<span class="' + (i === p.at ? 'on' : '') + '">' + d + '</span>').join('') + '</div><div class="strip-l">星期</div></div>';
+    return '<div class="mean">' + esc(p.text) + '</div>';
+  }
+  function answerHTML(q, it) {
+    if (q.art.t === 'word') return '<div class="ans zh">' + esc(q.meaning) + '</div>' + (q.pickArt.t !== 'meaning' ? pickArtHTML(q.pickArt) : '') + (q.rule.length ? '<p class="rule">' + ruleHTML(q.rule) + '</p>' : '');
+    const rd = q.segs.map(s => s[0]).join('');
+    return '<div class="rd' + ([...rd].length > 13 ? ' long' : '') + '" lang="ja">' + q.segs.map(([t, hl]) => '<span' + (hl ? ' class="hl"' : '') + '>' + esc(t) + '</span>').join('') + '</div>' +
+      (q.rule.length ? '<p class="rule">' + ruleHTML(q.rule) + '</p>' : '') + (q.also ? '<p class="also" lang="ja">' + esc(q.also) + '</p>' : '');
+  }
+  const zSayBtn = () => '<button class="say" data-act="zsayNow" aria-label="朗读">' + icon('say') + '朗读</button>';
+  function timePrev() {
+    const inp = document.getElementById('zin'), t = inp && NumCore.parseTime(inp.value), c = S && S.queue[S.i];
+    const ap = c && c.q && c.q.ans && c.q.ans.ap ? (S.ap === 'am' ? '上午 ' : S.ap === 'pm' ? '下午 ' : '') : '';
+    return t && t.h <= 24 && t.m < 60 ? ap + t.h + ' 点 ' + (t.m ? t.m + ' 分' : '整') : '最后两位是分钟';
+  }
+  const shownVal = (ans, v) => (ans.type === 'num' && /^\d+$/.test(NumCore.normDigits(v)) ? ZxCore.fmt(+NumCore.normDigits(v)) : v);
+  const ansText = ans => (ans.type === 'num' ? (ans.pre || '') + ZxCore.fmt(ans.v) + ans.suf : ans.type === 'digits' ? ans.show : (ans.ap ? (ans.ap === 'am' ? '午前 ' : '午後 ') : '') + ans.h + ':' + String(ans.m).padStart(2, '0'));
+
+  function renderZx() {
+    const c = S.queue[S.i], it = c.w, r = zRec(it), st = r[c.dir], kind = zKindOf(c);
+    if (!c.q) c.q = ZxCore.gen(it, today(), S.practice ? 'p' + S.i : '');
+    const q = c.q;
+    const meta = '<div class="row"><div class="meta"><span>' + (S.phase === 'retest' ? '复测' : { read: '认读', type: '听写', pick: '选择' }[kind]) + ' ' + (S.i + 1) + '/' + S.queue.length + '</span>' +
+      '<span class="tag">' + ZT_BY[it.topic].name + '</span>' + (c.isNew ? '<span class="tag">新卡</span>' : '') + '<span class="tag">第' + it.L + '课</span>' +
+      (S.practice ? '<span class="tag">不计进度</span>' : st && st.t ? '<span class="tag">' + st.box + '级</span>' : '') + '</div>' +
+      '<button class="small" data-act="quit">结束</button></div>' + (S.phase === 'retest' && S.i === 0 ? '<div class="warn">复测本次答错的卡（不影响进度）</div>' : '');
+    let body;
+    if (kind === 'read') {
+      body = '<div class="stage">' + prevOk() + '<div class="art' + (S.revealed && q.art.t !== 'word' ? ' sm' : '') + '">' + artHTML(q, it, S.revealed) + '</div>' +
+        (S.revealed ? answerHTML(q, it) + '<div class="center tools">' + zSayBtn() + '</div>' : '<p class="ask">' + esc(q.ask) + '：先在心里读出来，再看答案</p>') + '</div>' +
+        (S.revealed
+          ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
+          : '<div class="btns"><button class="pri go" data-act="reveal">显示读音</button></div>' + kbd('<kbd>空格</kbd> 显示读音' + (q.art.t === 'word' ? ' · <kbd>F</kbd> 读音' : '')));
+    } else if (kind === 'pick') {
+      if (!c.opts) c.opts = ZxCore.options(it, zxItems, Math.random);
+      const p = S.picked;
+      const opts = c.opts.map((o, k) => '<button class="opt' + (p == null ? '' : o === it ? ' right' : k === p ? ' wrongpick' : '') + '" data-act="zpick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + wordHTML(o.word) + '</button>').join('');
+      body = '<div class="stage">' + pickArtHTML(q.pickArt) + '<p class="ask">选出对应的词</p><div class="opts zopts">' + opts + '</div>' +
+        (p == null ? '' : '<div class="res ' + (c.opts[p] === it ? 'y" role="status">' + okMark + '正确' : 'n" role="status">✗ 不对') + '：' + ja(it.word.base) + ' ' + esc(it.word.meaning) + '</div>') + '</div>' +
+        (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择') : '<div class="btns"><button class="pri go" data-act="znext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题 · <kbd>R</kbd> 朗读'));
+    } else if (!S.result) {
+      const a = q.ans, time = a.type === 'time';
+      body = '<div class="stage"><div class="art"><button class="play" data-act="zplay" aria-label="播放读音（可重复）">' + icon('say') + '</button></div><div class="ptools"><button class="small" data-act="zslow">慢速再听</button></div>' +
+        (a.ap ? '<div class="seg apseg" role="group" aria-label="上午或下午"><button type="button" data-act="zap" data-ap="am" aria-pressed="false" lang="ja">午前</button><button type="button" data-act="zap" data-ap="pm" aria-pressed="false" lang="ja">午後</button></div>' : '') +
+        '<form id="zf" data-form="zx" autocomplete="off" novalidate><label class="vh" for="zin">听到的' + (time ? '时间' : a.type === 'digits' ? '电话号码' : '数字') + '</label><div class="numf">' +
+        (a.pre ? '<span class="suf" lang="ja">' + esc(a.pre) + '</span>' : '') +
+        '<input id="zin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + (time ? '例：930 = 9:30' : '只写数字') + '">' +
+        (a.type === 'num' && a.suf ? '<span class="suf" lang="ja">' + esc(a.suf) + '</span>' : '') + '</div>' +
+        (time ? '<p class="ask" id="tprev" aria-live="polite">最后两位是分钟</p>' : '') + '</form></div>' +
+        '<div class="btns two"><button type="button" data-act="zgiveup">不会</button><button class="pri" type="submit" form="zf">检查</button></div>' + kbd('<kbd>回车</kbd> 检查 · <kbd>P</kbd> 再听');
+    } else {
+      const res = S.result;
+      body = '<div class="stage"><div class="res ' + (res.ok ? 'y" role="status">' + okMark + '正确' : 'n" role="status">✗ 不对' + (res.val ? '：你写的是 ' + esc(shownVal(q.ans, res.val)) + (res.ap ? (res.ap === 'am' ? '（午前）' : '（午後）') : '') : '') + '<span class="vh">，答案 ' + esc(ansText(q.ans)) + '</span>') + '</div>' +
+        '<div class="art sm">' + artHTML(q, it, true) + '</div>' + answerHTML(q, it) + '<div class="center tools">' + zSayBtn() + '</div></div>' +
+        '<div class="btns"><button class="pri go" data-act="znext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题 · <kbd>R</kbd> 朗读');
+    }
+    show('<div class="session"><div class="card">' + meta + body + '</div></div>');
+    const inp = document.getElementById('zin');
+    if (inp) { inp.focus(); inp.addEventListener('input', () => { const p = document.getElementById('tprev'); if (p) p.textContent = timePrev(); }); }
+  }
+  function zCheck(giveUp) {
+    if (!S || S.mode !== 'zx' || S.result) return;
+    const c = S.queue[S.i], inp = document.getElementById('zin'), val = giveUp ? '' : inp.value.trim();
+    if (!giveUp && !val) { inp.focus(); return; }
+    const t = NumCore.parseTime(val);
+    if (!giveUp && c.q.ans.ap && !S.ap && !(t && t.h > 12)) { document.getElementById('tprev').textContent = '先选 午前 或 午後'; return; }
+    const ok = !giveUp && ZxCore.check(c.q.ans, val, S.ap);
+    record(ok);
+    S.result = { ok, val, ap: c.q.ans.ap ? S.ap : null };
+    render(); zSpeak(); zKeepBtn();
+  }
+  // 手机横屏放不下一整张卡：翻面 / 判分后把下面的按钮（答错答对、下一题）滚进视野
+  function zKeepBtn() {
+    const g = [...document.querySelectorAll('.session .btns')].pop();
+    if (g && g.getBoundingClientRect().bottom > innerHeight) g.scrollIntoView({ block: 'nearest' });
+  }
+  function zSummary(s) {
+    const done = !zDue().length;
+    zLast = s.wrong.filter(x => x.q);
+    const scopeItems = s.scope.topic ? zOf(s.scope.topic, +s.scope.l || 0) : zxItems;
+    const nq = ZxCore.queue(scopeItems, state, zx, today(), s.scope.skill || undefined, !s.scope.topic), more = s.practice ? 0 : nq.list.length + nq.more;
+    const rows = zLast.map((x, i) => '<div class="it" data-act="zsayq" data-i="' + i + '"><div class="w"><span class="zr" lang="ja">' + esc(x.q.speech) + '</span><span class="m">' + esc(x.q.label) + (x.q.rule.length ? ' · ' + ruleHTML(x.q.rule) : '') + '</span></div>' +
+      '<button class="say ic" data-act="zsayq" data-i="' + i + '" aria-label="朗读 ' + esc(x.q.speech) + '">' + icon('say') + '</button></div>').join('');
+    const sk = s.scope.topic ? ' data-topic="' + s.scope.topic + '" data-l="' + s.scope.l + '"' + (s.scope.skill ? ' data-skill="' + s.scope.skill + '"' : '') : '';
+    show('<div class="card">' + sumHead(s, done) +
+      '<p>' + (s.ok + s.ng ? '认读：答对 ' + s.ok + '，答错 ' + s.ng : '') + (s.ok + s.ng && s.hok + s.hng ? '<br>' : '') + (s.hok + s.hng ? '听写/选择：答对 ' + s.hok + ' / ' + (s.hok + s.hng) : '') + (s.practice ? '（不计进度）' : '') + '</p>' +
+      (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
+      (rows ? '<h3>这次答错的</h3><div class="list" style="display:block">' + rows + '</div>' : '') +
+      '<p class="muted">' + (s.practice ? '练习不改变进度。' : (zLast.length ? '答错的卡明天再出现。' : '') + (done ? '今天的复习已完成。' : '还有到期的卡。')) + '</p>' +
+      '<div class="btns">' + (more ? '<button class="pri" data-act="zstart"' + sk + '>继续（还有 ' + more + ' 张）</button>' : '') +
+      '<button' + (more ? '' : ' class="pri"') + ' data-act="back">返回</button></div></div>');
+  }
+
   document.getElementById('tabs').innerHTML =
     '<button data-act="tab" data-tab="vocab">' + icon('browse') + '<span>单词</span></button>' +
-    '<button data-act="tab" data-tab="kana">' + icon('grid') + '<span>假名</span></button>';
+    '<button data-act="tab" data-tab="kana">' + icon('grid') + '<span>假名</span></button>' +
+    '<button data-act="tab" data-tab="zx">' + icon('clock') + '<span>专项</span></button>';
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); // 点遮罩关闭
   // 按住抓手 / 标题行往下拖：超过 1/4 高度（最多 120px）或快速下滑就关闭，否则弹回
   let drag = null;
