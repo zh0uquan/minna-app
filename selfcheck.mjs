@@ -520,4 +520,32 @@ t('furigana: reading sits only over kanji; okurigana and kana stay bare; fallbac
   assert.ok(joined > 100, 'many words get split ruby: ' + joined);
 });
 
+// ================= v12：界面改版里的逻辑 =================
+t('locked lessons fold into one row: range, single lesson, none locked, follows unlock', () => {
+  const all = Core.lessonsOf(words);
+  let f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 0));
+  assert.deepEqual([f.from, f.to, f.n], [2, 25, 24]);
+  assert.equal(f.label, '第 2–25 课 · 完成上一课 80% 后依次解锁');
+  f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 3));
+  assert.equal(f.label, '第 4–25 课 · 完成上一课 80% 后依次解锁');
+  assert.equal(Core.lockedFold(all, all.slice(0, 24)).label, '第 25 课 · 完成上一课 80% 后解锁');
+  assert.equal(Core.lockedFold(all, all), null);
+});
+t('recall hint: shown in the first 3 sessions only; counter parse tolerates junk; per mode', () => {
+  assert.equal(Core.HINT_SESSIONS, 3);
+  assert.deepEqual([1, 2, 3, 4, 50].map(Core.showHint), [true, true, true, false, false]);
+  assert.deepEqual(Core.hintCounts(null), { recall: 0, kana: 0 });
+  assert.deepEqual(Core.hintCounts('not json'), { recall: 0, kana: 0 });
+  assert.deepEqual(Core.hintCounts('{"recall":-2,"kana":"x"}'), { recall: 0, kana: 0 });
+  assert.deepEqual(Core.hintCounts('{"recall":3,"kana":1,"other":9}'), { recall: 3, kana: 1 });
+  // 模拟 UI：每次会话开始计数 +1，第 4 次起不再显示
+  let raw = null; const seen = [];
+  for (let i = 0; i < 5; i++) { const h = Core.hintCounts(raw); h.recall++; raw = JSON.stringify(h); seen.push(Core.showHint(h.recall)); }
+  assert.deepEqual(seen, [true, true, true, false, false]);
+  assert.equal(Core.hintCounts(raw).kana, 0, 'kana sessions counted separately');
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes("'minna-hints-v1'"), 'hint key');
+  assert.ok(!/KEY[^;]*minna-hints-v1[^;]*store\(/.test(ui) && !/store\(HINT_KEY/.test(ui), 'hint counter is not synced (no store())');
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');

@@ -8,6 +8,7 @@
 /* 调色板 token：Apple 系统色（apple-design skill 的 assets/apple-style.css）。跟随系统浅色/深色；每个自定义色都有 浅色 / 深色 / 增强对比度 三种值（color.md › Best practices）。
    语义：--accent 系统蓝（焦点环、图形点缀）；--accent-fill 主按钮底色（白字 ≥4.5:1）；--accent-text 蓝色文字（≥4.5:1）；
    --green/--red/--orange 系统绿/红/橙原值只用于图形，不衬白字：白字在 #34c759 上 2.2:1、#ff3b30 上 3.6:1。--bar 进度条：深色用系统绿；浅色系统绿对灰色轨道只有 1.75:1，改用加深的 #248a3d（3.5:1）。
+   --glass-bg 0.94/0.9：滚动内容不再透出来；--bar-label-2 是栏里的次要文字，即使正下方是黑色字形也 ≥4.5:1（浅色 5.1:1）。
    --ok-fill/--ng-fill 是加深的绿/红，专门衬白字；--ok-text/--ng-text/--warn-text 是放在浅色底或 *-bg 着色底上的彩色文字。所有文字对比度见 selfcheck 报告的对比度表。 */
 :root{color-scheme:light dark;
   --bg-grouped:#f2f2f7;--bg-cell:#fff;--label:#000;--label-2:rgba(60,60,67,.73);--separator:rgba(60,60,67,.29);
@@ -17,7 +18,7 @@
   --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
   --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
   --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
-  --glass-bg:rgba(242,242,247,.72);--bar:#248a3d;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
+  --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#248a3d;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
   --ink:#000;--guide:rgba(60,60,67,.3);
   --r-sm:10px;--r-md:14px;--r-lg:22px;
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
@@ -31,7 +32,7 @@
   --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
   --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
   --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
-  --glass-bg:rgba(28,28,30,.72);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
+  --glass-bg:rgba(28,28,30,.9);--bar-label-2:var(--label-2);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
   --ink:#fff;--guide:rgba(235,235,245,.3)}}
 /* 增强对比度（系统“增强对比度”/ prefers-contrast:more）：文字目标 ≥7:1，图形更深/更亮 */
 @media (prefers-contrast:more){:root{
@@ -41,7 +42,7 @@
   --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
   --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
   --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
-  --glass-bg:rgba(242,242,247,.96);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55)}}
+  --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55)}}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{
   --label-2:rgba(235,235,245,.85);--separator:rgba(235,235,245,.5);--placeholder:rgba(235,235,245,.85);
   --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
@@ -49,7 +50,7 @@
   --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
   --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
   --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
-  --glass-bg:rgba(28,28,30,.96);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55)}}
+  --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55)}}
 /* 备选：曾经的低饱和配色（深蓝 #3d5a80/#8fa9cc、绿 #2f6f55、红 #a2463c）见 index.v2-kana.html；换回只需替换上面四个 :root 块。 */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;font-size:100%}
@@ -61,11 +62,13 @@ svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-
 /* 顶部工具栏和标签栏：只有它们用半透明材质（内容层不用）。材质画在 ::before 上：backdrop-filter 会让 position:fixed 的子元素（手机底部标签栏）改为相对工具栏定位 */
 .top{position:sticky;top:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .top::before,.tabbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass-bg);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--separator)}
-@media (prefers-reduced-transparency:reduce){.top::before,.tabbar::before{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 顶部栏下沿 10px 渐变，模拟 scroll edge effect：滚上来的内容不会紧贴着栏里的文字（scroll-views.md › Scroll edge effects） */
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--glass-bg),transparent);pointer-events:none}
+@media (prefers-reduced-transparency:reduce){.top::before,.tabbar::before{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}.top::after{display:none}}
 /* 标签栏「单词｜假名」：手机在底部（避开 Home 指示条），iPad 宽度（≥744px）在工具栏正中；学习会话中隐藏（会话相当于全屏模态，有“结束”出口） */
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tabbar::before{border-bottom:0;border-top:.5px solid var(--separator)}
-.tabbar button{flex:1;max-width:220px;flex-direction:column;gap:2px;min-height:50px;padding:6px 4px 4px;background:none;border-radius:var(--r-sm);color:var(--label-2);font-size:.6875rem;font-weight:600}
+.tabbar button{flex:1;max-width:220px;flex-direction:column;gap:2px;min-height:50px;padding:6px 4px 4px;background:none;border-radius:var(--r-sm);color:var(--bar-label-2);font-size:.6875rem;font-weight:600}
 .tabbar svg.i{width:24px;height:24px}
 .tabbar [aria-current="page"]{color:var(--accent-text)}
 .tabbar [aria-current="page"] svg.i{fill:currentColor}
@@ -81,11 +84,19 @@ body.in-session .tabbar{display:none}
   .tabbar [aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   body.in-session .tabbar{display:flex;visibility:hidden} /* 保留占位，工具栏布局不跳动 */
 }
-.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
-.title{font-weight:600;font-size:1.0625rem}
-.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9375rem;color:var(--label-2)}
-.stats b{font-size:1.25rem;color:var(--label);font-variant-numeric:tabular-nums;margin:0 2px}
-.stats small{font-size:.8125rem;white-space:nowrap;display:inline-block}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;justify-content:space-between}
+.title{font-weight:600;font-size:1.0625rem;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{font-size:.9375rem;color:var(--bar-label-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats b{color:var(--label);font-weight:600}
+body.sub .stats{display:none} /* 子页面（词表、设置…）只留返回和标题 */
+/* 工具栏左侧：返回 + 页面标题（词表页的标题是课次弹出菜单） */
+.tl{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto}
+.back{min-height:44px;min-width:44px;padding:0 8px 0 0;margin-left:-6px;background:none;color:var(--accent-text);font-weight:400;gap:0}
+.back svg.i{width:28px;height:28px;stroke-width:2.4}
+.back[hidden]{display:none}
+.tselw{position:relative;display:inline-flex;align-items:center}
+.tsel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;font-size:1.0625rem;color:var(--label);background:var(--fill-2);border:0;border-radius:999px;min-height:44px;padding:0 34px 0 14px;cursor:pointer}
+.tselw svg.i{position:absolute;right:10px;width:18px;height:18px;pointer-events:none;color:var(--bar-label-2)}
 .wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 
 h2{font-size:1.375rem;font-weight:700;margin:24px 0 6px;letter-spacing:-.01em}
@@ -129,6 +140,15 @@ button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
 .bar{position:relative;height:6px;background:var(--fill);border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
 .bar s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--label-2)}
+/* 未解锁的课合成一行，点开再展开（layout.md › Visual hierarchy：progressive disclosure） */
+.les.fold{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--label-2);min-height:44px}
+.les.fold .ft{flex:1;font-size:.9375rem}
+.les.fold svg.i{flex:none}
+.les.fold .chev{transition:transform .2s}
+.les.fold[aria-expanded="true"] .chev{transform:rotate(90deg)}
+#lk-more{margin-top:12px}
+#lk-more[hidden]{display:none}
+#vhint button{background:var(--bg-cell)} /* 着色底上的灰底按钮蓝字只有 3.6:1（深色），改用单元格底色 */
 footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 @media (min-width:744px){
   .home{grid-template-columns:minmax(340px,420px) 1fr;grid-template-areas:"today lessons" "data lessons";grid-template-rows:auto 1fr;align-items:start}
@@ -163,18 +183,23 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;min-width:52px;padding:4px 12px;font-size:.9375rem;font-weight:500;color:var(--label)}
 .chips button[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-accent)}
-.list{margin-top:12px}
-.list .it{display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--separator);padding:12px 0}
-.list .w{font-size:1.5rem;min-width:0;flex:1}
-.list .m{font-size:.9375rem;margin-top:2px}
-.list .st{font-size:.8125rem;color:var(--label-2);margin-top:2px}
-.list .lv{display:flex;align-items:center;gap:3px}
+/* 词表行（lists-and-tables.md › Content：行不要过高）：写法和意思能并排就并排，放不下时意思换到第二行；点整行也发音 */
+.list{margin-top:4px}
+.list .it{display:flex;gap:8px;align-items:center;border-bottom:.5px solid var(--separator);padding:5px 0;cursor:pointer}
+.list .it:active{background:var(--fill-2)}
+.list .w{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+.list .jpw{font-size:1.375rem;line-height:2}
+.list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
+.list .lv{display:flex;align-items:center;gap:3px;flex:none}
 .list .lv i{width:6px;height:6px;border-radius:50%;background:var(--fill)}
 .list .lv i.on{background:var(--accent)}
-.list .lv span{margin-left:5px}
-.list .jpw{line-height:2}
-.list .say{min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
+.list .say{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
+.list .say.ic{width:44px;padding:0;background:none;color:var(--accent-text)}
+.list .say.ic svg.i{width:22px;height:22px}
 @media (min-width:744px){.list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
+.card>.list .it:last-child,.sheet .list .it:last-child{border-bottom:0}
+.card.lst{padding:12px 16px 8px}
+@media (min-width:744px){.card>.list .it:nth-last-child(2):nth-child(odd){border-bottom:0}}
 .res{text-align:center;font-size:1.25rem;font-weight:600;margin:12px 0 4px;border-radius:var(--r-md);padding:10px}
 .res.y{background:var(--ok-bg);color:var(--ok-text)}
 .res.n{background:var(--ng-bg);color:var(--ng-text)}
@@ -192,7 +217,9 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .seg{display:flex;gap:2px;padding:2px;margin:12px 0 0;background:var(--fill-2);border-radius:10px}
 .seg button{flex:1;min-width:0;min-height:44px;padding:4px 2px;border-radius:8px;background:none;color:var(--label);font-size:.8125rem;font-weight:500;line-height:1.2}
 .seg button[aria-pressed="true"]{background:var(--seg-sel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.kcard{margin-top:12px;padding:16px}
+.kcard{margin-top:12px;padding:12px 16px 16px}
+.home .lessons>.kbar{margin:16px 0 0;gap:12px}.kbar .seg{flex:1;margin:0}.kbar+.seg{margin-top:8px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .kgroup+.kgroup{margin-top:18px}
 .kgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:.8125rem;color:var(--label-2);margin:0 2px 6px;font-variant-numeric:tabular-nums}
 .kgh b{font-size:.9375rem;color:var(--label);font-weight:600;margin-right:4px}
@@ -234,18 +261,20 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.35)}
 .sheet dt{color:var(--label-2)}
 .sheet dd{margin:0}
 .sheet .list{display:block;margin-top:4px}
+/* 抓手 + 标题行：按住下拉关闭（sheets.md › Mobile：grabber、swipe to dismiss） */
+.sheet .grab-area{touch-action:none;cursor:grab;margin:-10px -20px 0;padding:10px 20px 0}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--guide);margin:-4px auto 8px}
+.sheet [tabindex="-1"]:focus{outline:none}
+dialog.sheet{transition:transform .2s ease-out}
 @media (min-width:744px){dialog.sheet{max-width:540px;margin:auto;border-radius:var(--r-lg)}dialog.sheet[open]{animation:fadein .25s ease-out}}
 
-/* 工具栏右侧：统计 + 设置按钮。手机上设置按钮与标题同一行，统计另起一行 */
-.tr{display:contents}
-.title{flex:1 1 auto}
-.gear{order:1;min-height:44px;min-width:44px;padding:0;background:none;color:var(--accent-text);border-radius:50%}
+/* 工具栏右侧：一行统计 + 设置按钮，和标题同一行（文字放大放不下时整组换到下一行） */
+.tr{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-left:auto}
+.gear{min-height:44px;min-width:44px;padding:0;background:none;color:var(--accent-text);border-radius:50%}
 .gear svg.i{width:24px;height:24px}
-.top .stats{order:2;flex-basis:100%}
-body.in-session .gear{visibility:hidden}
-@media (min-width:744px){.tr{display:flex;justify-content:flex-end;align-items:center;gap:8px}.top .stats{order:0;flex:0 1 auto}}
+body.in-session .gear,body.no-gear .gear{visibility:hidden}
 .lessons>.row{margin:24px 0 6px}.lessons>.row h2{margin:0}
-@media (min-width:744px){.lessons>.row{margin-top:0}}
+@media (min-width:744px){.lessons>.row,.home .lessons>.kbar{margin-top:0}}
 /* 题目中的词语：读音先藏起（保留位置），点按显示 */
 .furi-box{display:inline-flex;flex-direction:column;align-items:center}
 .furi-box .tap{cursor:pointer}
@@ -281,16 +310,32 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .okmsg:empty{display:none}
 .tag.own{margin-left:6px;font-size:.75rem;font-weight:600;color:var(--accent-text);background:var(--ktint)}
 .list .say.del{color:var(--ng-text)}
-.set h3{margin-top:24px}
+/* 设置：iOS 分组列表（lists-and-tables.md › Style：组页眉、组页脚）。每组一张白底圆角卡，说明放在组页脚 */
+.set{max-width:680px;margin:0 auto}
+.set h3.gh{font-size:.8125rem;font-weight:400;color:var(--label-2);margin:28px 16px 6px}
+.set h3.gh:first-child{margin-top:8px}
+.set .group{background:var(--bg-cell);border-radius:var(--r-md);overflow:hidden;margin:0}
+.set .cell{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;min-height:44px;padding:10px 16px;font-size:1.0625rem;position:relative}
+.set .cell~.cell{border-top:.5px solid var(--separator)} /* 绝对定位的 0.5px 伪元素在 3 倍屏上会被吞掉，直接用边框 */
+.set .cell .val{color:var(--label-2);text-align:right;margin-left:auto}
+.set button.cell{width:100%;border-radius:0;background:var(--bg-cell);justify-content:flex-start;font-weight:400;color:var(--accent-text)}
+.set button.cell.danger{color:var(--ng-text)}
+.set button.cell:active:not(:disabled){transform:none;background:var(--fill-2)}
+.set .cell select{font:inherit;border:0;background:none;color:var(--label-2);text-align:right;max-width:60%;min-height:24px}
+.set .cell input{font:inherit;flex:1;min-width:8em;min-height:24px;border:0;padding:0;background:none;color:var(--label);text-align:right}
+.set .cell input::placeholder{color:var(--placeholder);opacity:1}
+.set .gf{font-size:.8125rem;color:var(--label-2);margin:6px 16px 0}
 .set a{color:var(--accent-text)}
 .sync-st{font-size:.9375rem;margin:14px 0 0}
+.set .sync-st{margin:0;font-size:inherit}
+.set .sync-st.bad{color:var(--ng-text)}
 .sync-mini{margin:10px 0 0}
 .sync-mini .link{display:flex;padding:6px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><span class="title">大家的日语 · 初级Ⅰ</span><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
+<header class="top"><div class="in"><div class="tl"><button class="back" id="tback" hidden><span>返回</span></button><h1 class="title" id="ttl">单词</h1></div><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
 <main class="wrap" id="app"><noscript>需要开启 JavaScript。</noscript></main>
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-t"></dialog>
 
@@ -1653,7 +1698,27 @@ const Core = (() => {
     return { ok: !Object.keys(errors).length && !dup, errors, value, matches, dup };
   }
 
-  return { INTERVALS, NEW_PER_DAY, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  // ---------- 首页：未解锁的课合成一行 ----------
+  // 返回 { from, to, n, label }；全部解锁时返回 null。未解锁的课总是末尾连续一段（unlockedLessons 遇到第一课未解锁就停）
+  function lockedFold(allLessons, unlocked) {
+    const u = new Set(unlocked), locked = allLessons.filter(L => !u.has(L));
+    if (!locked.length) return null;
+    const from = locked[0], to = locked[locked.length - 1];
+    return { from, to, n: locked.length, label: from === to ? '第 ' + from + ' 课 · 完成上一课 80% 后解锁' : '第 ' + from + '–' + to + ' 课 · 完成上一课 80% 后依次解锁' };
+  }
+
+  // ---------- 情境提示只在前几次会话出现（onboarding.md › Best practices）----------
+  // 计数存在 minna-hints-v1（每台设备自己的，不同步）：{ recall: 单词闪卡会话数, kana: 假名会话数 }
+  const HINT_SESSIONS = 3;
+  function hintCounts(raw) {
+    let o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    const n = k => (o && Number.isInteger(o[k]) && o[k] > 0 ? o[k] : 0);
+    return { recall: n('recall'), kana: n('kana') };
+  }
+  const showHint = nth => nth <= HINT_SESSIONS; // nth = 这是第几次会话（从 1 开始）
+
+  return { INTERVALS, NEW_PER_DAY, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -1937,6 +2002,7 @@ const KanaCore = (() => {
   let storageOk = true;
   let S = null; // 当前学习会话
   let browseLesson = lessons[0];
+  let lockedOpen = false; // 首页“未解锁的课”一行是否展开
   let view = ''; // 'settings' 时同步完成不重绘页面（避免打断输入）
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1991,7 +2057,8 @@ const KanaCore = (() => {
     TTS.all = Core.jaVoices(vs);
     TTS.voice = Core.pickVoice(vs, voicePref);
     for (const el of document.querySelectorAll('[data-voice]')) el.textContent = voiceText();
-    const sel = document.getElementById('voicesel'); if (sel) sel.outerHTML = voiceSelect();
+    const sel = document.getElementById('voicecell'); if (sel) sel.outerHTML = voiceSelect();
+    const vh = document.getElementById('vhint'); if (vh) vh.outerHTML = voiceHint();
     return vs.length;
   }
   if (TTS.on) {
@@ -2003,20 +2070,26 @@ const KanaCore = (() => {
   }
   // 列表里确实没有日语语音（多见于桌面 Linux/部分 Android）：仍然尝试朗读，同时显示文字提示
   const noJaVoice = () => !TTS.on || (TTS.listed && !TTS.all.length);
+  // 设置“发音”组里唯一的一条语音状态
   function voiceText() {
-    if (!TTS.on) return '日语发音：此浏览器不支持语音合成（只显示文字）';
-    if (TTS.voice) return '日语发音：' + TTS.voice.name;
-    if (TTS.all.length) return '日语发音：系统默认日语语音（iPhone/iPad 设置里选的那个）';
-    return TTS.listed ? '日语发音：未找到日语语音，将用系统默认语音尝试朗读' : '日语发音：使用系统日语语音';
+    if (!TTS.on) return '此浏览器不支持语音合成（只显示文字）';
+    if (TTS.voice) return TTS.voice.name;
+    if (TTS.all.length) return '系统默认日语语音';
+    return TTS.listed ? '未找到日语语音' : '系统日语语音';
   }
   function voiceSelect() {
-    if (!TTS.all.length) return '<p class="muted" id="voicesel">浏览器没有列出日语语音，将按系统默认日语语音朗读。</p>';
-    // 只有一种像真人的声音（iPhone 上常见：只有 Kyoko）时，不需要下拉选择
-    if (new Set(TTS.all.map(v => v.name)).size < 2) return '<span id="voicesel" hidden></span>';
-    return '<label class="muted" for="voicesel" style="display:block;margin-top:10px">选择语音（本设备）</label>' +
-      '<select id="voicesel" class="field" style="margin-top:6px">' +
+    // 只有一种像真人的声音（iPhone 上常见：只有 Kyoko）或没有列出语音时，不需要下拉选择
+    if (new Set(TTS.all.map(v => v.name)).size < 2) return '<div id="voicecell" hidden></div>';
+    return '<div class="cell" id="voicecell"><label for="voicesel">选择语音（本设备）</label>' +
+      '<select id="voicesel">' +
       '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
-      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select>';
+      TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select></div>';
+  }
+  // 首页：只有真的没有日语语音时才提示，并给“试听”（writing.md：错误信息放在出问题的地方，告诉人怎么办）
+  function voiceHint() {
+    if (!noJaVoice()) return '<div id="vhint" hidden></div>';
+    return '<div class="warn row" id="vhint" style="margin:14px 0 0"><span>' + (TTS.on ? '这台设备没有列出日语语音，单词可能读不出来。' : '此浏览器不能朗读，只显示文字。') + '</span>' +
+      (TTS.on ? '<button class="small" data-act="testVoice">' + icon('say') + '试听</button>' : '') + '</div>';
   }
   // 只在点击/按键事件处理中调用（iOS 只允许在用户手势里开始播放）。假名播放录音，其余用 TTS
   function say(w) {
@@ -2026,7 +2099,7 @@ const KanaCore = (() => {
   }
   // 假名录音：复用同一个 <audio>（iOS 上手势解锁过的元素后续也能播）；文件缺失、离线或播放失败时静默改用 TTS
   let clip = null, clipFor = null;
-  const KANA_AUDIO = '假名发音：播放预先录好的音频（Microsoft Nanami 神经语音生成，来源见 audio/CREDITS.md）；音频加载失败时改用系统语音。';
+  const KANA_AUDIO = '假名播放预先录好的音频（Microsoft Nanami 神经语音生成，来源见 audio/CREDITS.md）；音频加载失败时改用系统语音。单词用上面“发音”里的系统语音朗读。';
   const clipFail = it => { if (it && clipFor === it) { clipFor = null; speak(it); } };
   function sayKana(it) {
     try { if (TTS.on) speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
@@ -2159,33 +2232,39 @@ const KanaCore = (() => {
     rules: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     pen: '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
-    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    chevL: '<polyline points="15 18 9 12 15 6"/>', chevR: '<polyline points="9 18 15 12 9 6"/>', chevD: '<polyline points="6 9 12 15 18 9"/>'
   };
   const icon = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>';
   const sayBtn = w => '<button class="say" data-act="say" data-id="' + esc(w.id) + '" aria-label="朗读 ' + esc(w.reading) + '">' + icon('say') + '朗读</button>';
   const kbd = s => '<div class="kbd">键盘：' + s + '</div>';
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
-  // 词表里只显示一条 5 格级别（日→中）；详细的两个方向写在读屏文字里
+  // 词表里只给学过的词显示一条 5 格级别（日→中）；没学过的不显示；详细的两个方向写在读屏文字里
   const lvDots = c => {
-    if (!c.jazh) return '<div class="st">未学</div>';
+    if (!c.jazh) return '';
     const lv = c.jazh.box;
-    return '<div class="st lv" role="img" aria-label="' + esc('日→中 ' + boxLabel(c.jazh) + '，中→日 ' + boxLabel(c.zhja)) + '">' +
-      [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '<span>' + lv + '级</span></div>';
+    return '<span class="lv" role="img" aria-label="' + esc('日→中 ' + boxLabel(c.jazh) + '，中→日 ' + boxLabel(c.zhja)) + '">' +
+      [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span>';
   };
+  // 词表行：写法 + 意思，右侧纯图标朗读按钮（44×44，有读屏名称）；点整行也发音
+  const sayIcon = (id, reading) => '<button class="say ic" data-act="say" data-id="' + esc(id) + '" aria-label="朗读 ' + esc(reading) + '">' + icon('say') + '</button>';
+  const listRow = (w, extra, tail) => '<div class="it" data-act="say" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></div>' +
+    (tail || '') + sayIcon(w.id, w.reading) + '</div>';
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
+  // 工具栏统计只占一行；两个方向的明细放在 title 里（鼠标悬停可见）
   function refreshTop() {
     const t = today();
     if (tab === 'kana') {
-      const kd = KanaCore.dueCards(kana.cards, t), nr = kd.filter(d => d.dir === 'read').length;
-      top.innerHTML = '<span>今日待复习 <b>' + kd.length + '</b> 个假名 <small>（认读 ' + nr + ' · 听音 ' + (kd.length - nr) + '）</small></span>' +
-        '<span>今日新组 <b>' + KanaCore.newGroupsUsed(kana.groupLog, t) + '</b>/' + KanaCore.GROUPS_PER_DAY + '</span>';
+      const kd = KanaCore.dueCards(kana.cards, t), nr = kd.filter(d => d.dir === 'read').length, used = KanaCore.newGroupsUsed(kana.groupLog, t);
+      top.innerHTML = '复习 <b>' + kd.length + '</b> · 新组 <b>' + used + '</b>/' + KanaCore.GROUPS_PER_DAY;
+      top.title = '今日待复习 ' + kd.length + ' 个假名（认读 ' + nr + ' · 听音 ' + (kd.length - nr) + '），今日新组 ' + used + '/' + KanaCore.GROUPS_PER_DAY;
       return;
     }
-    const due = Core.dueCards(words, state.cards, t);
+    const due = Core.dueCards(words, state.cards, t), used = Core.newUsed(state.newLog, t);
     const nj = due.filter(d => d.dir === 'jazh').length;
-    top.innerHTML = '<span>今日待复习 <b>' + due.length + '</b> 词 <small>（日→中 ' + nj + ' · 中→日 ' + (due.length - nj) + '）</small></span>' +
-      '<span>今日新词 <b>' + Core.newUsed(state.newLog, t) + '</b>/' + Core.NEW_PER_DAY + '</span>';
+    top.innerHTML = '复习 <b>' + due.length + '</b> · 新词 <b>' + used + '</b>/' + Core.NEW_PER_DAY;
+    top.title = '今日待复习 ' + due.length + ' 词（日→中 ' + nj + ' · 中→日 ' + (due.length - nj) + '），今日新词 ' + used + '/' + Core.NEW_PER_DAY;
   }
   function unlocked() {
     const u = Core.unlockedLessons(words, state.cards, state.highWater);
@@ -2193,10 +2272,19 @@ const KanaCore = (() => {
     if (hw > state.highWater) { state.highWater = hw; save(); }
     return u;
   }
-  function show(html) {
+  // bar = { title 或 titleHTML, back: 返回按钮的 data-act, gear: false 隐藏设置按钮 }。标题跟着页面走，应用名只在 <title> 里（toolbars.md › Titles）
+  const TAB_TITLE = { vocab: '单词', kana: '假名' };
+  function show(html, bar) {
+    bar = bar || {};
     view = '';
     app.innerHTML = html;
     document.body.classList.toggle('in-session', !!S);
+    document.body.classList.toggle('sub', !!bar.back);
+    document.body.classList.toggle('no-gear', bar.gear === false);
+    document.getElementById('ttl').innerHTML = bar.titleHTML || esc(bar.title || TAB_TITLE[tab]);
+    const bk = document.getElementById('tback');
+    bk.hidden = !bar.back;
+    if (bar.back) bk.dataset.act = bar.back; else delete bk.dataset.act;
     for (const b of document.querySelectorAll('#tabs button')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     refreshTop(); window.scrollTo(0, 0);
   }
@@ -2205,18 +2293,19 @@ const KanaCore = (() => {
   function home() {
     S = null; views.vocab = home;
     const t = today(), u = unlocked(), uSet = new Set(u);
-    const due = Core.dueCards(words, state.cards, t).length;
-    const newLeft = Core.pickNew(words, state.cards, u, state.newLog, t).length;
-    const done = Core.taskDone(words, state, t);
-    const task = done ? '今日任务：已完成 ✓' : '今日任务：未完成（待复习 ' + due + ' 词，可学新词 ' + newLeft + ' 个）';
-    const rows = lessons.map(L => {
+    // 待复习数和新词数已在工具栏里，卡片标题只说完成没有
+    const task = Core.taskDone(words, state, t) ? '今日任务：已完成 ✓' : '今日任务：未完成';
+    const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
       const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
       return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '">' +
         '<div class="lh"><b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i><s></s></div>' +
         '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
-    }).join('');
+    };
+    const fold = Core.lockedFold(lessons, u);
+    const rows = lessons.filter(L => uSet.has(L)).map(card).join('') +
+      (fold ? '<button class="les fold" data-act="lfold" aria-expanded="' + lockedOpen + '" aria-controls="lk-more">' + icon('lock') + '<span class="ft">' + fold.label + '</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevR + '</svg></button>' : '');
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
@@ -2224,8 +2313,9 @@ const KanaCore = (() => {
       '<div class="btns"><button class="pri go" data-act="flash">开始今日学习（闪卡）</button></div>' +
       '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
       '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
-      '<p class="muted" data-voice style="margin:14px 0 0">' + voiceText() + '</p></div></section>' +
-      '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div></section>' +
+      voiceHint() + '</div></section>' +
+      '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div>' +
+      (fold ? '<div class="lesson-grid" id="lk-more"' + (lockedOpen ? '' : ' hidden') + '>' + lessons.filter(L => !uSet.has(L)).map(card).join('') + '</div>' : '') + '</section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + words.length + ' 词（第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课' + (words.length > vocabWords.length ? '，含自加 ' + (words.length - vocabWords.length) + ' 词' : '') + '）' + (skipped.length ? '，' + skipped.length + ' 行无法解析已跳过' : '') +
       '。间隔：1/3/7/14/30 天；中→日到 5 级且答对为“掌握”。</footer></section></div>'
@@ -2233,8 +2323,18 @@ const KanaCore = (() => {
   }
 
   // ---------- 闪卡 / 拼写会话 ----------
+  // “先在心里回忆答案”这类提示只在前 3 次会话出现；计数只存在本设备（minna-hints-v1，不同步）
+  const HINT_KEY = 'minna-hints-v1';
+  function hintTick(k) {
+    let raw = null;
+    try { raw = localStorage.getItem(HINT_KEY); } catch (e) { /* 无存储：每次都算第一次 */ }
+    const h = Core.hintCounts(raw);
+    h[k]++;
+    try { localStorage.setItem(HINT_KEY, JSON.stringify(h)); } catch (e) { /* 忽略 */ }
+    return Core.showHint(h[k]);
+  }
   function startSession(mode, queue, practice) {
-    S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null };
+    S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, hint: mode === 'flash' || state.prefs.spellSelf ? hintTick('recall') : false }; // 输入假名的拼写会话不显示这条提示，不计数
     render();
   }
   function startFlash() {
@@ -2273,7 +2373,7 @@ const KanaCore = (() => {
     const answer = c.dir === 'jazh' ? '<div class="ans zh">' + esc(w.meaning) + '</div>' : '<div class="ans">' + wordHTML(w) + '</div>';
     show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prompt +
       (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w)
-        : '<p class="hint">先在心里回忆答案，再看答案</p>') + '</div>' +
+        : S.hint ? '<p class="hint">先在心里回忆答案，再看答案</p>' : '') + '</div>' +
       (S.revealed
         ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
         : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案' + (hideRd ? ' · <kbd>F</kbd> 读音' : ''))) +
@@ -2333,10 +2433,9 @@ const KanaCore = (() => {
   function listenMenu() {
     views.vocab = listenMenu;
     const u = unlocked();
-    show('<div class="card"><h2>听音辨词</h2><p class="muted">播放发音，从同一课的 4 个词中选出听到的词。仅练习，不计进度。</p>' +
+    show('<div class="card"><p class="muted" style="margin-top:0">播放发音，从同一课的 4 个词中选出听到的词。仅练习，不计进度。</p>' +
       (noJaVoice() ? '<div class="warn">' + (TTS.on ? '未找到日语语音：仍会尝试朗读，并显示中文释义作为提示。' : '此浏览器不能朗读：将改为显示中文释义作为提示。') + '</div>' : '') +
-      '<div class="chips">' + u.map(L => '<button data-act="listen" data-l="' + L + '">第' + L + '课</button>').join('') + '</div>' +
-      '<div class="btns"><button data-act="home">返回</button></div></div>');
+      '<div class="chips">' + u.map(L => '<button data-act="listen" data-l="' + L + '">第' + L + '课</button>').join('') + '</div></div>', { title: '听音辨词', back: 'home' });
   }
   function startListen(L) {
     const pool = words.filter(w => w.lesson === L);
@@ -2370,14 +2469,16 @@ const KanaCore = (() => {
     const uSet = new Set(unlocked());
     const items = words.filter(w => w.lesson === L).map(w => {
       const c = state.cards[w.id] || {};
-      return '<div class="it"><div class="w">' + wordHTML(w) + '<div class="m">' + esc(w.meaning) + (w.custom ? '<span class="tag own">自加</span>' : '') + (Core.isMastered(c) ? '<span class="badge">已掌握</span>' : '') + '</div>' +
-        lvDots(c) + '</div>' +
-        (w.custom ? '<button class="say del" data-act="delWord" data-id="' + esc(w.id) + '" aria-label="' + esc('删除自加单词 ' + w.base) + '">删除</button>' : '') + sayBtn(w) + '</div>';
+      return listRow(w, (w.custom ? '<span class="tag own">自加</span>' : '') + (Core.isMastered(c) ? '<span class="badge">已掌握</span>' : ''),
+        lvDots(c) + (w.custom ? '<button class="say del" data-act="delWord" data-id="' + esc(w.id) + '" aria-label="' + esc('删除自加单词 ' + w.base) + '">删除</button>' : ''));
     }).join('');
-    show('<div class="card"><div class="row"><h2 style="margin:0">词表浏览</h2><div class="row"><button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button><button class="small" data-act="home">返回</button></div></div>' +
-      '<p class="muted">只供预习，不计进度。' + (uSet.has(L) ? '' : '本课尚未解锁。') + '</p>' +
-      '<div class="chips">' + lessons.map(x => '<button data-act="browse" data-l="' + x + '" aria-pressed="' + (x === L) + '">' + x + '</button>').join('') + '</div>' +
-      '<div class="list">' + items + '</div></div>');
+    // 课次选择 = 工具栏标题处的原生弹出菜单（pop-up-buttons.md：空间有限时用 pop-up button）；工具栏吸顶，滚到哪里都能换课
+    const sel = '<span class="tselw"><select class="tsel" id="lessonsel" aria-label="选择课次">' +
+      lessons.map(x => '<option value="' + x + '"' + (x === L ? ' selected' : '') + '>第 ' + x + ' 课' + (uSet.has(x) ? '' : '（未解锁）') + '</option>').join('') +
+      '</select><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevD + '</svg></span>';
+    show('<div class="card lst"><div class="row"><p class="muted" style="margin:0">只供预习，不计进度。' + (uSet.has(L) ? '' : '本课尚未解锁。') + '点一行听发音。</p>' +
+      '<button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button></div>' +
+      '<div class="list">' + items + '</div></div>', { titleHTML: sel, back: 'home' });
   }
 
 
@@ -2399,6 +2500,11 @@ const KanaCore = (() => {
     pick: d => { const q = S.queue[S.i]; S.picked = +d.k; if (q.opts[S.picked] === q.w) S.ok++; else S.ng++; renderListen(); },
     listenNext: () => { S.i++; S.picked = null; if (S.i >= S.queue.length) return summary(); renderListen(); say(S.queue[S.i].w); },
     browse: d => browse(+d.l),
+    lfold: (d, b) => {
+      lockedOpen = !lockedOpen;
+      b.setAttribute('aria-expanded', lockedOpen);
+      document.getElementById('lk-more').hidden = !lockedOpen;
+    },
     reset: () => { if (confirm('确定清空单词学习进度？假名进度和自加单词不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { state = Core.blankState(); state.resetAt = Date.now(); save(); settings(); scheduleSync(300); } },
     tab: d => {
       if (d.tab === tab) views[tab] = ROOT[tab]; // 再点当前标签回到该标签首页
@@ -2459,6 +2565,7 @@ const KanaCore = (() => {
     if (!b || b.disabled || !actions[b.dataset.act]) return;
     actions[b.dataset.act](b.dataset, b);
   });
+  document.addEventListener('change', e => { if (e.target.id === 'lessonsel') browse(+e.target.value); });
   document.addEventListener('change', e => {
     if (e.target.id !== 'voicesel') return;
     voicePref = e.target.value;
@@ -2563,26 +2670,31 @@ const KanaCore = (() => {
   document.addEventListener('change', e => { if (e.target.id === 'f-lesson') addCheck(); });
 
   // ---------- 设置 ----------
+  // 设置：iOS 分组列表「发音」「同步」「数据」「关于」，每组一行状态，说明放在组页脚。仍是一个页面：左上角“返回”，不显示统计
   function settings() {
     if (S) return;
-    show('<div class="card set"><div class="row"><h2 style="margin:0">设置</h2><button class="small" data-act="back">完成</button></div>' +
-      '<h3>发音</h3><p class="muted" data-voice style="margin:0">' + voiceText() + '</p>' +
-      voiceSelect() + '<div class="btns"><button data-act="testVoice">' + icon('say') + '试听</button></div>' +
-      '<p class="muted">' + KANA_AUDIO + '上面的语音只用于单词。</p>' +
-      '<p class="muted">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。Safari 不让网页使用下载的 O-ren。</p>' +
-      '<h3>iPhone 与 iPad 同步</h3>' +
-      '<p class="muted" style="margin:0">把单词、假名进度和自加单词存到你自己 GitHub 账号里的一个私密 gist（' + esc(GIST_DESC) + '），两台设备用同一个令牌即可互相同步。打开应用和回到前台时拉取，每次学习结束和离开页面时推送；同一个词以最近一次学习为准。</p>' +
+    const nCustom = words.length - vocabWords.length;
+    show('<div class="set">' +
+      '<h3 class="gh">发音</h3><div class="group">' +
+        '<div class="cell"><span>单词语音</span><span class="val" data-voice>' + esc(voiceText()) + '</span></div>' + voiceSelect() +
+        '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button></div>' +
+      '<p class="gf">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。Safari 不让网页使用下载的 O-ren。</p>' +
+      '<h3 class="gh">iPhone 与 iPad 同步</h3>' +
       (sync.token
-        ? '<p>已连接。令牌只保存在本设备的浏览器里，不会写进同步数据。</p>' +
-          '<div class="btns two"><button class="pri" data-act="syncNow">立即同步</button><button data-act="syncOff">断开</button></div>' + syncSt() +
-          '<p class="muted">“断开”只删除本设备上的令牌；gist 和其中的进度保留在 GitHub。</p>'
-        : '<form data-form="token" autocomplete="off"><div class="field"><label for="tok">GitHub 令牌</label>' +
-          '<input type="password" id="tok" name="tok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_…" aria-describedby="tok-h"></div>' +
-          '<p class="muted" id="tok-h">需要 classic 令牌，只勾选 “gist” 一项权限（不要勾选其他权限）。' +
-          '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">在 GitHub 创建令牌</a>，复制后粘贴到这里。两台设备粘贴同一个令牌。</p>' +
-          '<div class="btns"><button class="pri" type="submit">连接并同步</button></div></form>' + syncSt()) +
-      '<h3>重置进度</h3><p class="muted" style="margin:0">没连接同步时，进度只存在本浏览器，清理浏览器数据就会丢失。</p>' +
-      '<div class="btns two"><button data-act="reset" style="color:var(--ng-text)">重置单词进度</button><button data-act="kreset" style="color:var(--ng-text)">重置假名进度</button></div></div>');
+        ? '<div class="group">' + syncSt() + '<button class="cell" data-act="syncNow">立即同步</button><button class="cell danger" data-act="syncOff">断开</button></div>' +
+          '<p class="gf">进度存在你 GitHub 账号里的私密 gist（' + esc(GIST_DESC) + '）；同一个词以最近一次学习为准。令牌只保存在本设备。“断开”只删除本设备上的令牌，gist 里的进度保留。</p>'
+        : '<form class="group" data-form="token" autocomplete="off">' + syncSt() +
+          '<div class="cell"><label for="tok">GitHub 令牌</label><input type="password" id="tok" name="tok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_…" aria-describedby="tok-h"></div>' +
+          '<button class="cell" type="submit">连接并同步</button></form>' +
+          '<p class="gf" id="tok-h">进度存到你 GitHub 账号里的私密 gist（' + esc(GIST_DESC) + '），两台设备粘贴同一个令牌即可同步。需要只勾选 “gist” 权限的 classic 令牌：' +
+          '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">在 GitHub 创建令牌</a>。</p>') +
+      '<h3 class="gh">数据</h3><div class="group">' +
+        '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button></div>' +
+      '<p class="gf">' + (sync.token ? '已连接同步：重置会同时清空另一台设备。' : '没连接同步时，进度只存在本浏览器，清理浏览器数据就会丢失。') + '</p>' +
+      '<h3 class="gh">关于</h3><div class="group">' +
+        '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
+        '<div class="cell"><span>假名发音</span><span class="val">Microsoft Nanami 录音</span></div></div>' +
+      '<p class="gf">' + KANA_AUDIO + '</p></div>', { title: '设置', back: 'back', gear: false });
     view = 'settings';
   }
 
@@ -2636,7 +2748,7 @@ const KanaCore = (() => {
     if (sync.err) return '同步失败：' + sync.err + (sync.last ? '（上次成功：' + fmtTime(sync.last) + '）' : '');
     return sync.last ? '上次同步：' + fmtTime(sync.last) : '尚未同步。';
   }
-  const syncSt = () => '<p class="sync-st' + (sync.err ? ' bad' : '') + '" id="sync-st" role="status">' + esc(syncStatus()) + '</p>';
+  const syncSt = () => '<div class="cell"><span>状态</span><span class="val sync-st' + (sync.err ? ' bad' : '') + '" id="sync-st" role="status">' + esc(syncStatus()) + '</span></div>';
   const syncMini = () => '<p class="muted sync-mini bad" id="sync-mini"' + (sync.token && sync.err ? '>' + esc(syncStatus()) + ' <button class="link" data-act="settings">打开设置</button>' : ' hidden>') + '</p>';
   function renderSyncStatus() {
     const st = document.getElementById('sync-st');
@@ -2715,15 +2827,14 @@ const KanaCore = (() => {
     if (hw > kana.highWater) { kana.highWater = hw; saveKana(); }
     return u;
   }
-  const wordRow = w => '<div class="it"><div class="w">' + wordHTML(w) + '<div class="m">' + esc(w.meaning) + '</div></div>' + sayBtn(w) + '</div>';
+  const wordRow = w => listRow(w);
 
   function kanaHome() {
     S = null; views.kana = kanaHome;
     const t = today(), u = kUnlocked();
-    const due = KanaCore.dueCards(kana.cards, t).length;
     const ng = KanaCore.pickNewGroups(kana.cards, u, kana.groupLog, t), used = KanaCore.newGroupsUsed(kana.groupLog, t);
     if (!kseg) { const g = KG[ng.length ? ng[0] : u[u.length - 1]]; kseg = { script: g.script, kind: g.kind }; }
-    const task = KanaCore.taskDone(kana, t) ? '今日假名：已完成 ✓' : '今日假名：待复习 ' + due + ' 个 · 新组 ' + used + '/' + GPD;
+    const task = KanaCore.taskDone(kana, t) ? '今日假名：已完成 ✓' : '今日假名：未完成'; // 数字在工具栏里
     const nextLine = ng.length ? '下一组：' + ja(KG[ng[0]].label) + '（' + SCRIPT[KG[ng[0]].script] + KIND[KG[ng[0]].kind] + '）'
       : used >= GPD ? '今天的新组额度已用完，明天继续。'
       : u.length === KG.length ? '所有组都已开始学习。' : '下一组还未解锁：当前组 ≥80% 的假名认读到 2 级即可解锁。';
@@ -2733,15 +2844,15 @@ const KanaCore = (() => {
       '<div class="card"><p class="task">' + task + '</p><p class="muted" style="margin:0">' + nextLine + '</p>' +
       '<div class="btns"><button class="pri go" data-act="kstart">开始今日假名</button></div>' +
       '<div class="modes btns"><button data-act="kdir" data-dir="read">' + icon('eye') + '认读闪卡</button><button data-act="kdir" data-dir="listen">' + icon('listen') + '听音选假名</button>' +
-      '<button data-act="krules">' + icon('rules') + '规则卡</button></div>' +
-      '<div class="sw-row"><span id="romaji-l">答案面显示罗马音注音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div>' +
-      '<p class="muted" style="margin:4px 0 0">没有日语语音的设备上，罗马音始终显示。</p>' +
-      '<p class="muted" style="margin:10px 0 0">' + KANA_AUDIO + '</p></div></section>' +
-      '<section class="lessons"><h2>五十音图</h2>' +
+      '<button data-act="krules">' + icon('rules') + '规则卡</button></div></div></section>' +
+      // 罗马音开关放在它影响的五十音图旁边（settings.md › Task-specific options）
+      // 标题只给读屏（分段控件已说明这是假名表），省下一行，手机首屏就能看到表的第一行
+      '<section class="lessons"><h2 class="vh">五十音图</h2><div class="row kbar">' +
       '<div class="seg" role="group" aria-label="平假名或片假名">' + ['h', 'k'].map(x => segBtn('script', x, SCRIPT[x])).join('') + '</div>' +
+      '<div class="sw-row" style="margin:0"><span id="romaji-l">罗马音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div></div>' +
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
-      '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。</footer></section>' +
+      '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
@@ -2800,18 +2911,20 @@ const KanaCore = (() => {
     if (mk) rows.push(['构成', esc(mk)]);
     if (conf.length) rows.push(['易混', conf.map(o => ja(o.kana)).join('、') + (tip ? '<br>' + esc(tip) : '')]);
     rows.push(['进度', '认读 ' + boxLabel(c.read) + ' · 听音 ' + boxLabel(c.listen) + (KanaCore.isMastered(c) ? ' · 已掌握' : '')]);
-    sheet.innerHTML = '<div class="in"><div class="row"><span class="muted">' + SCRIPT[it.script] + KIND[it.kind] + ' · ' + ja(KG[it.group].label) + (locked ? ' · 未解锁（可预览）' : '') + '</span>' +
-      '<button class="small" data-act="closeSheet">完成</button></div>' +
-      '<div class="kbig" lang="ja" id="sheet-t">' + esc(it.kana) + '</div><div class="center">' + kSay(it) + '</div>' +
+    // 纯查看的 sheet：抓手 + 下拉关闭 +“关闭”按钮；打开时焦点放在标题（假名本身）上，不落在按钮上
+    sheet.innerHTML = '<div class="in"><div class="grab-area"><div class="grab" aria-hidden="true"></div><div class="row"><span class="muted">' + SCRIPT[it.script] + KIND[it.kind] + ' · ' + ja(KG[it.group].label) + (locked ? ' · 未解锁（可预览）' : '') + '</span>' +
+      '<button class="small" data-act="closeSheet">关闭</button></div></div>' +
+      '<div class="kbig" lang="ja" id="sheet-t" tabindex="-1" autofocus>' + esc(it.kana) + '</div><div class="center">' + kSay(it) + '</div>' +
       '<dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
       (ex.length ? '<h3>例词</h3><div class="list">' + ex.map(wordRow).join('') + '</div>' : '') + '</div>';
     sheet.showModal();
+    document.getElementById('sheet-t').focus();
     say(it);
   }
 
   // ---------- 假名会话（复用 startSession 的骨架：record / next / 复测 / quit）----------
   function kSession(queue, practice, newGroup) {
-    S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup };
+    S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup, hint: hintTick('kana') };
     preloadKana(queue.map(c => c.w));
     render(); cue();
   }
@@ -2848,7 +2961,7 @@ const KanaCore = (() => {
         '<div class="btns"><button class="pri go" data-act="knext">' + (more ? '下一个' : '开始认读') + '</button></div>' + kbd('<kbd>空格</kbd> ' + (more ? '下一个' : '开始认读') + ' · <kbd>R</kbd> 朗读');
     } else if (c.dir === 'read') {
       body = '<div class="stage"><div class="kbig" lang="ja">' + esc(it.kana) + '</div>' +
-        (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' : '<p class="hint">先在心里读出来，再看答案</p>') + '</div>' +
+        (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' : S.hint ? '<p class="hint">先在心里读出来，再看答案</p>' : '') + '</div>' +
         (S.revealed
           ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 读错了</button><button class="ok" data-act="grade" data-ok="1">✓ 读对了</button></div>' + kbd('<kbd>←</kbd> 读错了 · <kbd>→</kbd> 读对了 · <kbd>R</kbd> 朗读')
           : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案'));
@@ -2884,17 +2997,43 @@ const KanaCore = (() => {
     S = null; views.kana = kRules;
     const sec = sc => KanaCore.RULES.filter(r => r.script === sc).map(r =>
       '<h3>' + esc(r.title) + '</h3><p class="muted" style="margin:0">' + esc(r.text) + '</p><div class="list">' + KanaCore.ruleExamples(r, words).map(wordRow).join('') + '</div>').join('');
-    show('<div class="card"><div class="row"><h2 style="margin:0">规则卡</h2><button class="small" data-act="khome">返回</button></div>' +
-      '<p class="muted">说明配单词表里的例词，点“朗读”听发音。只供阅读，不计进度。</p>' +
+    show('<div class="card"><p class="muted" style="margin-top:0">说明配单词表里的例词，点一行听发音。只供阅读，不计进度。</p>' +
       '<h2>平假名 <small class="muted">（学完拗音之后）</small></h2>' + sec('h') +
-      '<h2>片假名 <small class="muted">（学完片假名拗音之后）</small></h2>' + sec('k') + '</div>');
+      '<h2>片假名 <small class="muted">（学完片假名拗音之后）</small></h2>' + sec('k') + '</div>', { title: '规则卡', back: 'khome' });
   }
 
   document.getElementById('tabs').innerHTML =
     '<button data-act="tab" data-tab="vocab">' + icon('browse') + '<span>单词</span></button>' +
     '<button data-act="tab" data-tab="kana">' + icon('grid') + '<span>假名</span></button>';
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); // 点遮罩关闭
+  // 按住抓手 / 标题行往下拖：超过 1/4 高度（最多 120px）或快速下滑就关闭，否则弹回
+  let drag = null;
+  sheet.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.grab-area');
+    if (!h || e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = { id: e.pointerId, y: e.clientY, t: e.timeStamp, dy: 0 };
+    try { h.setPointerCapture(e.pointerId); } catch (_) { /* 旧浏览器 */ }
+    sheet.style.transition = 'none';
+  });
+  sheet.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = Math.max(0, e.clientY - drag.y);
+    sheet.style.transform = drag.dy ? 'translateY(' + drag.dy + 'px)' : '';
+  });
+  const dragEnd = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag, fast = d.dy > 30 && d.dy / Math.max(1, e.timeStamp - d.t) > 0.5;
+    drag = null; sheet.style.transition = '';
+    if (e.type === 'pointerup' && (d.dy > Math.min(120, sheet.offsetHeight / 4) || fast)) {
+      sheet.style.transform = 'translateY(100%)';
+      setTimeout(() => sheet.close(), 200); // 减弱动态效果时没有过渡，所以用定时器而不是 transitionend
+    } else sheet.style.transform = '';
+  };
+  sheet.addEventListener('pointerup', dragEnd);
+  sheet.addEventListener('pointercancel', dragEnd);
+  sheet.addEventListener('close', () => { sheet.style.transform = ''; });
   document.getElementById('gear').innerHTML = icon('gear');
+  document.getElementById('tback').insertAdjacentHTML('afterbegin', icon('chevL'));
   goHome();
   scheduleSync(0); // 打开时拉取
 })();
