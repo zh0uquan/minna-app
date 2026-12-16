@@ -404,7 +404,7 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 .splash{display:none}
 html.splashing,html.splashing body{background:#007aff;overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区域不露白 */
 .splashing .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#007aff;color:#fff;cursor:pointer;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:sp-fade .4s ease-in 1.8s forwards;-webkit-tap-highlight-color:transparent}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:sp-fade .4s ease-in 2.2s forwards;-webkit-tap-highlight-color:transparent}
 .splash.out{animation:sp-fade .25s ease-in forwards}
 .sp-in{display:flex;flex-direction:column;align-items:center;gap:18px;--oni:96px;--big:48px}
 @media (min-width:744px){.sp-in{--oni:116px;--big:58px;gap:22px}} /* iPad：约 1.2 倍 */
@@ -462,7 +462,7 @@ html.splashing,html.splashing body{background:#007aff;overflow:hidden} /* 播放
   function skip() { if (done) return; el.classList.add('out'); setTimeout(end, 250); }
   el.addEventListener('click', skip);
   document.addEventListener('keydown', function k() { document.removeEventListener('keydown', k); skip(); });
-  setTimeout(end, 2200);
+  setTimeout(end, 2600); // 印章 1.63 秒落定，停 0.6 秒再淡出
 })();
 </script>
 <header class="top"><div class="in"><div class="tl"><button class="back" id="tback" hidden><span>返回</span></button><h1 class="title" id="ttl">单词</h1></div><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
