@@ -1531,6 +1531,12 @@ const Core = (() => {
   }
 
   // 比对用：NFKC 统一全/半角（含半角片假名），去掉空格、〜、标点
+  // 令牌输入检查：常见错误是把 gist 地址或 gist 编号当成令牌粘贴进来（app 会自己按名字找 gist）
+  function tokenProblem(v) {
+    if (/gist\.github\.com|^[0-9a-f]{32}$/i.test(v)) return '这是 gist 地址或编号，不是令牌。这里要粘贴 GitHub 令牌（以 ghp_ 开头）；app 会自己找到 minna-app-sync 这个 gist。';
+    if (!/^(ghp|gho|ghu|github_pat)_[A-Za-z0-9_]{20,250}$/.test(v)) return '这看起来不是 GitHub 令牌（classic 令牌以 ghp_ 开头）。请重新复制粘贴。';
+    return '';
+  }
   function normKana(s) {
     return String(s).normalize('NFKC').replace(/[\s〜~、。,，.．・?？!！「」]/g, '');
   }
@@ -1780,7 +1786,7 @@ const Core = (() => {
 
   return { INTERVALS, NEW_PER_DAY, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
-    pickVoice, jaVoices, furiSegments, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
+    pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
 </script>
 
@@ -2932,7 +2938,8 @@ const Art = (() => {
   function connectToken() {
     const inp = document.getElementById('tok'), v = inp.value.trim();
     inp.value = '';
-    if (!/^[A-Za-z0-9_]{20,255}$/.test(v)) { const st = document.getElementById('sync-st'); st.textContent = '这看起来不是 GitHub 令牌（classic 令牌以 ghp_ 开头）。请重新复制粘贴。'; st.classList.add('bad'); inp.focus(); return; }
+    const bad = Core.tokenProblem(v);
+    if (bad) { const st = document.getElementById('sync-st'); st.textContent = bad; st.classList.add('bad'); inp.focus(); return; }
     sync = Object.assign(blankSync(), { token: v }); Sync.remote = null;
     saveSync(); settings(); runSync();
   }

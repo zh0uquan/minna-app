@@ -635,4 +635,13 @@ t('every new colour token has light, dark, increased-contrast light and increase
   assert.ok(/@media \(prefers-reduced-motion:reduce\)\{\.prev-ok,\.kc \.sakura\{display:none\}\}/.test(css), 'decorative motion hidden under reduced motion');
 });
 
+t('sync token check: gist id / url rejected with a clear hint; real token shapes accepted', () => {
+  const f = Core.tokenProblem;
+  assert.match(f('b32f43bbff20d9d5059e40bcc57beaf4'), /gist/);
+  assert.match(f('https://gist.github.com/zh0uquan/b32f43bbff20d9d5059e40bcc57beaf4'), /gist/);
+  assert.equal(f('ghp_' + 'a'.repeat(36)), '');
+  assert.equal(f('github_pat_' + 'A1_'.repeat(20)), '');
+  assert.notEqual(f('hello'), '');
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');
