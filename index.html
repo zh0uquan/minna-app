@@ -2281,6 +2281,7 @@ const Art = (() => {
       '<div class="cells">' + cs.map((c, i) => '<canvas class="tz" role="img" aria-label="' + esc('第' + (i + 1) + '格：' + c) + '"></canvas>').join('') + '</div>' +
       '<div class="center"><button class="small" data-act="copyClear">清除</button></div></div>';
   }
+  const kCopyBtn = it => copyBtn({ base: it.kana }), kCopy = it => copyHTML({ base: it.kana });
   const Ink = { pen: false, active: new Map() };
   const inkColor = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000';
   function inkCtx(cv) {
@@ -3045,7 +3046,7 @@ const Art = (() => {
     // 纯查看的 sheet：抓手 + 下拉关闭 +“关闭”按钮；打开时焦点放在标题（假名本身）上，不落在按钮上
     sheet.innerHTML = '<div class="in"><div class="grab-area"><div class="grab" aria-hidden="true"></div><div class="row"><span class="muted">' + SCRIPT[it.script] + KIND[it.kind] + ' · ' + ja(KG[it.group].label) + (locked ? ' · 未解锁（可预览）' : '') + '</span>' +
       '<button class="small" data-act="closeSheet">关闭</button></div></div>' +
-      '<div class="kbig" lang="ja" id="sheet-t" tabindex="-1" autofocus>' + esc(it.kana) + '</div><div class="center">' + kSay(it) + '</div>' +
+      '<div class="kbig" lang="ja" id="sheet-t" tabindex="-1" autofocus>' + esc(it.kana) + '</div><div class="center tools">' + kSay(it) + kCopyBtn(it) + '</div>' + kCopy(it) +
       '<dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
       (ex.length ? '<h3>例词</h3><div class="list">' + ex.map(wordRow).join('') + '</div>' : '') + '</div>';
     sheet.showModal();
@@ -3088,11 +3089,11 @@ const Art = (() => {
     let body;
     if (c.kind === 'preview') {
       const more = S.queue[S.i + 1] && S.queue[S.i + 1].kind === 'preview';
-      body = '<div class="stage">' + prevOk() + '<div class="kbig" lang="ja">' + esc(it.kana) + '</div>' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' +
+      body = '<div class="stage">' + prevOk() + '<div class="kbig" lang="ja">' + esc(it.kana) + '</div>' + kFacts(it) + '<div class="center tools">' + kSay(it) + kCopyBtn(it) + '</div>' + kCopy(it) + '</div>' +
         '<div class="btns"><button class="pri go" data-act="knext">' + (more ? '下一个' : '开始认读') + '</button></div>' + kbd('<kbd>空格</kbd> ' + (more ? '下一个' : '开始认读') + ' · <kbd>R</kbd> 朗读');
     } else if (c.dir === 'read') {
       body = '<div class="stage">' + prevOk() + '<div class="kbig" lang="ja">' + esc(it.kana) + '</div>' +
-        (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' : S.hint ? '<p class="hint">先在心里读出来，再看答案</p>' : '') + '</div>' +
+        (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center tools">' + kSay(it) + kCopyBtn(it) + '</div>' + kCopy(it) + '</div>' : S.hint ? '<p class="hint">先在心里读出来，再看答案</p>' : '') + '</div>' +
         (S.revealed
           ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 读错了</button><button class="ok" data-act="grade" data-ok="1">✓ 读对了</button></div>' + kbd('<kbd>←</kbd> 读错了 · <kbd>→</kbd> 读对了 · <kbd>R</kbd> 朗读')
           : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案'));
