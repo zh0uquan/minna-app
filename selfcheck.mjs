@@ -644,12 +644,12 @@ t('sync token check: gist id / url rejected with a clear hint; real token shapes
   assert.notEqual(f('hello'), '');
 });
 
-t('splash: once per app open (sessionStorage minna-splash-v1), ?splash to replay, off under reduced motion, tap/keys skip, removed by 2.6 s', () => {
+t('splash: once per app open (sessionStorage minna-splash-v1), ?splash to replay, off under reduced motion, tap/keys skip, transition at 2.2 s, removed by 2.9 s', () => {
   const head = html.slice(html.indexOf('<body>'), html.indexOf('<header'));
   assert.ok(/prefers-reduced-motion: reduce\)'\)\.matches\) return/.test(head));
   assert.ok(head.includes("sessionStorage.getItem('minna-splash-v1')") && head.includes("sessionStorage.setItem('minna-splash-v1', '1')"), 'once per app open');
   assert.ok(head.includes("m[i].content = '#007aff'") && head.includes('m[i].content = m[i].dataset.c'), 'theme-color blue during splash, restored after');
-  assert.ok(head.includes("addEventListener('click', skip)") && head.includes('setTimeout(end, 2600)'));
+  assert.ok(head.includes("addEventListener('click', skip)") && head.includes('setTimeout(reveal, 2200)') && head.includes('setTimeout(end, 700)'));
   assert.ok(html.includes('@media (prefers-reduced-motion:reduce){.splashing .splash{display:none}}'));
   assert.ok(head.includes('みんな') && head.includes('の日本語') && head.includes('sp-seal'));
 });

@@ -402,10 +402,18 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 
 /* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
 .splash{display:none}
-html.splashing,html.splashing body{background:#007aff;overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区域不露白 */
+html.splashing:not(.sp-rev),html.splashing:not(.sp-rev) body{background:#007aff}
+html.splashing{overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区域不露白 */
 .splashing .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#007aff;color:#fff;cursor:pointer;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:sp-fade .4s ease-in 2.2s forwards;-webkit-tap-highlight-color:transparent}
-.splash.out{animation:sp-fade .25s ease-in forwards}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+/* 转场：开场内容放大淡出、蓝底淡掉，同时首页从略小、略低的位置浮上来（.top 只做透明度，避免 transform 影响里面固定的标签栏） */
+.sp-rev .splash{animation:sp-fade .5s ease .05s forwards}
+.sp-rev .sp-in{animation:sp-zoom .45s cubic-bezier(.4,0,1,1) forwards}
+.sp-rev .top{animation:app-fade .5s ease-out .1s both}
+.sp-rev #app{animation:app-in .6s cubic-bezier(.2,.8,.2,1) .1s both}
+@keyframes sp-zoom{to{opacity:0;transform:scale(1.15)}}
+@keyframes app-fade{from{opacity:0}}
+@keyframes app-in{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .sp-in{display:flex;flex-direction:column;align-items:center;gap:18px;--oni:96px;--big:48px}
 @media (min-width:744px){.sp-in{--oni:116px;--big:58px;gap:22px}} /* iPad：约 1.2 倍 */
 @media (max-height:520px){.sp-in{flex-direction:row;gap:32px}} /* 手机横屏：上下放不下，改成左右排 */
@@ -454,15 +462,18 @@ html.splashing,html.splashing body{background:#007aff;overflow:hidden} /* 播放
   var root = document.documentElement, el = document.getElementById('splash');
   if (!root.classList.contains('splashing')) { el.remove(); return; }
   var done = false;
-  function end() {
-    if (done) return; done = true; root.classList.remove('splashing'); el.remove();
+  var leaving = false;
+  function end() { if (done) return; done = true; root.classList.remove('splashing', 'sp-rev'); el.remove(); }
+  function reveal() { // 开始转场：0.7 秒后彻底移除
+    if (leaving) return; leaving = true; root.classList.add('sp-rev');
     var m = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < m.length; i++) if (m[i].dataset.c) m[i].content = m[i].dataset.c;
+    setTimeout(end, 700);
   }
-  function skip() { if (done) return; el.classList.add('out'); setTimeout(end, 250); }
+  function skip() { reveal(); }
   el.addEventListener('click', skip);
   document.addEventListener('keydown', function k() { document.removeEventListener('keydown', k); skip(); });
-  setTimeout(end, 2600); // 印章 1.63 秒落定，停 0.6 秒再淡出
+  setTimeout(reveal, 2200); // 印章 1.63 秒落定，停 0.6 秒再转场
 })();
 </script>
 <header class="top"><div class="in"><div class="tl"><button class="back" id="tback" hidden><span>返回</span></button><h1 class="title" id="ttl">单词</h1></div><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
