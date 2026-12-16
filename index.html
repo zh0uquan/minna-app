@@ -4,10 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>大家的日语 初级Ⅰ 背单词</title>
+<!-- 主屏 Web App：图标、清单、状态栏（路径全部相对：站点在 /minna-app/ 下） -->
+<script>/* 清单只在 http(s) 下加载：file:// 直接打开时浏览器会报跨域错误 */ if (/^https?:$/.test(location.protocol)) { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.appendChild(m); }</script>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="大家的日语">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <style>
 /* 调色板 token：Apple 系统色（apple-design skill 的 assets/apple-style.css）。跟随系统浅色/深色；每个自定义色都有 浅色 / 深色 / 增强对比度 三种值（color.md › Best practices）。
    语义：--accent 系统蓝（焦点环、图形点缀）；--accent-fill 主按钮底色（白字 ≥4.5:1）；--accent-text 蓝色文字（≥4.5:1）；
-   --green/--red/--orange 系统绿/红/橙原值只用于图形，不衬白字：白字在 #34c759 上 2.2:1、#ff3b30 上 3.6:1。--bar 进度条：深色用系统绿；浅色系统绿对灰色轨道只有 1.75:1，改用加深的 #248a3d（3.5:1）。
+   --green/--red/--orange 系统绿/红/橙原值只用于图形，不衬白字：白字在 #34c759 上 2.2:1、#ff3b30 上 3.6:1。绿色只表示“答对/正确”。
+   v13 配色：每个标签一种色调（--tint-*）：单词 = 系统蓝，假名 = 系统粉（樱花）；用在当前标签图标、主按钮、进度条、级别圆点、已掌握。--bar 单词进度条蓝（对灰色轨道 ≥3:1）。
+   --pink 图形 / --pink-fill 衬白字（≥4.5:1）/ --pink-text 粉色文字（≥4.5:1）/ --pink-bg 浅粉底。--chip-* 每课图标底色（白色线条 ≥4.5:1，iOS 设置式循环；--chip-off 未解锁灰）。--oni-* 饭团君（深色模式米饭降亮，dark-mode.md › Soften the color of white backgrounds）。
    --glass-bg 0.94/0.9：滚动内容不再透出来；--bar-label-2 是栏里的次要文字，即使正下方是黑色字形也 ≥4.5:1（浅色 5.1:1）。
    --ok-fill/--ng-fill 是加深的绿/红，专门衬白字；--ok-text/--ng-text/--warn-text 是放在浅色底或 *-bg 着色底上的彩色文字。所有文字对比度见 selfcheck 报告的对比度表。 */
 :root{color-scheme:light dark;
@@ -18,39 +30,53 @@
   --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
   --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
   --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
-  --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#248a3d;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
+  --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#0071ec;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
   --ink:#000;--guide:rgba(60,60,67,.3);
+  --pink:#ff2d55;--pink-fill:#d1144a;--pink-text:#c2103f;--pink-bg:rgba(255,45,85,.11);
+  --chip-indigo:#5856d6;--chip-teal:#007a8f;--chip-green:#1f7a37;--chip-orange:#b85000;--chip-purple:#9a3fc9;--chip-off:#6c6c70;
+  --oni-rice:#ffffff;--oni-line:#3a3a3c;--oni-nori:#24302a;--oni-blush:#ff8fa3;--oni-zz:#6c6c70;
   --r-sm:10px;--r-md:14px;--r-lg:22px;
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --font-ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
-  --dur:.25s}
+  --dur:.22s}
+:root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint)}
+body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg)}
 @media (prefers-color-scheme:dark){:root{
   --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
   --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
   --accent:#0a84ff;--accent-fill:#0974df;--accent-text:#3f9eff;
-  --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:var(--green);
+  --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:#3f9eff;
   --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
   --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
   --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
   --glass-bg:rgba(28,28,30,.9);--bar-label-2:var(--label-2);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
-  --ink:#fff;--guide:rgba(235,235,245,.3)}}
+  --ink:#fff;--guide:rgba(235,235,245,.3);
+  --pink:#ff375f;--pink-fill:#c81e4a;--pink-text:#ff6b8a;--pink-bg:rgba(255,55,95,.24);
+  --chip-indigo:#5e5ce6;--chip-teal:#007a8f;--chip-green:#1f7a37;--chip-orange:#b85000;--chip-purple:#9a3fc9;--chip-off:#636366;
+  --oni-rice:#e5e5ea;--oni-line:#e5e5ea;--oni-nori:#24302a;--oni-blush:#ff8fa3;--oni-zz:#98989d}}
 /* 增强对比度（系统“增强对比度”/ prefers-contrast:more）：文字目标 ≥7:1，图形更深/更亮 */
 @media (prefers-contrast:more){:root{
   --label-2:rgba(60,60,67,.9);--separator:rgba(60,60,67,.7);--placeholder:rgba(60,60,67,.9);
   --accent:#0040dd;--accent-fill:#0040dd;--accent-text:#0034b8;
-  --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#145c29;
+  --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#0040dd;
   --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
   --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
   --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
-  --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55)}}
+  --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55);
+  --pink:#d30f45;--pink-fill:#a8072f;--pink-text:#9c0b33;--pink-bg:rgba(211,15,69,.16);
+  --chip-indigo:#3634a3;--chip-teal:#006b7d;--chip-green:#1a6b2f;--chip-orange:#a33f00;--chip-purple:#8944ab;--chip-off:#545458;
+  --oni-rice:#ffffff;--oni-line:#000000;--oni-nori:#000000;--oni-blush:#ff5c7a;--oni-zz:#3a3a3c}}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{
   --label-2:rgba(235,235,245,.85);--separator:rgba(235,235,245,.5);--placeholder:rgba(235,235,245,.85);
   --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
-  --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:var(--green);
+  --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:#a6d1ff;
   --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
   --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
   --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
-  --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55)}}
+  --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55);
+  --pink:#ff6482;--pink-fill:#a3123a;--pink-text:#ffb3c3;--pink-bg:rgba(255,100,130,.22);
+  --chip-indigo:#3634a3;--chip-teal:#006b7d;--chip-green:#1a6b2f;--chip-orange:#a33f00;--chip-purple:#8944ab;--chip-off:#545458;
+  --oni-rice:#f2f2f7;--oni-line:#f2f2f7;--oni-nori:#000000;--oni-blush:#ff5c7a;--oni-zz:#d1d1d6}}
 /* 备选：曾经的低饱和配色（深蓝 #3d5a80/#8fa9cc、绿 #2f6f55、红 #a2463c）见 index.v2-kana.html；换回只需替换上面四个 :root 块。 */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;font-size:100%}
@@ -71,6 +97,7 @@ svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-
 .tabbar button{flex:1;max-width:220px;flex-direction:column;gap:2px;min-height:50px;padding:6px 4px 4px;background:none;border-radius:var(--r-sm);color:var(--bar-label-2);font-size:.6875rem;font-weight:600}
 .tabbar svg.i{width:24px;height:24px}
 .tabbar [aria-current="page"]{color:var(--accent-text)}
+.tabbar [data-tab="kana"][aria-current="page"]{color:var(--pink-text)}
 .tabbar [aria-current="page"] svg.i{fill:currentColor}
 body.in-session .tabbar{display:none}
 @media (max-width:743.98px){.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
@@ -81,7 +108,8 @@ body.in-session .tabbar{display:none}
   .tabbar::before{display:none}
   .tabbar button{flex-direction:row;gap:6px;min-height:44px;padding:4px 20px;border-radius:999px;font-size:.9375rem;color:var(--label)}
   .tabbar svg.i{width:20px;height:20px}
-  .tabbar [aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .tabbar [aria-current="page"],.tabbar [data-tab="kana"][aria-current="page"]{background:var(--seg-sel);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .tabbar [aria-current="page"] svg.i{color:var(--accent-text)}.tabbar [data-tab="kana"][aria-current="page"] svg.i{color:var(--pink-text)}
   body.in-session .tabbar{display:flex;visibility:hidden} /* 保留占位，工具栏布局不跳动 */
 }
 .top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;justify-content:space-between}
@@ -91,7 +119,7 @@ body.in-session .tabbar{display:none}
 body.sub .stats{display:none} /* 子页面（词表、设置…）只留返回和标题 */
 /* 工具栏左侧：返回 + 页面标题（词表页的标题是课次弹出菜单） */
 .tl{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto}
-.back{min-height:44px;min-width:44px;padding:0 8px 0 0;margin-left:-6px;background:none;color:var(--accent-text);font-weight:400;gap:0}
+.back{min-height:44px;min-width:44px;padding:0 8px 0 0;margin-left:-6px;background:none;color:var(--tint-text);font-weight:400;gap:0}
 .back svg.i{width:28px;height:28px;stroke-width:2.4}
 .back[hidden]{display:none}
 .tselw{position:relative;display:inline-flex;align-items:center}
@@ -105,12 +133,12 @@ h2{font-size:1.375rem;font-weight:700;margin:24px 0 6px;letter-spacing:-.01em}
 .warn{background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-sm);padding:10px 14px;font-size:.9375rem;margin:12px 0}
 
 /* 按钮：默认灰色填充，主按钮深蓝；点按缩放反馈；触控板悬停 */
-button{font:inherit;font-weight:600;min-height:50px;min-width:44px;border:0;border-radius:var(--r-md);background:var(--fill-2);color:var(--accent-text);padding:10px 18px;cursor:pointer;touch-action:manipulation;
+button{font:inherit;font-weight:600;min-height:50px;min-width:44px;border:0;border-radius:var(--r-md);background:var(--fill-2);color:var(--tint-text);padding:10px 18px;cursor:pointer;touch-action:manipulation;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease-out,background-color .12s}
 button:active:not(:disabled){transform:scale(.97)}
 @media (hover:hover){button:hover:not(:disabled){filter:brightness(.96)}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-button.pri{background:var(--accent-fill);color:var(--on-accent)}
+button.pri{background:var(--tint-fill);color:var(--on-accent)}
 button.ok{background:var(--ok-fill);color:var(--on-accent)}
 button.ng{background:var(--ng-fill);color:var(--on-accent)}
 button.link{min-height:44px;background:none;font-weight:400;padding:6px 4px;margin-top:4px}
@@ -134,6 +162,7 @@ button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
 .les{display:block;width:100%;text-align:left;background:var(--bg-cell);color:var(--label);font-weight:400;padding:14px 16px;min-height:0}
 .les.locked .lh b{color:var(--label-2)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lh>b{flex:1;min-width:0}
 .lh b{font-size:1.0625rem}
 .lock{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;color:var(--label-2)}
 .ls{font-size:.8125rem;color:var(--label-2);margin-top:8px;font-variant-numeric:tabular-nums}
@@ -170,9 +199,9 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .note{color:var(--label-2);font-size:.6em}
 .big{font-size:clamp(2.25rem,6vw,4rem);text-align:center;margin:24px 0 12px;word-break:break-word}
 .big.zh{font-size:clamp(1.75rem,4.4vw,2.75rem);font-weight:600}
-.ans{text-align:center;font-size:clamp(1.75rem,4.4vw,2.75rem);margin:12px 0 4px;padding-top:20px;border-top:.5px solid var(--separator);word-break:break-word;animation:rise var(--dur) ease-out}
+.ans{text-align:center;font-size:clamp(1.75rem,4.4vw,2.75rem);margin:12px 0 4px;padding-top:20px;border-top:.5px solid var(--separator);word-break:break-word;animation:rise var(--dur) cubic-bezier(.32,.72,0,1)}
 .ans.zh{font-weight:600}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 .hint{text-align:center;color:var(--label-2);font-size:.9375rem;margin:4px 0}
 .center{text-align:center;margin-top:12px}
 .say{min-width:96px}
@@ -182,7 +211,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;min-width:52px;padding:4px 12px;font-size:.9375rem;font-weight:500;color:var(--label)}
-.chips button[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-accent)}
+.chips button[aria-pressed="true"]{background:var(--tint-fill);color:var(--on-accent)}
 /* 词表行（lists-and-tables.md › Content：行不要过高）：写法和意思能并排就并排，放不下时意思换到第二行；点整行也发音 */
 .list{margin-top:4px}
 .list .it{display:flex;gap:8px;align-items:center;border-bottom:.5px solid var(--separator);padding:5px 0;cursor:pointer}
@@ -192,9 +221,9 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
 .list .lv{display:flex;align-items:center;gap:3px;flex:none}
 .list .lv i{width:6px;height:6px;border-radius:50%;background:var(--fill)}
-.list .lv i.on{background:var(--accent)}
+.list .lv i.on{background:var(--tint-text)}
 .list .say{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
-.list .say.ic{width:44px;padding:0;background:none;color:var(--accent-text)}
+.list .say.ic{width:44px;padding:0;background:none;color:var(--tint-text)}
 .list .say.ic svg.i{width:22px;height:22px}
 @media (min-width:744px){.list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
 .card>.list .it:last-child,.sheet .list .it:last-child{border-bottom:0}
@@ -211,7 +240,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .opt:disabled{cursor:default}
 input[type=text]{font:inherit;font-family:var(--font-ja);font-size:1.75rem;text-align:center;width:100%;min-height:60px;border:0;border-radius:var(--r-md);padding:8px 14px;margin-top:6px;background:var(--fill-2);color:var(--label)}
 label.muted{display:block;text-align:center}
-.badge{font-size:.75rem;font-weight:600;color:var(--ok-text);background:var(--ok-bg);border-radius:999px;padding:1px 8px;margin-left:6px}
+.badge{font-size:.75rem;font-weight:600;color:var(--tint-text);background:var(--tint-bg);border-radius:999px;padding:1px 8px;margin-left:6px}
 /* 假名：分段控件、五十音图、详情卡、开关 */
 h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .seg{display:flex;gap:2px;padding:2px;margin:12px 0 0;background:var(--fill-2);border-radius:10px}
@@ -223,7 +252,7 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kgroup+.kgroup{margin-top:18px}
 .kgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:.8125rem;color:var(--label-2);margin:0 2px 6px;font-variant-numeric:tabular-nums}
 .kgh b{font-size:.9375rem;color:var(--label);font-weight:600;margin-right:4px}
-.kgh .y{color:var(--ok-text)}
+.kgh .y{color:var(--tint-text)}
 .kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px}
 .kgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:400px}
 .kc{position:relative;flex-direction:column;gap:0;min-height:68px;min-width:0;padding:6px 2px;font-weight:400;color:var(--label);border-radius:12px}
@@ -231,9 +260,9 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
 .kc .dots{display:flex;gap:3px;margin-top:4px}
 .kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
-.kc .dots i.on{background:var(--accent)}
-.kc.t2{background:var(--ktint)}
-.kc.m{background:var(--accent-fill);color:var(--on-accent)}
+.kc .dots i.on{background:var(--tint-text)}
+.kc.t2{background:var(--tint-bg)}
+.kc.m{background:var(--tint-fill);color:var(--on-accent)}
 .kc.m .ro{color:var(--on-accent)}
 .kc.m .dots i{background:var(--on-accent)}
 .kc.locked .k{color:var(--label-2)}
@@ -248,7 +277,9 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .sw{position:relative;flex:none;width:64px;min-width:64px;min-height:44px;padding:0;background:none}
 .sw::before{content:"";position:absolute;right:0;top:6.5px;width:51px;height:31px;border-radius:16px;background:var(--fill);transition:background-color .2s}
 .sw::after{content:"";position:absolute;right:22px;top:8.5px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
-.sw[aria-checked="true"]::before{background:var(--accent-fill)}
+.sw[aria-checked="true"]::before{background:var(--tint-fill)}
+@media (prefers-contrast:more){.sw[aria-checked="true"]::before{box-shadow:inset 0 0 0 2px var(--tint)}} /* 深色增强对比度：深粉轨道对黑底不足 3:1，加一圈亮粉描边 */
+.kc.t2 .ro{color:var(--bar-label-2)} /* 浅粉底上的罗马音：--label-2 只有 4.48:1 */
 .sw[aria-checked="true"]::after{transform:translateX(20px)}
 dialog.sheet{border:0;padding:0;width:100%;max-width:none;max-height:88vh;margin:auto 0 0;overflow:auto;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg) var(--r-lg) 0 0;padding-bottom:env(safe-area-inset-bottom)}
 dialog.sheet[open]{animation:sheetup .35s cubic-bezier(.32,.72,0,1)}
@@ -270,7 +301,7 @@ dialog.sheet{transition:transform .2s ease-out}
 
 /* 工具栏右侧：一行统计 + 设置按钮，和标题同一行（文字放大放不下时整组换到下一行） */
 .tr{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-left:auto}
-.gear{min-height:44px;min-width:44px;padding:0;background:none;color:var(--accent-text);border-radius:50%}
+.gear{min-height:44px;min-width:44px;padding:0;background:none;color:var(--tint-text);border-radius:50%}
 .gear svg.i{width:24px;height:24px}
 body.in-session .gear,body.no-gear .gear{visibility:hidden}
 .lessons>.row{margin:24px 0 6px}.lessons>.row h2{margin:0}
@@ -280,7 +311,7 @@ body.in-session .gear,body.no-gear .gear{visibility:hidden}
 .furi-box .tap{cursor:pointer}
 .furi-box[data-open="false"] .rt{opacity:0;visibility:hidden}
 .furi-row{display:block;margin-top:6px}
-.furi-tog{font-size:.9375rem;font-weight:500;min-height:36px;padding:4px 14px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);gap:6px;position:relative}
+.furi-tog{font-size:.9375rem;font-weight:500;min-height:36px;padding:4px 14px;border-radius:999px;background:var(--fill-2);color:var(--tint-text);gap:6px;position:relative}
 .furi-tog::before{content:"";position:absolute;inset:-4px 0}
 .furi-tog svg.i{width:1.1em;height:1.1em}
 .furi-box[data-open="true"] .furi-tog{color:var(--label-2)}
@@ -318,19 +349,48 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .set .cell{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;min-height:44px;padding:10px 16px;font-size:1.0625rem;position:relative}
 .set .cell~.cell{border-top:.5px solid var(--separator)} /* 绝对定位的 0.5px 伪元素在 3 倍屏上会被吞掉，直接用边框 */
 .set .cell .val{color:var(--label-2);text-align:right;margin-left:auto}
-.set button.cell{width:100%;border-radius:0;background:var(--bg-cell);justify-content:flex-start;font-weight:400;color:var(--accent-text)}
+.set button.cell{width:100%;border-radius:0;background:var(--bg-cell);justify-content:flex-start;font-weight:400;color:var(--tint-text)}
 .set button.cell.danger{color:var(--ng-text)}
 .set button.cell:active:not(:disabled){transform:none;background:var(--fill-2)}
 .set .cell select{font:inherit;border:0;background:none;color:var(--label-2);text-align:right;max-width:60%;min-height:24px}
 .set .cell input{font:inherit;flex:1;min-width:8em;min-height:24px;border:0;padding:0;background:none;color:var(--label);text-align:right}
 .set .cell input::placeholder{color:var(--placeholder);opacity:1}
 .set .gf{font-size:.8125rem;color:var(--label-2);margin:6px 16px 0}
-.set a{color:var(--accent-text)}
+.set a{color:var(--tint-text)}
 .sync-st{font-size:.9375rem;margin:14px 0 0}
 .set .sync-st{margin:0;font-size:inherit}
 .set .sync-st.bad{color:var(--ng-text)}
 .sync-mini{margin:10px 0 0}
 .sync-mini .link{display:flex;padding:6px 0}
+/* 每课小图标：iOS 设置式圆角方块（白色线条 ≥4.5:1），未解锁为灰色 */
+.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:#fff;background:var(--chip-off)}
+.chip svg.i{width:18px;height:18px;vertical-align:0}
+.c-blue{background:var(--accent-fill)}.c-indigo{background:var(--chip-indigo)}.c-teal{background:var(--chip-teal)}.c-green{background:var(--chip-green)}
+.c-orange{background:var(--chip-orange)}.c-pink{background:var(--pink-fill)}.c-purple{background:var(--chip-purple)}
+.tl .chip{margin:0 8px 0 2px}
+#ttl:has(.chip){display:flex;align-items:center;overflow:visible}
+/* 饭团君：只出现在 今日完成 / 空状态 / 本次结束；aria-hidden，意思写在文字里 */
+.oni{width:80px;height:80px;flex:none;overflow:visible}
+.oni .rice{fill:var(--oni-rice);stroke:var(--oni-line);stroke-width:3;stroke-linejoin:round}
+.oni .nori,.oni .ink{fill:var(--oni-nori)}
+.oni .line,.oni .zz{fill:none;stroke:var(--oni-nori);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.oni .zz{stroke:var(--oni-zz);stroke-width:2.5}
+.oni .blush{fill:var(--oni-blush);opacity:.75}
+.oni-c{display:flex;justify-content:center;margin:4px 0 8px}
+.done{display:flex;align-items:center;gap:14px}.done .oni{width:72px;height:72px}.done p{margin:0}
+.empty{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.empty .oni{width:72px;height:72px}.empty p{margin:0}.empty p+p{margin-top:2px}
+/* 小动画：都只播一次，减弱动态效果时全部关闭（accessibility.md › Cognitive） */
+.oni.hop{animation:hop .55s cubic-bezier(.32,.72,0,1) .15s 1}
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-12px)}70%{transform:translateY(1px)}}
+svg.ck{width:1.1em;height:1.1em;stroke-width:2.6;vertical-align:-.18em}
+svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
+@keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.session .stage{position:relative}
+.prev-ok{position:absolute;top:4px;left:50%;transform:translateX(-50%);display:flex;font-size:1.75rem;color:var(--ok-text);pointer-events:none;animation:fadeout .4s ease-in 1s forwards} /* 浮在题目上方，不挤动版面 */
+@keyframes fadeout{to{opacity:0}}
+.kc .sakura{position:absolute;top:3px;left:3px;width:16px;height:16px;fill:var(--on-accent);opacity:0;animation:bloom 1.4s cubic-bezier(.32,.72,0,1) .2s 1}
+@keyframes bloom{0%{opacity:0;transform:scale(.2) rotate(-40deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1990,6 +2050,61 @@ const KanaCore = (() => {
 })();
 </script>
 
+<!-- 美术资源（无 DOM），selfcheck.mjs 抽出测试 -->
+<script id="art">
+// 美术资源（无 DOM）：饭团君吉祥物 + 25 课小图标。selfcheck.mjs 抽出测试
+const Art = (() => {
+  'use strict';
+  // 每课图标：Feather 同款线条（24×24，描边 2，圆头圆角；书/价签/时钟/礼物/音乐/信/地图/房子/卡/对话/话筒取自 Feather，衣服取自 Lucide，均为 MIT/ISC），主题取自本课单词
+  const LESSON = {
+    1: ['名牌', '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5V3h6v2"/><circle cx="9" cy="11.5" r="2"/><path d="M6 16.5c.6-1.4 1.7-2 3-2s2.4.6 3 2"/><path d="M14.5 11h3.5M14.5 15h3.5"/>'],
+    2: ['书', '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'],
+    3: ['价签', '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>'],
+    4: ['时钟', '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'],
+    5: ['电车', '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8.5 21l1.5-4M15.5 21L14 17"/>'],
+    6: ['米饭', '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M12.5 9.5l8-6.5M9.5 9.5l7-7.5"/>'],
+    7: ['礼物', '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
+    8: ['富士山', '<path d="M2 20l6.5-11h7L22 20z"/><path d="M8.5 9l2 2.5 1.5-1.5 1.5 1.5 2-2.5"/>'],
+    9: ['音乐', '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+    10: ['猫', '<path d="M5 21V8l1-5 4 3h4l4-3 1 5v13z"/><path d="M9.5 12h.01M14.5 12h.01"/><path d="M10.5 15.5l1.5 1 1.5-1"/>'],
+    11: ['航空信', '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'],
+    12: ['天气', '<path d="M8 2.5v1.5M2.5 8H4M3.9 3.9L5 5M12.1 3.9L11 5"/><path d="M4.6 11.2A4 4 0 1 1 11.6 6.8"/><path d="M17.5 21H9a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 20.5 14a3.5 3.5 0 0 1-3 7z"/>'],
+    13: ['游泳', '<path d="M2 7c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 13c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>'],
+    14: ['地图', '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>'],
+    15: ['住处', '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'],
+    16: ['银行卡', '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/><path d="M5 15h4"/>'],
+    17: ['药', '<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>'],
+    18: ['钢琴', '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 20v-6M12 20v-6M16 20v-6"/><path d="M6.5 4v10h3V4M14.5 4v10h3V4"/>'],
+    19: ['干杯', '<path d="M5 6h10v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M5 10h10"/><path d="M7 3v.01M10 2v.01M13 3v.01"/>'],
+    20: ['聊天', '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'],
+    21: ['演讲', '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'],
+    22: ['衣服', '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'],
+    23: ['红绿灯', '<rect x="8" y="2" width="8" height="20" rx="4"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/>'],
+    24: ['便当', '<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M12 6v14M12 13h10"/><circle cx="7" cy="13" r="1.5"/>'],
+    25: ['毕业', '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>']
+  };
+  // 图标底色依课次循环（iOS 设置的做法）：蓝、靛、青、绿、橙、粉、紫
+  const CHIPS = ['blue', 'indigo', 'teal', 'green', 'orange', 'pink', 'purple'];
+  const chipColor = L => CHIPS[(L - 1) % CHIPS.length];
+  const glyph = L => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + LESSON[L][1] + '</svg>';
+  // 圆角方块底色 + 白色线条；locked = 灰色（颜色只表示“已解锁”）
+  const chip = (L, locked) => (LESSON[L] ? '<span class="chip ' + (locked ? 'c-off' : 'c-' + chipColor(L)) + '" aria-hidden="true">' + glyph(L) + '</span>' : '');
+
+  // 饭团君：同一个 SVG，换眼睛和嘴巴得到三种表情。纯装饰（aria-hidden），意思由旁边的文字表达
+  const FACE = {
+    smile: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>',
+    cheer: '<path class="line" d="M33.5 48q4.5-6 9 0M53.5 48q4.5-6 9 0"/><path class="ink" d="M42.5 53h11q-1 7-5.5 7t-5.5-7z"/>',
+    sleepy: '<path class="line" d="M34 48q4 3 8 0M54 48q4 3 8 0"/><circle class="ink" cx="48" cy="56" r="2.2"/><path class="zz" d="M70 14h7l-7 8h7M80 4h5l-5 6h5"/>'
+  };
+  const RICE = 'M48 10c5 0 8.6 2.7 11.4 7.4l26 44.8c5.4 9.4-.6 21.8-11.8 21.8H22.4c-11.2 0-17.2-12.4-11.8-21.8l26-44.8C39.4 12.7 43 10 48 10z';
+  const oniInner = mood => '<path class="rice" d="' + RICE + '"/><ellipse class="blush" cx="30" cy="56" rx="5.5" ry="3.2"/><ellipse class="blush" cx="66" cy="56" rx="5.5" ry="3.2"/>' +
+    '<path class="nori" d="M35 64h26v20H35z"/>' + (FACE[mood] || FACE.smile);
+  const oni = (mood, cls) => '<svg class="oni' + (cls ? ' ' + cls : '') + '" viewBox="0 0 96 96" aria-hidden="true">' + oniInner(mood) + '</svg>';
+
+  return { LESSON, CHIPS, chipColor, glyph, chip, FACE, oni, oniInner };
+})();
+</script>
+
 <script id="ui">
 (() => {
   'use strict';
@@ -2238,6 +2353,9 @@ const KanaCore = (() => {
   const icon = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>';
   const sayBtn = w => '<button class="say" data-act="say" data-id="' + esc(w.id) + '" aria-label="朗读 ' + esc(w.reading) + '">' + icon('say') + '朗读</button>';
   const kbd = s => '<div class="kbd">键盘：' + s + '</div>';
+  // 答对：对勾 0.4 秒画出来；闪卡自评“答对”后，下一张卡顶部画一个对勾再淡出（纯装饰，减弱动态效果时不显示）
+  const okMark = '<svg class="i ck" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const prevOk = () => (S && S.prevOk ? '<span class="prev-ok" aria-hidden="true">' + okMark + '</span>' : '');
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别（日→中）；没学过的不显示；详细的两个方向写在读屏文字里
   const lvDots = c => {
@@ -2279,6 +2397,7 @@ const KanaCore = (() => {
     view = '';
     app.innerHTML = html;
     document.body.classList.toggle('in-session', !!S);
+    document.body.classList.toggle('tab-kana', tab === 'kana'); // 标签色调：单词蓝 / 假名粉
     document.body.classList.toggle('sub', !!bar.back);
     document.body.classList.toggle('no-gear', bar.gear === false);
     document.getElementById('ttl').innerHTML = bar.titleHTML || esc(bar.title || TAB_TITLE[tab]);
@@ -2294,22 +2413,22 @@ const KanaCore = (() => {
     S = null; views.vocab = home;
     const t = today(), u = unlocked(), uSet = new Set(u);
     // 待复习数和新词数已在工具栏里，卡片标题只说完成没有
-    const task = Core.taskDone(words, state, t) ? '今日任务：已完成 ✓' : '今日任务：未完成';
+    const task = Core.taskDone(words, state, t) ? doneHTML('今日任务：已完成', '明天再来，或用下面的方式复习。') : '<p class="task">今日任务：未完成</p>';
     const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
       const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
       return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '">' +
-        '<div class="lh"><b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
+        '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i><s></s></div>' +
         '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
     };
     const fold = Core.lockedFold(lessons, u);
     const rows = lessons.filter(L => uSet.has(L)).map(card).join('') +
-      (fold ? '<button class="les fold" data-act="lfold" aria-expanded="' + lockedOpen + '" aria-controls="lk-more">' + icon('lock') + '<span class="ft">' + fold.label + '</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevR + '</svg></button>' : '');
+      (fold ? '<button class="les fold" data-act="lfold" aria-expanded="' + lockedOpen + '" aria-controls="lk-more">' + Art.chip(fold.from, true) + '<span class="ft">' + fold.label + '</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevR + '</svg></button>' : '');
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card"><p class="task">' + task + '</p>' +
+      '<div class="card">' + task +
       '<div class="btns"><button class="pri go" data-act="flash">开始今日学习（闪卡）</button></div>' +
       '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
       '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
@@ -2334,14 +2453,14 @@ const KanaCore = (() => {
     return Core.showHint(h[k]);
   }
   function startSession(mode, queue, practice) {
-    S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, hint: mode === 'flash' || state.prefs.spellSelf ? hintTick('recall') : false }; // 输入假名的拼写会话不显示这条提示，不计数
+    S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, wasDone: Core.taskDone(words, state, today()), hint: mode === 'flash' || state.prefs.spellSelf ? hintTick('recall') : false }; // 输入假名的拼写会话不显示这条提示，不计数
     render();
   }
   function startFlash() {
     const t = today();
     const due = shuffle(Core.dueCards(words, state.cards, t));
     const fresh = Core.pickNew(words, state.cards, unlocked(), state.newLog, t).map(w => ({ w, dir: 'jazh', isNew: true }));
-    if (!due.length && !fresh.length) return notice('今天没有到期的词，新词额度也已用完（或下一课尚未解锁）。明天再来。');
+    if (!due.length && !fresh.length) return notice('今天没有到期的词，新词额度也已用完（或下一课尚未解锁）。明天再来。', 'home', 'sleepy');
     startSession('flash', due.concat(fresh), false);
   }
   function startSpell() {
@@ -2349,10 +2468,13 @@ const KanaCore = (() => {
     if (due.length) return startSession('spell', due, false);
     const learned = words.filter(w => state.cards[w.id] && state.cards[w.id].jazh);
     if (!learned.length) return notice('还没有学过的词。先用“开始今日学习”学新词。');
-    show('<div class="card"><p>今天没有到期的中→日词。</p><p class="muted">可以练习已学过的词（随机 10 个，不计入进度）。</p>' +
+    show('<div class="card">' + emptyHTML('sleepy', '<p>今天没有到期的中→日词。</p><p class="muted">可以练习已学过的词（随机 10 个，不计入进度）。</p>') +
       '<div class="btns"><button class="pri" data-act="spellPractice">练习已学词</button><button data-act="home">返回</button></div></div>');
   }
-  function notice(msg, back) { show('<div class="card"><p>' + esc(msg) + '</p><div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
+  // 饭团君只出现在：今日完成、空状态、本次结束（不做积分/连胜/徽章）
+  const doneHTML = (title, sub) => '<div class="done">' + Art.oni('cheer') + '<div><p class="task">' + title + '</p><p class="muted">' + sub + '</p></div></div>';
+  const emptyHTML = (mood, html) => '<div class="empty">' + Art.oni(mood) + '<div>' + html + '</div></div>';
+  function notice(msg, back, mood) { show('<div class="card">' + emptyHTML(mood || 'smile', '<p>' + esc(msg) + '</p>') + '<div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
 
   function cardMeta() {
     const c = S.queue[S.i], st = state.cards[c.w.id] && state.cards[c.w.id][c.dir];
@@ -2371,7 +2493,7 @@ const KanaCore = (() => {
     const hideRd = c.dir === 'jazh' && !S.revealed && w.reading !== w.base;
     const prompt = c.dir === 'jazh' ? '<div class="big">' + wordHTML(w, hideRd) + '</div>' : '<div class="big zh">' + esc(w.meaning) + '</div>' + hint(w);
     const answer = c.dir === 'jazh' ? '<div class="ans zh">' + esc(w.meaning) + '</div>' : '<div class="ans">' + wordHTML(w) + '</div>';
-    show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prompt +
+    show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prevOk() + prompt +
       (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w)
         : S.hint ? '<p class="hint">先在心里回忆答案，再看答案</p>' : '') + '</div>' +
       (S.revealed
@@ -2387,7 +2509,7 @@ const KanaCore = (() => {
         '<input type="text" id="sp" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
         '<div class="btns two"><button type="button" data-act="giveUp">不会</button><button class="pri" type="submit">提交</button></div></form>';
     } else {
-      body = '<div class="res ' + (r.ok ? 'y">✓ 正确' : 'n">✗ 不对') + '</div>' + (r.ok ? '' : '<div class="hint">你的答案：' + esc(r.val || '（空）') + '</div>') +
+      body = '<div class="res ' + (r.ok ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '</div>' + (r.ok ? '' : '<div class="hint">你的答案：' + esc(r.val || '（空）') + '</div>') +
         '<div class="ans">' + wordHTML(w) + '</div><div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w) +
         '<div class="btns"><button class="pri go" data-act="next">下一个</button></div>' + kbd('<kbd>回车</kbd> 下一个 · <kbd>R</kbd> 朗读');
     }
@@ -2415,13 +2537,15 @@ const KanaCore = (() => {
     }
     summary();
   }
+  // 本次结束：饭团君在左；这次学习刚好完成了今日任务时，它跳一下（只一次）
+  const sumHead = (s, done) => '<div class="done">' + Art.oni(done ? 'cheer' : 'smile', done && s.wasDone === false ? 'hop' : '') + '<h2 style="margin:0">本次结束</h2></div>';
   function summary() {
     const s = S;
     S = null;
     scheduleSync(300); // 每次学习结束推送
     if (s.mode === 'kana') return kSummary(s);
     const done = Core.taskDone(words, state, today());
-    show('<div class="card"><h2>本次结束</h2>' +
+    show('<div class="card">' + sumHead(s, done) +
       (s.mode === 'listen'
         ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + '（不计进度）</p>'
         : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
@@ -2458,7 +2582,7 @@ const KanaCore = (() => {
       '<div class="center" style="margin:20px 0 4px"><button class="pri go" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '播放 / 再听一遍</button></div>' +
       (noJaVoice() ? '<div class="hint">提示：' + esc(q.w.meaning) + '</div>' : '') +
       '<div class="opts">' + opts + '</div>' +
-      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div class="res ' + (q.opts[p] === q.w ? 'y">✓ 正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
+      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div class="res ' + (q.opts[p] === q.w ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
       '</div></div>');
   }
 
@@ -2476,9 +2600,9 @@ const KanaCore = (() => {
     const sel = '<span class="tselw"><select class="tsel" id="lessonsel" aria-label="选择课次">' +
       lessons.map(x => '<option value="' + x + '"' + (x === L ? ' selected' : '') + '>第 ' + x + ' 课' + (uSet.has(x) ? '' : '（未解锁）') + '</option>').join('') +
       '</select><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevD + '</svg></span>';
-    show('<div class="card lst"><div class="row"><p class="muted" style="margin:0">只供预习，不计进度。' + (uSet.has(L) ? '' : '本课尚未解锁。') + '点一行听发音。</p>' +
+    show('<div class="card lst">' + (uSet.has(L) ? '' : emptyHTML('sleepy', '<p>本课还没解锁</p><p class="muted">完成上一课 80% 后解锁。可以先预习：点一行听发音，不计进度。</p>')) + '<div class="row"><p class="muted" style="margin:0">' + (uSet.has(L) ? '只供预习，不计进度。点一行听发音。' : '') + '</p>' +
       '<button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button></div>' +
-      '<div class="list">' + items + '</div></div>', { titleHTML: sel, back: 'home' });
+      '<div class="list">' + items + '</div></div>', { titleHTML: Art.chip(L, !uSet.has(L)) + sel, back: 'home' });
   }
 
 
@@ -2490,7 +2614,7 @@ const KanaCore = (() => {
       startSession('spell', shuffle(pool).slice(0, 10).map(w => ({ w, dir: 'zhja' })), true);
     },
     reveal: () => { S.revealed = true; render(); say(S.queue[S.i].w); },
-    grade: d => { record(d.ok === '1'); next(); cue(); },
+    grade: d => { const ok = d.ok === '1'; record(ok); S.prevOk = ok; next(); if (S) S.prevOk = false; cue(); },
     giveUp: () => { record(false); S.result = { ok: false, val: '' }; render(); say(S.queue[S.i].w); },
     next: () => next(),
     toggleSelf: () => { state.prefs.spellSelf = !state.prefs.spellSelf; save(); S.revealed = false; render(); },
@@ -2691,6 +2815,7 @@ const KanaCore = (() => {
       '<h3 class="gh">数据</h3><div class="group">' +
         '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button></div>' +
       '<p class="gf">' + (sync.token ? '已连接同步：重置会同时清空另一台设备。' : '没连接同步时，进度只存在本浏览器，清理浏览器数据就会丢失。') + '</p>' +
+      '<p class="gf">添加到主屏幕后，进度不会被 Safari 自动清理；主屏版和 Safari 版的进度分开保存，可用 Gist 同步。添加方法：在 Safari 里点“分享”›“添加到主屏幕”。</p>' +
       '<h3 class="gh">关于</h3><div class="group">' +
         '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
         '<div class="cell"><span>假名发音</span><span class="val">Microsoft Nanami 录音</span></div></div>' +
@@ -2834,14 +2959,14 @@ const KanaCore = (() => {
     const t = today(), u = kUnlocked();
     const ng = KanaCore.pickNewGroups(kana.cards, u, kana.groupLog, t), used = KanaCore.newGroupsUsed(kana.groupLog, t);
     if (!kseg) { const g = KG[ng.length ? ng[0] : u[u.length - 1]]; kseg = { script: g.script, kind: g.kind }; }
-    const task = KanaCore.taskDone(kana, t) ? '今日假名：已完成 ✓' : '今日假名：未完成'; // 数字在工具栏里
+    const taskDone = KanaCore.taskDone(kana, t); // 数字在工具栏里
     const nextLine = ng.length ? '下一组：' + ja(KG[ng[0]].label) + '（' + SCRIPT[KG[ng[0]].script] + KIND[KG[ng[0]].kind] + '）'
       : used >= GPD ? '今天的新组额度已用完，明天继续。'
       : u.length === KG.length ? '所有组都已开始学习。' : '下一组还未解锁：当前组 ≥80% 的假名认读到 2 级即可解锁。';
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card"><p class="task">' + task + '</p><p class="muted" style="margin:0">' + nextLine + '</p>' +
+      '<div class="card">' + (taskDone ? doneHTML('今日假名：已完成', nextLine) : '<p class="task">今日假名：未完成</p><p class="muted" style="margin:0">' + nextLine + '</p>') +
       '<div class="btns"><button class="pri go" data-act="kstart">开始今日假名</button></div>' +
       '<div class="modes btns"><button data-act="kdir" data-dir="read">' + icon('eye') + '认读闪卡</button><button data-act="kdir" data-dir="listen">' + icon('listen') + '听音选假名</button>' +
       '<button data-act="krules">' + icon('rules') + '规则卡</button></div></div></section>' +
@@ -2852,7 +2977,7 @@ const KanaCore = (() => {
       '<div class="sw-row" style="margin:0"><span id="romaji-l">罗马音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div></div>' +
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
-      '<footer>圆点数 = 认读与听音中较低的一级；浅蓝底 = 3~4 级，深蓝底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
+      '<footer>圆点数 = 认读与听音中较低的一级；浅粉底 = 3~4 级，深粉底 = 已掌握（听音到 5 级且最近一次答对）。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
@@ -2878,12 +3003,18 @@ const KanaCore = (() => {
         '<div class="kgrid' + (cols === 3 ? ' c3' : '') + '">' + rows.map(r => r.cells.map(it => (it ? cellHTML(it, locked) : '<span class="kgap" aria-hidden="true"></span>')).join('')).join('') + '</div></div>';
     }).join('') + '</div>';
   }
+  // 刚掌握的假名：格子里开一朵樱花再淡出（只一次；记录只在内存里，不存储、不同步）
+  let kMastered = null;
+  const SAKURA = '<svg class="sakura" viewBox="0 0 24 24" aria-hidden="true">' + [0, 72, 144, 216, 288].map(a => '<ellipse cx="12" cy="6.6" rx="3.4" ry="5.2" transform="rotate(' + a + ' 12 12)"/>').join('') + '</svg>';
   function cellHTML(it, locked) {
     const c = kana.cards[it.id], lv = KanaCore.level(c), m = KanaCore.isMastered(c);
+    if (!kMastered) kMastered = new Set(KanaCore.ITEMS.filter(o => KanaCore.isMastered(kana.cards[o.id])).map(o => o.id));
+    const bloom = m && !kMastered.has(it.id);
+    if (m) kMastered.add(it.id); else kMastered.delete(it.id);
     const lab = it.kana + '，' + it.romaji + '，' + (locked ? '未解锁，' : '') + '认读 ' + (c && c.read ? c.read.box + ' 级' : '未学') +
       '，听音 ' + (c && c.listen ? c.listen.box + ' 级' : '未学') + (m ? '，已掌握' : '');
     return '<button class="kc' + (m ? ' m' : lv >= 3 ? ' t2' : '') + (locked ? ' locked' : '') + '" data-act="kdetail" data-id="' + esc(it.id) + '" aria-label="' + esc(lab) + '">' +
-      (locked ? '<svg class="i lk" viewBox="0 0 24 24" aria-hidden="true">' + ICON.lock + '</svg>' : '') +
+      (locked ? '<svg class="i lk" viewBox="0 0 24 24" aria-hidden="true">' + ICON.lock + '</svg>' : '') + (bloom ? SAKURA : '') +
       '<span class="k" lang="ja">' + esc(it.kana) + '</span>' + (kana.prefs.romaji ? '<span class="ro">' + esc(it.romaji) + '</span>' : '') +
       '<span class="dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span></button>';
   }
@@ -2924,7 +3055,7 @@ const KanaCore = (() => {
 
   // ---------- 假名会话（复用 startSession 的骨架：record / next / 复测 / quit）----------
   function kSession(queue, practice, newGroup) {
-    S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup, hint: hintTick('kana') };
+    S = { mode: 'kana', queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, picked: null, newGroup, wasDone: KanaCore.taskDone(kana, today()), hint: hintTick('kana') };
     preloadKana(queue.map(c => c.w));
     render(); cue();
   }
@@ -2934,7 +3065,7 @@ const KanaCore = (() => {
     const t = today(), due = shuffle(KanaCore.dueCards(kana.cards, t));
     const g = KanaCore.pickNewGroups(kana.cards, kUnlocked(), kana.groupLog, t)[0];
     const fresh = g == null ? [] : KG[g].items.filter(it => !(kana.cards[it.id] && kana.cards[it.id].read));
-    if (!due.length && !fresh.length) return notice('今天没有到期的假名，新组额度也已用完（或下一组尚未解锁）。明天再来。', 'khome');
+    if (!due.length && !fresh.length) return notice('今天没有到期的假名，新组额度也已用完（或下一组尚未解锁）。明天再来。', 'khome', 'sleepy');
     // 新组：先逐个预览（不计进度），再打乱顺序做认读闪卡；本次答错的在结尾复测
     kSession(due.concat(fresh.map(w => ({ w, kind: 'preview' })), shuffle(fresh).map(w => ({ w, dir: 'read', isNew: true }))), false, g);
   }
@@ -2942,7 +3073,7 @@ const KanaCore = (() => {
     const due = shuffle(KanaCore.dueCards(kana.cards, today()).filter(d => d.dir === dir));
     if (due.length) return kSession(due, false);
     if (!learnedKana().length) return notice('还没有学过的假名。先用“开始今日假名”学第一组。', 'khome');
-    show('<div class="card"><p>今天没有到期的' + (dir === 'read' ? '认读' : '听音') + '卡。</p><p class="muted">可以练习已学过的假名（随机 10 个，不计入进度）。</p>' +
+    show('<div class="card">' + emptyHTML('sleepy', '<p>今天没有到期的' + (dir === 'read' ? '认读' : '听音') + '卡。</p><p class="muted">可以练习已学过的假名（随机 10 个，不计入进度）。</p>') +
       '<div class="btns"><button class="pri" data-act="kpractice" data-dir="' + dir + '">练习已学假名</button><button data-act="khome">返回</button></div></div>');
   }
   function renderKana() {
@@ -2957,10 +3088,10 @@ const KanaCore = (() => {
     let body;
     if (c.kind === 'preview') {
       const more = S.queue[S.i + 1] && S.queue[S.i + 1].kind === 'preview';
-      body = '<div class="stage"><div class="kbig" lang="ja">' + esc(it.kana) + '</div>' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' +
+      body = '<div class="stage">' + prevOk() + '<div class="kbig" lang="ja">' + esc(it.kana) + '</div>' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' +
         '<div class="btns"><button class="pri go" data-act="knext">' + (more ? '下一个' : '开始认读') + '</button></div>' + kbd('<kbd>空格</kbd> ' + (more ? '下一个' : '开始认读') + ' · <kbd>R</kbd> 朗读');
     } else if (c.dir === 'read') {
-      body = '<div class="stage"><div class="kbig" lang="ja">' + esc(it.kana) + '</div>' +
+      body = '<div class="stage">' + prevOk() + '<div class="kbig" lang="ja">' + esc(it.kana) + '</div>' +
         (S.revealed ? '<div class="kans">' + kFacts(it) + '<div class="center">' + kSay(it) + '</div></div>' : S.hint ? '<p class="hint">先在心里读出来，再看答案</p>' : '') + '</div>' +
         (S.revealed
           ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 读错了</button><button class="ok" data-act="grade" data-ok="1">✓ 读对了</button></div>' + kbd('<kbd>←</kbd> 读错了 · <kbd>→</kbd> 读对了 · <kbd>R</kbd> 朗读')
@@ -2974,7 +3105,7 @@ const KanaCore = (() => {
         (noJaVoice() ? '<div class="hint">提示：' + esc(it.romaji) + '</div>' : '') +
         '<div class="opts">' + opts + '</div>' +
         (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听')
-          : '<div class="res ' + (c.opts[p] === it ? 'y">✓ 正确' : 'n">✗ 不对') + '：' + ja(it.kana) + (showRomaji() ? ' ' + esc(it.romaji) : '') + '</div>' +
+          : '<div class="res ' + (c.opts[p] === it ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + ja(it.kana) + (showRomaji() ? ' ' + esc(it.romaji) : '') + '</div>' +
             '<div class="btns"><button class="pri go" data-act="knext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题'));
     }
     show('<div class="session"><div class="card">' + meta + body + '</div></div>');
@@ -2985,7 +3116,7 @@ const KanaCore = (() => {
     const rule = s.newGroup != null && (s.newGroup === KanaCore.RULE_AFTER.h || s.newGroup === KanaCore.RULE_AFTER.k) &&
       KanaCore.groupStats(s.newGroup, kana.cards).started === KG[s.newGroup].items.length;
     const more = !s.practice && ng.length;
-    show('<div class="card"><h2>本次结束</h2>' +
+    show('<div class="card">' + sumHead(s, KanaCore.taskDone(kana, t)) +
       '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + (s.practice ? '（不计进度）' : '') + '</p>' +
       (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
       '<p class="muted">' + (KanaCore.taskDone(kana, t) ? '今日假名任务已完成。' : '今日假名任务还未完成，可以继续。') + '</p>' +
@@ -3034,6 +3165,10 @@ const KanaCore = (() => {
   sheet.addEventListener('close', () => { sheet.style.transform = ''; });
   document.getElementById('gear').innerHTML = icon('gear');
   document.getElementById('tback').insertAdjacentHTML('afterbegin', icon('chevL'));
+  // 主屏 Web App：https（和本机测试用的 localhost）上注册离线缓存；file:// 直接打开时跳过
+  if ('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* 没有离线缓存也能用 */ });
+  // 请求持久存储，空间紧张时浏览器不自动清理进度（只请求一次）
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* 忽略 */ }
   goHome();
   scheduleSync(0); // 打开时拉取
 })();

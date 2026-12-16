@@ -548,4 +548,91 @@ t('recall hint: shown in the first 3 sessions only; counter parse tolerates junk
   assert.ok(!/KEY[^;]*minna-hints-v1[^;]*store\(/.test(ui) && !/store\(HINT_KEY/.test(ui), 'hint counter is not synced (no store())');
 });
 
+// ================= v13：生动版（吉祥物、每课图标、主屏 Web App、配色） =================
+const Art = new Function(html.match(/<script id="art">([\s\S]*?)<\/script>/)[1] + '\nreturn Art;')();
+t('25 lesson icons: one per lesson, unique motif and drawing, Feather-style 24×24 line art only', () => {
+  assert.deepEqual(Object.keys(Art.LESSON).map(Number), Array.from({ length: 25 }, (_, i) => i + 1));
+  const names = Object.values(Art.LESSON).map(x => x[0]), paths = Object.values(Art.LESSON).map(x => x[1]);
+  assert.equal(new Set(names).size, 25, 'motif names unique');
+  assert.equal(new Set(paths).size, 25, 'drawings unique');
+  for (const p of paths) {
+    assert.match(p, /^(<(path|rect|circle|line|polyline|polygon|ellipse)\b[^<>]*\/>)+$/, p.slice(0, 40)); // 只有基本图形
+    assert.ok(!/\b(fill|stroke|style|class|transform)=/.test(p), 'no per-icon fill/stroke override: ' + p.slice(0, 40));
+  }
+  assert.ok(Art.glyph(5).includes('viewBox="0 0 24 24"') && Art.glyph(5).includes('class="i"'), 'same svg.i class as the ICON set');
+  assert.deepEqual([1, 2, 7, 8, 14].map(Art.chipColor), ['blue', 'indigo', 'purple', 'blue', 'purple'], 'chip colours cycle through 7');
+  assert.ok(Art.chip(3, true).includes('c-off') && Art.chip(3).includes('c-teal') && Art.chip(3).includes('aria-hidden="true"'));
+  assert.equal(Art.chip(26), '');
+});
+t('mascot: three moods from one SVG, decorative (aria-hidden), shown only on done / empty / summary', () => {
+  for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
+  assert.notEqual(Art.oni('smile'), Art.oni('cheer')); assert.notEqual(Art.oni('cheer'), Art.oni('sleepy'));
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  const uses = (ui.match(/Art\.oni\(/g) || []).length;
+  assert.equal(uses, 3, 'Art.oni only in doneHTML, emptyHTML, sumHead');
+  assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
+});
+const pngSize = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+t('manifest: valid JSON, relative start_url/scope, standalone, icon files exist at their declared pixel size; head links them', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.webmanifest'), 'utf8'));
+  for (const k of ['name', 'short_name', 'background_color', 'theme_color']) assert.ok(m[k], k);
+  assert.deepEqual([m.start_url, m.scope, m.display], ['./', './', 'standalone']);
+  assert.ok(m.icons.some(i => i.sizes === '192x192') && m.icons.some(i => i.sizes === '512x512') && m.icons.some(i => i.purpose === 'maskable'));
+  for (const i of m.icons) {
+    assert.ok(!/^\/|^https?:/.test(i.src), 'relative src ' + i.src);
+    const [w, h] = pngSize(path.join(dir, i.src)), [dw, dh] = i.sizes.split('x').map(Number);
+    assert.deepEqual([w, h], [dw, dh], i.src);
+  }
+  assert.deepEqual(pngSize(path.join(dir, 'icons/favicon-32.png')), [32, 32]);
+  const head = html.slice(0, html.indexOf('</head>'));
+  for (const s of ["m.rel = 'manifest'; m.href = 'manifest.webmanifest'", 'rel="apple-touch-icon" href="icons/apple-touch-icon-180.png"', 'apple-mobile-web-app-capable', 'apple-mobile-web-app-status-bar-style', 'name="apple-mobile-web-app-title" content="大家的日语"',
+    'theme-color" media="(prefers-color-scheme: light)', 'theme-color" media="(prefers-color-scheme: dark)']) assert.ok(head.includes(s), s);
+  assert.ok(!/(href|src)="\//.test(head), 'no root-absolute URLs (site lives under /minna-app/)');
+});
+const ta = async (name, fn) => { await fn(); n++; console.log('  ok  ' + name); };
+await ta('sw.js: parses; precaches files that exist; never touches api.github.com; mp3 cache-first with 206 ranges; page network-first; registered only on http(s)', async () => {
+  const src = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+  new Function(src);
+  const vm = await import('node:vm');
+  const ls = {}, store = new Map();
+  const cache = { match: async u => store.get(String(u).replace(/^https:\/\/x\.io\/minna-app\//, './')) || store.get(String(u)), put: async (u, r) => store.set(String(u), r), addAll: async l => l.forEach(u => store.set(u, new Response('pre:' + u))) };
+  const fetched = [];
+  let online = true;
+  const sb = { self: { addEventListener: (t, f) => { ls[t] = f; }, location: new URL('https://x.io/minna-app/sw.js'), registration: { scope: 'https://x.io/minna-app/' }, skipWaiting: () => {}, clients: { claim: () => {} } },
+    caches: { open: async () => cache, keys: async () => [], delete: async () => true, match: (r) => cache.match(r.url || r) },
+    fetch: async (u) => { const url = String(u.url || u); fetched.push(url); if (!online) throw new TypeError('offline'); return new Response(url.endsWith('.mp3') ? new Uint8Array(100) : 'net:' + url, { status: 200, headers: { 'Content-Type': url.endsWith('.mp3') ? 'audio/mpeg' : 'text/html' } }); },
+    Response, Request, Headers, URL };
+  vm.runInNewContext(src, sb);
+  const PRE = vm.runInNewContext(src + ';PRECACHE', Object.assign({}, sb, { self: Object.assign({}, sb.self, { addEventListener() {} }) }));
+  for (const f of PRE) if (f !== './') assert.ok(fs.existsSync(path.join(dir, f)), 'precache file exists: ' + f);
+  const go = (url, init) => { let p = null; ls.fetch({ request: new Request(url, init), respondWith: x => { p = x; } }); return p; };
+  assert.equal(go('https://api.github.com/gists/abc'), null, 'api.github.com not intercepted');
+  assert.equal(go('https://api.github.com/gists/abc', { method: 'PATCH', body: '{}' }), null);
+  assert.equal(go('https://x.io/minna-app/index.html', { method: 'POST', body: 'x' }), null, 'non-GET passes through');
+  let r = await go('https://x.io/minna-app/audio/kana/ka.mp3', { headers: { Range: 'bytes=0-9' } });
+  assert.deepEqual([r.status, r.headers.get('Content-Range'), (await r.arrayBuffer()).byteLength], [206, 'bytes 0-9/100', 10]);
+  online = false;
+  r = await go('https://x.io/minna-app/audio/kana/ka.mp3'); assert.equal(r.status, 200, 'mp3 served from cache offline');
+  online = true;
+  r = await go('https://x.io/minna-app/index.html'); assert.ok((await r.text()).startsWith('net:'), 'page: network first');
+  online = false;
+  r = await go('https://x.io/minna-app/'); assert.ok((await r.text()).startsWith('net:'), 'page: cache fallback offline (last network copy)');
+  assert.ok(!store.has('https://api.github.com/gists/abc') && !fetched.some(u => u.includes('api.github.com')), 'nothing from api.github.com cached or fetched');
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.match(ui, /serviceWorker\.register\('sw\.js'\)/); assert.match(ui, /\/\^https\?:\$\/\.test\(location\.protocol\)/, 'skip on file://');
+  assert.match(ui, /navigator\.storage\.persist/);
+  assert.ok(ui.includes('添加到主屏幕后，进度不会被 Safari 自动清理；主屏版和 Safari 版的进度分开保存，可用 Gist 同步。'));
+});
+t('every new colour token has light, dark, increased-contrast light and increased-contrast dark values', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const block = re => { const m = css.match(re); assert.ok(m, String(re)); return m[1]; };
+  const blocks = { light: block(/^:root\{color-scheme:light dark;([\s\S]*?)\}\n/m), dark: block(/@media \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/),
+    icLight: block(/@media \(prefers-contrast:more\)\{:root\{([\s\S]*?)\}\}/), icDark: block(/@media \(prefers-contrast:more\) and \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/) };
+  const NEW = ['--bar', '--pink', '--pink-fill', '--pink-text', '--pink-bg', '--chip-indigo', '--chip-teal', '--chip-green', '--chip-orange', '--chip-purple', '--chip-off', '--oni-rice', '--oni-line', '--oni-nori', '--oni-blush', '--oni-zz'];
+  for (const [mode, b] of Object.entries(blocks)) for (const k of NEW) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))(?:[;}\\s]|$)', 'i'), mode + ' ' + k);
+  assert.ok(css.includes('body.tab-kana{--tint:var(--pink)'), 'kana tab tint = pink');
+  for (const m of ['.chip', '.oni.hop', 'svg.ck polyline', '.kc .sakura']) assert.ok(css.includes(m), m);
+  assert.ok(/@media \(prefers-reduced-motion:reduce\)\{\.prev-ok,\.kc \.sakura\{display:none\}\}/.test(css), 'decorative motion hidden under reduced motion');
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');
