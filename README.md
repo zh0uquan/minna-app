@@ -7,7 +7,7 @@
 - 抄写方格（手指 / Apple Pencil）、添加单词
 - 进度存浏览器 localStorage，可选用私密 GitHub Gist 在设备间同步（令牌只需 gist 权限）
 
-使用：直接打开 `index.html`，或启用 GitHub Pages（Settings → Pages → main / root）。
+使用：直接打开 `index.html`，或打开 GitHub Pages 网站（从 `app` 分支发布）。给开发代理看的说明见 `AGENTS.md`。
 
 自检：`node selfcheck.mjs`
 
