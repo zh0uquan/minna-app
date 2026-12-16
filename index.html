@@ -250,7 +250,8 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .home .lessons>.kbar{margin:16px 0 0;gap:12px}.kbar .seg{flex:1;margin:0}.kbar+.seg{margin-top:8px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .kgroup+.kgroup{margin-top:18px}
-.kgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:.8125rem;color:var(--label-2);margin:0 2px 6px;font-variant-numeric:tabular-nums}
+.kgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;min-height:22px;font-size:.8125rem;color:var(--label-2);margin:0 2px 6px}
+.kgh .lock svg.i{width:13px;height:13px}
 .kgh b{font-size:.9375rem;color:var(--label);font-weight:600;margin-right:4px}
 .kgh .y{color:var(--tint-text)}
 .kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px}
@@ -258,13 +259,9 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kc{position:relative;flex-direction:column;gap:0;min-height:68px;min-width:0;padding:6px 2px;font-weight:400;color:var(--label);border-radius:12px}
 .kc .k{font-family:var(--font-ja);font-size:1.625rem;line-height:1.15}
 .kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
-.kc .dots{display:flex;gap:3px;margin-top:4px}
-.kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
-.kc .dots i.on{background:var(--tint-text)}
-.kc.t2{background:var(--tint-bg)}
-.kc.m{background:var(--tint-fill);color:var(--on-accent)}
-.kc.m .ro{color:var(--on-accent)}
-.kc.m .dots i{background:var(--on-accent)}
+.kc .lvbar{position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:2px;background:var(--fill)}
+.kc .lvbar i{display:block;height:100%;border-radius:2px;background:var(--tint-text)}
+.kc.new .k{color:var(--label-2)}
 .kc.locked .k{color:var(--label-2)}
 .kc .lk{position:absolute;top:5px;right:5px;width:11px;height:11px;color:var(--label-2)}
 .kgap{min-height:68px}
@@ -279,7 +276,6 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .sw::after{content:"";position:absolute;right:22px;top:8.5px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
 .sw[aria-checked="true"]::before{background:var(--tint-fill)}
 @media (prefers-contrast:more){.sw[aria-checked="true"]::before{box-shadow:inset 0 0 0 2px var(--tint)}} /* 深色增强对比度：深粉轨道对黑底不足 3:1，加一圈亮粉描边 */
-.kc.t2 .ro{color:var(--bar-label-2)} /* 浅粉底上的罗马音：--label-2 只有 4.48:1 */
 .sw[aria-checked="true"]::after{transform:translateX(20px)}
 dialog.sheet{border:0;padding:0;width:100%;max-width:none;max-height:88vh;margin:auto 0 0;overflow:auto;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg) var(--r-lg) 0 0;padding-bottom:env(safe-area-inset-bottom)}
 dialog.sheet[open]{animation:sheetup .35s cubic-bezier(.32,.72,0,1)}
@@ -388,7 +384,7 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 .session .stage{position:relative}
 .prev-ok{position:absolute;top:4px;left:50%;transform:translateX(-50%);display:flex;font-size:1.75rem;color:var(--ok-text);pointer-events:none;animation:fadeout .4s ease-in 1s forwards} /* 浮在题目上方，不挤动版面 */
 @keyframes fadeout{to{opacity:0}}
-.kc .sakura{position:absolute;top:3px;left:3px;width:16px;height:16px;fill:var(--on-accent);opacity:0;animation:bloom 1.4s cubic-bezier(.32,.72,0,1) .2s 1}
+.kc .sakura{position:absolute;top:3px;left:3px;width:16px;height:16px;fill:var(--tint);opacity:0;animation:bloom 1.4s cubic-bezier(.32,.72,0,1) .2s 1}
 @keyframes bloom{0%{opacity:0;transform:scale(.2) rotate(-40deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -2994,18 +2990,19 @@ const Art = (() => {
     const uSet = new Set(u), groups = KG.filter(g => g.script === kseg.script && g.kind === kseg.kind);
     if (!groups.length) return '<div class="card kcard"><p class="muted" style="margin:0">外来音（ファ、ティ 等）只用片假名书写。</p><div class="btns"><button data-act="kseg" data-script="k">查看片假名外来音</button></div></div>';
     const cols = kseg.kind === 'yoon' ? 3 : 5;
+    const firstLocked = groups.find(g => !uSet.has(g.index));
     return '<div class="card kcard">' + groups.map(g => {
       const st = KanaCore.groupStats(g.index, kana.cards), locked = !uSet.has(g.index), ready = KanaCore.groupReady(g.index, kana.cards);
-      const note = locked ? '<span class="lock">' + icon('lock') + '未解锁</span>'
-        : ready ? '<span class="y">✓ 已达解锁线</span>'
-        : g.index === KG.length - 1 ? '' : '<span>还差 ' + (st.need - st.ready) + ' 个到解锁线</span>';
+      const note = locked ? (g === firstLocked ? '<span class="lock">' + icon('lock') + '学完上一组后解锁</span>' : '')
+        : ready || g.index === KG.length - 1 ? ''
+        : '<span class="y">再学会 ' + (st.need - st.ready) + ' 个，解锁下一组</span>';
       const rows = [];
       for (const it of g.items) {
         let r = rows.find(x => x.key === it.row);
         if (!r) rows.push(r = { key: it.row, cells: Array(cols).fill(null) });
         r.cells[it.col] = it;
       }
-      return '<div class="kgroup"><div class="kgh"><span><b lang="ja">' + esc(g.label) + '</b>≥2级 ' + st.ready + '/' + st.total + '</span>' + note + '</div>' +
+      return '<div class="kgroup"><div class="kgh"><b lang="ja">' + esc(g.label) + '</b>' + note + '</div>' +
         '<div class="kgrid' + (cols === 3 ? ' c3' : '') + '">' + rows.map(r => r.cells.map(it => (it ? cellHTML(it, locked) : '<span class="kgap" aria-hidden="true"></span>')).join('')).join('') + '</div></div>';
     }).join('') + '</div>';
   }
@@ -3019,10 +3016,10 @@ const Art = (() => {
     if (m) kMastered.add(it.id); else kMastered.delete(it.id);
     const lab = it.kana + '，' + it.romaji + '，' + (locked ? '未解锁，' : '') + '认读 ' + (c && c.read ? c.read.box + ' 级' : '未学') +
       '，听音 ' + (c && c.listen ? c.listen.box + ' 级' : '未学') + (m ? '，已掌握' : '');
-    return '<button class="kc' + (m ? ' m' : lv >= 3 ? ' t2' : '') + (locked ? ' locked' : '') + '" data-act="kdetail" data-id="' + esc(it.id) + '" aria-label="' + esc(lab) + '">' +
-      (locked ? '<svg class="i lk" viewBox="0 0 24 24" aria-hidden="true">' + ICON.lock + '</svg>' : '') + (bloom ? SAKURA : '') +
+    return '<button class="kc' + (m ? ' m' : '') + (lv ? '' : ' new') + (locked ? ' locked' : '') + '" data-act="kdetail" data-id="' + esc(it.id) + '" aria-label="' + esc(lab) + '">' +
+      (bloom ? SAKURA : '') +
       '<span class="k" lang="ja">' + esc(it.kana) + '</span>' + (kana.prefs.romaji ? '<span class="ro">' + esc(it.romaji) + '</span>' : '') +
-      '<span class="dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span></button>';
+      (lv && !m ? '<span class="lvbar" aria-hidden="true"><i style="width:' + lv * 20 + '%"></i></span>' : '') + '</button>'; // 掌握后不再画进度条：学完的格子保持安静
   }
 
   // 读音、字源、构成、另一套假名（预览和认读答案面共用）
