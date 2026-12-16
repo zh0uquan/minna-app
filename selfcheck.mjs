@@ -820,10 +820,10 @@ t('专项 tokens: --num-* and the --nlv1–5 ramp in all four appearance blocks;
     for (const k of ['--num', '--num-fill', '--num-text', '--num-bg', '--nlv1', '--nlv2', '--nlv3', '--nlv4', '--nlv5']) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))[;}\\s]', 'i'), i + ' ' + k);
     const cell = i % 2 ? '#1c1c1e' : '#ffffff';
     for (const lv of [3, 4, 5]) assert.ok(ratio(b.match(new RegExp('--nlv' + lv + ':(#[0-9a-f]{6})'))[1], cell) >= 3, 'block ' + i + ' level ' + lv);
-    assert.ok(ratio('#ffffff', b.match(/--num-fill:(#[0-9a-f]{6})/)[1]) >= 4.5, 'white on --num-fill');
+    assert.ok(ratio('#000000', b.match(/--num-fill:(#[0-9a-f]{6})/)[1]) >= 4.5, 'black (--on-num) on --num-fill');
   });
-  assert.ok(css.includes('body.tab-zx{--tint:var(--num);') && css.includes('--lv5:var(--nlv5)'), 'tab-zx maps tint and level ramp');
-  assert.ok(!/--(warn|num)[\w-]*:var\(--(warn|num)/.test(css), 'orange tab tint kept separate from the warning colour (no token borrows the other)');
+  assert.ok(css.includes('body.tab-zx{--on-tint:var(--on-num);--tint:var(--num);') && blocks[0].includes('--on-num:#000;') && css.includes('--lv5:var(--nlv5)'), 'tab-zx maps tint and level ramp');
+  assert.ok(!/--(warn|num)[\w-]*:var\(--(warn|num)/.test(css), 'yellow tab tint kept separate from the warning colour (no token borrows the other)');
   assert.notEqual(blocks[0].match(/--num-text:(#[0-9a-f]{6})/)[1], blocks[0].match(/--warn-text:(#[0-9a-f]{6})/)[1]);
 });
 t('专项 UI wiring: third tab remembered in minna-tab, topic picker, rule cards and words in one byId, vocab gained 4 lesson-5 words', () => {
