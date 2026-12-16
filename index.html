@@ -399,9 +399,65 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 @keyframes bloom{0%{opacity:0;transform:scale(.2) rotate(-40deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
+.splash{display:none}
+.splashing .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#007aff;color:#fff;cursor:pointer;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:sp-fade .4s ease-in 1.8s forwards;-webkit-tap-highlight-color:transparent}
+.splash.out{animation:sp-fade .25s ease-in forwards}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:18px;--oni:96px;--big:48px}
+@media (min-width:744px){.sp-in{--oni:116px;--big:58px;gap:22px}} /* iPad：约 1.2 倍 */
+@media (max-height:520px){.sp-in{flex-direction:row;gap:32px}} /* 手机横屏：上下放不下，改成左右排 */
+.splash .oni{width:var(--oni);height:var(--oni);animation:sp-pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.splash .oni .rice{fill:#fff;stroke:none}
+.splash .oni .nori,.splash .oni .ink{fill:#1d2a24}
+.splash .oni .line{stroke:#1d2a24}
+.splash .oni .ink{transform-box:fill-box;transform-origin:center;animation:sp-blink .18s ease-in-out .8s 1}
+.sp-title{display:flex;align-items:flex-start;gap:10px;font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif;line-height:1.1}
+.sp-title span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em}
+.sp-big{font-size:var(--big);font-weight:600;-webkit-clip-path:inset(-20% -20% 100% -20%);clip-path:inset(-20% -20% 100% -20%);animation:sp-write .7s cubic-bezier(.4,0,.2,1) .5s forwards}
+.sp-small{font-size:calc(var(--big) * .38);padding-top:calc(var(--big) * 1.1);opacity:0;animation:sp-in .35s ease-out 1.05s forwards}
+.sp-seal{display:flex;align-items:center;justify-content:center;width:calc(var(--big) * .82);height:calc(var(--big) * .82);border-radius:6px;background:#d70015;color:#fff;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;font-weight:700;font-size:calc(var(--big) * .52);box-shadow:0 0 0 2px rgba(255,255,255,.85);opacity:0;animation:sp-stamp .28s cubic-bezier(.2,.9,.3,1.2) 1.35s forwards}
+.sp-petal{position:absolute;top:-24px;width:14px;height:14px;fill:#ffd1dc;opacity:.9;animation:sp-fall 2.6s linear both}
+.sp-petal:nth-child(1){left:12%;animation-delay:0s}.sp-petal:nth-child(2){left:34%;animation-delay:.35s;width:11px;height:11px}
+.sp-petal:nth-child(3){left:58%;animation-delay:.15s}.sp-petal:nth-child(4){left:78%;animation-delay:.55s;width:12px;height:12px}.sp-petal:nth-child(5){left:90%;animation-delay:.25s;width:10px;height:10px}
+@keyframes sp-pop{from{opacity:0;transform:translateY(28px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes sp-blink{50%{transform:scaleY(.12)}}
+@keyframes sp-write{to{-webkit-clip-path:inset(-20%);clip-path:inset(-20%)}} /* 竖排字形会超出盒子，四周留 20% 不裁掉 */
+@keyframes sp-in{to{opacity:1}}
+@keyframes sp-stamp{from{opacity:0;transform:scale(1.7) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(-4deg)}}
+@keyframes sp-fall{from{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,48vh) rotate(160deg)}to{transform:translate(-6px,100vh) rotate(320deg)}}
+@keyframes sp-fade{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.splashing .splash{display:none}}
 </style>
 </head>
 <body>
+<script>
+// 开场动画：只在第一次打开时播放（?splash 可重看）；减弱动态效果时不播；点一下跳过
+(function () {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var force = /[?&]splash\b/.test(location.search);
+    if (!force && localStorage.getItem('minna-splash-v1')) return;
+    localStorage.setItem('minna-splash-v1', '1');
+  } catch (e) { return; }
+  document.documentElement.classList.add('splashing');
+})();
+</script>
+<div class="splash" id="splash" aria-hidden="true"><svg class="sp-petal" viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg><svg class="sp-petal" viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg><svg class="sp-petal" viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg><svg class="sp-petal" viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg><svg class="sp-petal" viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg><div class="sp-in"><svg class="oni sp-oni" viewBox="0 0 96 96" aria-hidden="true"><path class="rice" d="M48 10c5 0 8.6 2.7 11.4 7.4l26 44.8c5.4 9.4-.6 21.8-11.8 21.8H22.4c-11.2 0-17.2-12.4-11.8-21.8l26-44.8C39.4 12.7 43 10 48 10z"/><ellipse class="blush" cx="30" cy="56" rx="5.5" ry="3.2"/><ellipse class="blush" cx="66" cy="56" rx="5.5" ry="3.2"/><path class="nori" d="M35 64h26v20H35z"/><circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/></svg><div class="sp-title" lang="ja"><span class="sp-small">の日本語</span><span class="sp-big">みんな</span></div><div class="sp-seal" lang="ja">日</div></div></div>
+<script>
+(function () {
+  var root = document.documentElement, el = document.getElementById('splash');
+  if (!root.classList.contains('splashing')) { el.remove(); return; }
+  var done = false;
+  function end() { if (done) return; done = true; root.classList.remove('splashing'); el.remove(); }
+  function skip() { if (done) return; el.classList.add('out'); setTimeout(end, 250); }
+  el.addEventListener('click', skip);
+  document.addEventListener('keydown', function k() { document.removeEventListener('keydown', k); skip(); });
+  setTimeout(end, 2200);
+})();
+</script>
 <header class="top"><div class="in"><div class="tl"><button class="back" id="tback" hidden><span>返回</span></button><h1 class="title" id="ttl">单词</h1></div><nav class="tabbar" id="tabs" aria-label="分区"></nav><div class="tr"><div class="stats" id="top"></div><button class="gear" id="gear" data-act="settings" aria-label="设置"></button></div></div></header>
 <main class="wrap" id="app"><noscript>需要开启 JavaScript。</noscript></main>
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-t"></dialog>

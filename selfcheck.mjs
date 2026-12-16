@@ -644,4 +644,13 @@ t('sync token check: gist id / url rejected with a clear hint; real token shapes
   assert.notEqual(f('hello'), '');
 });
 
+t('splash: first open only (minna-splash-v1), ?splash to replay, off under reduced motion, tap/keys skip, removed by 2.2 s', () => {
+  const head = html.slice(html.indexOf('<body>'), html.indexOf('<header'));
+  assert.ok(/prefers-reduced-motion: reduce\)'\)\.matches\) return/.test(head));
+  assert.ok(head.includes("localStorage.getItem('minna-splash-v1')") && head.includes("localStorage.setItem('minna-splash-v1', '1')"));
+  assert.ok(head.includes("addEventListener('click', skip)") && head.includes('setTimeout(end, 2200)'));
+  assert.ok(html.includes('@media (prefers-reduced-motion:reduce){.splashing .splash{display:none}}'));
+  assert.ok(head.includes('みんな') && head.includes('の日本語') && head.includes('sp-seal'));
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');
