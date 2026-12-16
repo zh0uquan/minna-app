@@ -2193,17 +2193,17 @@ const Art = (() => {
   const noJaVoice = () => !TTS.on || (TTS.listed && !TTS.all.length);
   // 设置“发音”组里唯一的一条语音状态
   function voiceText() {
-    if (!TTS.on) return '此浏览器不支持语音合成（只显示文字）';
+    if (!TTS.on) return '这个浏览器不能朗读';
     if (TTS.voice) return TTS.voice.name;
-    if (TTS.all.length) return '系统默认日语语音';
-    return TTS.listed ? '未找到日语语音' : '系统日语语音';
+    if (TTS.all.length) return '系统日语语音';
+    return TTS.listed ? '没有日语语音' : '系统日语语音';
   }
   function voiceSelect() {
     // 只有一种像真人的声音（iPhone 上常见：只有 Kyoko）或没有列出语音时，不需要下拉选择
     if (new Set(TTS.all.map(v => v.name)).size < 2) return '<div id="voicecell" hidden></div>';
-    return '<div class="cell" id="voicecell"><label for="voicesel">选择语音（本设备）</label>' +
+    return '<div class="cell" id="voicecell"><label for="voicesel">选择语音</label>' +
       '<select id="voicesel">' +
-      '<option value=""' + (voicePref ? '' : ' selected') + '>自动（推荐）</option>' +
+      '<option value=""' + (voicePref ? '' : ' selected') + '>自动</option>' +
       TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select></div>';
   }
   // 首页：只有真的没有日语语音时才提示，并给“试听”（writing.md：错误信息放在出问题的地方，告诉人怎么办）
@@ -2220,7 +2220,6 @@ const Art = (() => {
   }
   // 假名录音：复用同一个 <audio>（iOS 上手势解锁过的元素后续也能播）；文件缺失、离线或播放失败时静默改用 TTS
   let clip = null, clipFor = null;
-  const KANA_AUDIO = '假名播放预先录好的音频（Microsoft Nanami 神经语音生成，来源见 audio/CREDITS.md）；音频加载失败时改用系统语音。单词用上面“发音”里的系统语音朗读。';
   const clipFail = it => { if (it && clipFor === it) { clipFor = null; speak(it); } };
   function sayKana(it) {
     try { if (TTS.on) speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
@@ -2809,24 +2808,23 @@ const Art = (() => {
       '<h3 class="gh">发音</h3><div class="group">' +
         '<div class="cell"><span>单词语音</span><span class="val" data-voice>' + esc(voiceText()) + '</span></div>' + voiceSelect() +
         '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button></div>' +
-      '<p class="gf">听不到声音时：检查静音开关和音量；iPhone/iPad 可在“设置 › 辅助功能 › 朗读内容 › 声音 › 日语”下载 Kyoko 等语音。Safari 不让网页使用下载的 O-ren。</p>' +
+      '<p class="gf">没有声音？请关掉静音，调大音量。</p>' +
       '<h3 class="gh">iPhone 与 iPad 同步</h3>' +
       (sync.token
         ? '<div class="group">' + syncSt() + '<button class="cell" data-act="syncNow">立即同步</button><button class="cell danger" data-act="syncOff">断开</button></div>' +
-          '<p class="gf">进度存在你 GitHub 账号里的私密 gist（' + esc(GIST_DESC) + '）；同一个词以最近一次学习为准。令牌只保存在本设备。“断开”只删除本设备上的令牌，gist 里的进度保留。</p>'
+          '<p class="gf">iPhone 和 iPad 会自动同步进度。断开后进度不会丢。</p>'
         : '<form class="group" data-form="token" autocomplete="off">' + syncSt() +
           '<div class="cell"><label for="tok">GitHub 令牌</label><input type="password" id="tok" name="tok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_…" aria-describedby="tok-h"></div>' +
           '<button class="cell" type="submit">连接并同步</button></form>' +
-          '<p class="gf" id="tok-h">进度存到你 GitHub 账号里的私密 gist（' + esc(GIST_DESC) + '），两台设备粘贴同一个令牌即可同步。需要只勾选 “gist” 权限的 classic 令牌：' +
-          '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">在 GitHub 创建令牌</a>。</p>') +
+          '<p class="gf" id="tok-h">在 iPhone 和 iPad 上填同一个令牌，进度就会自动同步。' +
+          '<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=minna-app" target="_blank" rel="noopener">获取令牌</a></p>') +
       '<h3 class="gh">数据</h3><div class="group">' +
         '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button></div>' +
-      '<p class="gf">' + (sync.token ? '已连接同步：重置会同时清空另一台设备。' : '没连接同步时，进度只存在本浏览器，清理浏览器数据就会丢失。') + '</p>' +
-      '<p class="gf">添加到主屏幕后，进度不会被 Safari 自动清理；主屏版和 Safari 版的进度分开保存，可用 Gist 同步。添加方法：在 Safari 里点“分享”›“添加到主屏幕”。</p>' +
+      '<p class="gf">' + (sync.token ? '重置后，另一台设备也会清空。' : '没有同步时，进度只存在这台设备上。') + '</p>' +
+      (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : '<p class="gf">建议：在 Safari 点“分享”›“添加到主屏幕”，像 App 一样打开，进度更安全。</p>') +
       '<h3 class="gh">关于</h3><div class="group">' +
         '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
-        '<div class="cell"><span>假名发音</span><span class="val">Microsoft Nanami 录音</span></div></div>' +
-      '<p class="gf">' + KANA_AUDIO + '</p></div>', { title: '设置', back: 'back', gear: false });
+        '<div class="cell"><span>假名发音</span><span class="val">Nanami 录音</span></div></div></div>', { title: '设置', back: 'back', gear: false });
     view = 'settings';
   }
 

@@ -621,7 +621,7 @@ await ta('sw.js: parses; precaches files that exist; never touches api.github.co
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   assert.match(ui, /serviceWorker\.register\('sw\.js'\)/); assert.match(ui, /\/\^https\?:\$\/\.test\(location\.protocol\)/, 'skip on file://');
   assert.match(ui, /navigator\.storage\.persist/);
-  assert.ok(ui.includes('添加到主屏幕后，进度不会被 Safari 自动清理；主屏版和 Safari 版的进度分开保存，可用 Gist 同步。'));
+  assert.ok(ui.includes('添加到主屏幕') && ui.includes('display-mode: standalone'));
 });
 t('every new colour token has light, dark, increased-contrast light and increased-contrast dark values', () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
