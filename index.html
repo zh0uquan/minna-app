@@ -28,7 +28,7 @@
   --accent:#007aff;--accent-fill:#0071ec;--accent-text:#0062ce;--on-accent:#fff;
   --green:#34c759;--red:#ff3b30;--orange:#ff9500;
   --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
-  --wlv-a:#2f83e6;--wlv-b:#0062ce;--wlv-c:#003d8a;--klv-a:#e6446a;--klv-b:#d1144a;--klv-c:#8a0a2e;
+  --wlv1:#91c1ff;--wlv2:#54a0fe;--wlv3:#127eee;--wlv4:#0161bd;--wlv5:#02468b;--klv1:#ff9daf;--klv2:#ff5d87;--klv3:#db3869;--klv4:#b7014d;--klv5:#870037;
   --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
   --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
   --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#0071ec;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
@@ -40,15 +40,15 @@
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --font-ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
   --dur:.22s}
-:root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint);--lv-a:var(--wlv-a);--lv-b:var(--wlv-b);--lv-c:var(--wlv-c)}
-body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv-a:var(--klv-a);--lv-b:var(--klv-b);--lv-c:var(--klv-c)}
+:root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint);--lv1:var(--wlv1);--lv2:var(--wlv2);--lv3:var(--wlv3);--lv4:var(--wlv4);--lv5:var(--wlv5);}
+body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv1:var(--klv1);--lv2:var(--klv2);--lv3:var(--klv3);--lv4:var(--klv4);--lv5:var(--klv5);}
 @media (prefers-color-scheme:dark){:root{
   --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
   --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
   --accent:#0a84ff;--accent-fill:#0974df;--accent-text:#3f9eff;
   --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:#3f9eff;
   --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
-  --wlv-a:#3d7fd0;--wlv-b:#5aa8ff;--wlv-c:#b3daff;--klv-a:#d4536b;--klv-b:#ff375f;--klv-c:#ff9fb2;
+  --wlv1:#0161bd;--wlv2:#127eee;--wlv3:#54a0fe;--wlv4:#91c1ff;--wlv5:#c9e0fe;--klv1:#b7014d;--klv2:#db3869;--klv3:#ff5d87;--klv4:#ff9daf;--klv5:#fed0d7;
   --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
   --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
   --glass-bg:rgba(28,28,30,.9);--bar-label-2:var(--label-2);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
@@ -62,7 +62,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --accent:#0040dd;--accent-fill:#0040dd;--accent-text:#0034b8;
   --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#0040dd;
   --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
-  --wlv-a:#2a6fd0;--wlv-b:#0040dd;--wlv-c:#002a7a;--klv-a:#d0315a;--klv-b:#a8072f;--klv-c:#6b0420;
+  --wlv1:#4699fe;--wlv2:#0b7bea;--wlv3:#0161bd;--wlv4:#004b96;--wlv5:#02376f;--klv1:#f85581;--klv2:#d73466;--klv3:#b7014d;--klv4:#91003b;--klv5:#6c002a;
   --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
   --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
   --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55);
@@ -74,7 +74,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
   --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:#a6d1ff;
   --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
-  --wlv-a:#3f7fd6;--wlv-b:#6db0ff;--wlv-c:#c6e4ff;--klv-a:#e0607a;--klv-b:#ff6482;--klv-c:#ffc2cf;
+  --wlv1:#1d84f5;--wlv2:#54a0fe;--wlv3:#86bafe;--wlv4:#b3d4ff;--wlv5:#dfedfe;--klv1:#e2406f;--klv2:#ff5d87;--klv3:#fe92a7;--klv4:#ffbcc7;--klv5:#fee3e7;
   --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
   --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
   --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55);
@@ -223,11 +223,15 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .w{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 .list .jpw{font-size:1.375rem;line-height:2}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
-.list .lv{display:flex;align-items:center;gap:3px;flex:none}
+.list .lv{display:flex;align-items:center;gap:3px;flex:none;height:7px}
 .list .lv i{width:6px;height:6px;border-radius:50%;background:var(--fill)}
-.list .lv i.on,.kc .dots i.on{background:var(--lv-a)}
-.lv.s2 i.on,.dots.s2 i.on{background:var(--lv-b)}
-.lv.s3 i.on,.dots.s3 i.on{background:var(--lv-c)}
+/* 级别圆点：5 级各一个色（OKLCH 等距明度、同一色相，类似 GitHub 贡献图）；亮的点比空点大一号，颜色不是唯一信号 */
+.list .lv i.on,.kc .dots i.on{width:7px;height:7px}
+.lv.l1 i.on,.dots.l1 i.on{background:var(--lv1)}
+.lv.l2 i.on,.dots.l2 i.on{background:var(--lv2)}
+.lv.l3 i.on,.dots.l3 i.on{background:var(--lv3)}
+.lv.l4 i.on,.dots.l4 i.on{background:var(--lv4)}
+.lv.l5 i.on,.dots.l5 i.on{background:var(--lv5)}
 .list .say{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:.875rem;white-space:nowrap}
 .list .say.ic{width:44px;padding:0;background:none;color:var(--tint-text)}
 .list .say.ic svg.i{width:22px;height:22px}
@@ -264,7 +268,7 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kc{position:relative;flex-direction:column;gap:0;min-height:68px;min-width:0;padding:6px 2px;font-weight:400;color:var(--label);border-radius:12px}
 .kc .k{font-family:var(--font-ja);font-size:1.625rem;line-height:1.15}
 .kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
-.kc .dots{display:flex;gap:3px;margin-top:4px}
+.kc .dots{display:flex;align-items:center;gap:3px;margin-top:4px;height:7px}
 .kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
 .kc.m{background:var(--tint-bg)}
 @media (prefers-color-scheme:dark){.kc.m{background:rgba(255,55,95,.13)}} /* 深色：.24 的粉底整片太重 */
@@ -2367,7 +2371,7 @@ const Art = (() => {
   const prevOk = () => (S && S.prevOk ? '<span class="prev-ok" aria-hidden="true">' + okMark + '</span>' : '');
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别（日→中）；没学过的不显示；详细的两个方向写在读屏文字里
-  const stage = lv => (lv >= 5 ? ' s3' : lv >= 3 ? ' s2' : '');
+  const stage = lv => ' l' + Math.max(1, Math.min(5, lv));
   const lvDots = c => {
     if (!c.jazh) return '';
     const lv = c.jazh.box;
@@ -2987,7 +2991,7 @@ const Art = (() => {
       '<div class="sw-row" style="margin:0"><span id="romaji-l">罗马音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div></div>' +
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
-      '<footer>圆点 = 认读与听音中较低的一级：颜色越深级别越高；浅粉底 = 已掌握。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
+      '<footer>圆点 = 认读与听音中较低的一级：点越多、颜色越深，级别越高；浅粉底 = 已掌握。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
