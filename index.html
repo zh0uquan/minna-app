@@ -28,7 +28,7 @@
   --accent:#007aff;--accent-fill:#0071ec;--accent-text:#0062ce;--on-accent:#fff;
   --green:#34c759;--red:#ff3b30;--orange:#ff9500;
   --ok-fill:#1f7a37;--ok-text:#1a7031;--ok-bg:rgba(52,199,89,.14);
-  --lv-a:#c93400;--lv-b:#5856d6;--lv-c:#248a3d;--lv-done-bg:rgba(52,199,89,.12);
+  --wlv-a:#2f83e6;--wlv-b:#0062ce;--wlv-c:#003d8a;--klv-a:#e6446a;--klv-b:#d1144a;--klv-c:#8a0a2e;
   --ng-fill:#d70015;--ng-text:#c9000f;--ng-bg:rgba(255,59,48,.12);
   --warn-text:#a33f00;--warn-bg:rgba(255,149,0,.15);
   --glass-bg:rgba(242,242,247,.94);--bar-label-2:rgba(60,60,67,.8);--bar:#0071ec;--seg-sel:#fff;--ktint:rgba(0,122,255,.14);
@@ -40,15 +40,15 @@
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --font-ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
   --dur:.22s}
-:root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint)}
-body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg)}
+:root{--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint);--lv-a:var(--wlv-a);--lv-b:var(--wlv-b);--lv-c:var(--wlv-c)}
+body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv-a:var(--klv-a);--lv-b:var(--klv-b);--lv-c:var(--klv-c)}
 @media (prefers-color-scheme:dark){:root{
   --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
   --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
   --accent:#0a84ff;--accent-fill:#0974df;--accent-text:#3f9eff;
   --green:#30d158;--red:#ff453a;--orange:#ff9f0a;--bar:#3f9eff;
   --ok-fill:#1f7a37;--ok-text:#30d158;--ok-bg:rgba(48,209,88,.16);
-  --lv-a:#ff9f0a;--lv-b:#7d7aff;--lv-c:#30d158;--lv-done-bg:rgba(48,209,88,.12);
+  --wlv-a:#3d7fd0;--wlv-b:#5aa8ff;--wlv-c:#b3daff;--klv-a:#d4536b;--klv-b:#ff375f;--klv-c:#ff9fb2;
   --ng-fill:#c8251c;--ng-text:#ff6961;--ng-bg:rgba(255,69,58,.16);
   --warn-text:#ff9f0a;--warn-bg:rgba(255,159,10,.15);
   --glass-bg:rgba(28,28,30,.9);--bar-label-2:var(--label-2);--seg-sel:#636366;--ktint:rgba(10,132,255,.24);
@@ -62,7 +62,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --accent:#0040dd;--accent-fill:#0040dd;--accent-text:#0034b8;
   --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#0040dd;
   --ok-fill:#0f5a24;--ok-text:#0b4f1f;--ok-bg:rgba(36,138,61,.14);
-  --lv-a:#a33f00;--lv-b:#3634a3;--lv-c:#1a6b2f;--lv-done-bg:rgba(36,138,61,.12);
+  --wlv-a:#2a6fd0;--wlv-b:#0040dd;--wlv-c:#002a7a;--klv-a:#d0315a;--klv-b:#a8072f;--klv-c:#6b0420;
   --ng-fill:#a3000e;--ng-text:#8a000c;--ng-bg:rgba(215,0,21,.1);
   --warn-text:#7a2e00;--warn-bg:rgba(201,52,0,.12);
   --glass-bg:rgba(242,242,247,.96);--bar-label-2:var(--label-2);--ktint:rgba(0,64,221,.16);--guide:rgba(60,60,67,.55);
@@ -74,7 +74,7 @@ body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--
   --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
   --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:#a6d1ff;
   --ok-fill:#0f5a24;--ok-text:#7ff0a0;--ok-bg:rgba(48,219,91,.16);
-  --lv-a:#ffb340;--lv-b:#a5a3ff;--lv-c:#30db5b;--lv-done-bg:rgba(48,219,91,.12);
+  --wlv-a:#3f7fd6;--wlv-b:#6db0ff;--wlv-c:#c6e4ff;--klv-a:#e0607a;--klv-b:#ff6482;--klv-c:#ffc2cf;
   --ng-fill:#9b0f0a;--ng-text:#ffb8b3;--ng-bg:rgba(255,105,97,.16);
   --warn-text:#ffc66d;--warn-bg:rgba(255,179,64,.15);
   --glass-bg:rgba(28,28,30,.96);--bar-label-2:var(--label-2);--ktint:rgba(64,156,255,.2);--guide:rgba(235,235,245,.55);
@@ -246,7 +246,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .opt:disabled{cursor:default}
 input[type=text]{font:inherit;font-family:var(--font-ja);font-size:1.75rem;text-align:center;width:100%;min-height:60px;border:0;border-radius:var(--r-md);padding:8px 14px;margin-top:6px;background:var(--fill-2);color:var(--label)}
 label.muted{display:block;text-align:center}
-.badge{font-size:.75rem;font-weight:600;color:var(--ok-text);background:var(--lv-done-bg);border-radius:999px;padding:1px 8px;margin-left:6px}
+.badge{font-size:.75rem;font-weight:600;color:var(--tint-text);background:var(--tint-bg);border-radius:999px;padding:1px 8px;margin-left:6px}
 /* 假名：分段控件、五十音图、详情卡、开关 */
 h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .seg{display:flex;gap:2px;padding:2px;margin:12px 0 0;background:var(--fill-2);border-radius:10px}
@@ -266,7 +266,8 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
 .kc .dots{display:flex;gap:3px;margin-top:4px}
 .kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
-.kc.m{background:var(--lv-done-bg)} /* 掌握 = 浅绿底，和 5 级的绿点一致 */
+.kc.m{background:var(--tint-bg)}
+@media (prefers-color-scheme:dark){.kc.m{background:rgba(255,55,95,.13)}} /* 深色：.24 的粉底整片太重 */
 .kc.m .ro{color:var(--bar-label-2)} /* 浅粉底上的罗马音：--label-2 只有 4.48:1 */
 .kc.locked .k{color:var(--label-2)}
 .kc .lk{position:absolute;top:5px;right:5px;width:11px;height:11px;color:var(--label-2)}
@@ -2986,7 +2987,7 @@ const Art = (() => {
       '<div class="sw-row" style="margin:0"><span id="romaji-l">罗马音</span><button class="sw" role="switch" aria-labelledby="romaji-l" aria-checked="' + kana.prefs.romaji + '" data-act="kromaji"></button></div></div>' +
       '<div class="seg" role="group" aria-label="类别">' + Object.keys(KIND).map(x => segBtn('kind', x, KIND[x])).join('') + '</div>' +
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
-      '<footer>圆点 = 认读与听音中较低的一级：橙 1–2 级，蓝紫 3–4 级，绿 5 级；浅绿底 = 已掌握。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
+      '<footer>圆点 = 认读与听音中较低的一级：颜色越深级别越高；浅粉底 = 已掌握。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
     );
