@@ -1622,7 +1622,8 @@ CD（シーディー）：CD
 const Core = (() => {
   'use strict';
   const INTERVALS = [0, 1, 3, 7, 14, 30]; // 下标 = 卡片盒级别（1~5），单位：天
-  const NEW_PER_DAY = 12;
+  const NEW_PER_DAY = 20; // 每日目标（软上限）：达到后可以“再学 10 个”，不封顶
+  const MORE = 10;
   const KANA = '\\u3040-\\u309f\\u30a0-\\u30ff';
   const NON_KANA = new RegExp('[^' + KANA + '〜～、。？！?!・／\\s]');
   const KANA_ONLY = new RegExp('^[' + KANA + '〜～、・／\\s]+$');
@@ -1778,6 +1779,8 @@ const Core = (() => {
     const u = new Set(unlocked);
     return words.filter(w => u.has(w.lesson) && !(cards[w.id] && cards[w.id].jazh)).slice(0, left);
   }
+  // 达到每日目标后再多学 MORE 个（仍只在已解锁的课里选）
+  function pickMore(words, cards, unlocked, newLog, today) { return pickNew(words, cards, unlocked, newLog, today, newUsed(newLog, today) + MORE); }
   function dueCards(words, cards, today) {
     const out = [];
     for (const w of words) {
@@ -1787,7 +1790,7 @@ const Core = (() => {
     }
     return out;
   }
-  // 今日任务完成 = 到期词全部复习完，且今天的新词额度已用完（或已无可学新词）
+  // 今日任务完成 = 到期词全部复习完，且今天的新词目标已达到（或已无可学新词）
   function taskDone(words, state, today) {
     if (dueCards(words, state.cards, today).length) return false;
     const u = unlockedLessons(words, state.cards, state.highWater);
@@ -1972,7 +1975,7 @@ const Core = (() => {
   }
   const showHint = nth => nth <= HINT_SESSIONS; // nth = 这是第几次会话（从 1 开始）
 
-  return { INTERVALS, NEW_PER_DAY, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  return { INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -3012,7 +3015,7 @@ const Art = (() => {
     S = null; views.vocab = home;
     const t = today(), u = unlocked(), uSet = new Set(u);
     // 待复习数和新词数已在工具栏里，卡片标题只说完成没有
-    const task = Core.taskDone(words, state, t) ? doneHTML('今日任务：已完成', '明天再来，或用下面的方式复习。') : '<p class="task">今日任务：未完成</p>';
+    const task = Core.taskDone(words, state, t) ? doneHTML('今日任务：已完成', '想多学，可以接着学新词。') : '<p class="task">今日任务：未完成</p>';
     const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
       const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
@@ -3028,7 +3031,7 @@ const Art = (() => {
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
       '<div class="card">' + task +
-      '<div class="btns"><button class="pri go" data-act="flash">开始今日学习（闪卡）</button></div>' +
+      '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个新词' : '开始今日学习（闪卡）') + '</button></div>' +
       '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
       '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
       voiceHint() + '</div></section>' +
@@ -3055,11 +3058,14 @@ const Art = (() => {
     S = { mode, queue, i: 0, phase: 'main', practice, wrong: [], ok: 0, ng: 0, rok: 0, rng: 0, revealed: false, result: null, wasDone: Core.taskDone(words, state, today()), hint: mode === 'flash' || state.prefs.spellSelf ? hintTick('recall') : false }; // 输入假名的拼写会话不显示这条提示，不计数
     render();
   }
+  const canMore = () => Core.pickMore(words, state.cards, unlocked(), state.newLog, today()).length > 0;
   function startFlash() {
     const t = today();
     const due = shuffle(Core.dueCards(words, state.cards, t));
-    const fresh = Core.pickNew(words, state.cards, unlocked(), state.newLog, t).map(w => ({ w, dir: 'jazh', isNew: true }));
-    if (!due.length && !fresh.length) return notice('今天没有到期的词，新词额度也已用完（或下一课尚未解锁）。明天再来。', 'home', 'sleepy');
+    let fresh = Core.pickNew(words, state.cards, unlocked(), state.newLog, t);
+    if (!due.length && !fresh.length) fresh = Core.pickMore(words, state.cards, unlocked(), state.newLog, t); // 今日目标已达到：再学 10 个
+    fresh = fresh.map(w => ({ w, dir: 'jazh', isNew: true }));
+    if (!due.length && !fresh.length) return notice('今天没有要复习的词，也没有可学的新词。下一课要等这一课八成的词到 2 级才解锁。', 'home', 'sleepy');
     startSession('flash', due.concat(fresh), false);
   }
   function startSpell() {
@@ -3154,7 +3160,7 @@ const Art = (() => {
         ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + '（不计进度）</p>'
         : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
       '<p class="muted">' + (done ? '今日任务已完成。' : '今日任务还未完成，可以继续学习。') + '</p>' +
-      '<div class="btns"><button class="pri" data-act="home">返回首页</button></div></div>');
+      '<div class="btns">' + (done && s.mode === 'flash' && canMore() ? '<button class="pri" data-act="flash">再学 ' + Core.MORE + ' 个新词</button><button data-act="home">返回首页</button>' : '<button class="pri" data-act="home">返回首页</button>') + '</div></div>');
   }
 
   // ---------- 听音辨词 ----------

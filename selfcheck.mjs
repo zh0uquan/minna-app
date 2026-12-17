@@ -142,15 +142,15 @@ t('unlock: L1 only at start; L2 at ≥80% of L1 jazh box≥2; sticky highWater',
 });
 
 // ---- 每日新词上限 ----
-t('new-word cap 12/day, resets next day, only unlocked lessons', () => {
-  assert.equal(Core.NEW_PER_DAY, 12);
+t('new-word daily goal 20/day, resets next day, only unlocked lessons', () => {
+  assert.equal(Core.NEW_PER_DAY, 20);
   let p = Core.pickNew(words, {}, [1], { day: 0, ids: [] }, 500);
-  assert.equal(p.length, 12); assert.ok(p.every(w => w.lesson === 1));
+  assert.equal(p.length, 20); assert.ok(p.every(w => w.lesson === 1));
   const st = Core.blankState();
   p.slice(0, 5).forEach(w => Core.applyAnswer(st, w, 'jazh', true, 500));
   assert.equal(Core.newUsed(st.newLog, 500), 5);
-  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 500).length, 7);
-  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 501).length, 12);
+  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 500).length, 15);
+  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 501).length, 20);
   assert.ok(!Core.pickNew(words, st.cards, [1], st.newLog, 501).some(w => st.cards[w.id]));
   // 一课只剩少量新词时不跨入未解锁课
   const all1 = {}; words.filter(w => w.lesson === 1).slice(3).forEach(w => { all1[w.id] = { jazh: { box: 1, due: 999 } }; });
@@ -159,8 +159,15 @@ t('new-word cap 12/day, resets next day, only unlocked lessons', () => {
 t('taskDone: due reviewed + new quota used', () => {
   const st = Core.blankState();
   assert.ok(!Core.taskDone(words, st, 600));
-  words.filter(w => w.lesson === 1).slice(0, 12).forEach(w => Core.applyAnswer(st, w, 'jazh', true, 600));
+  words.filter(w => w.lesson === 1).slice(0, 20).forEach(w => Core.applyAnswer(st, w, 'jazh', true, 600));
   assert.ok(Core.taskDone(words, st, 600));
+  // 目标达到后可以继续：每次再学 10 个，直到这一课的新词用完；不跨入未解锁的课
+  assert.equal(Core.pickNew(words, st.cards, [1], st.newLog, 600).length, 0);
+  let more = Core.pickMore(words, st.cards, [1], st.newLog, 600);
+  assert.equal(more.length, 10); assert.ok(more.every(w => w.lesson === 1 && !st.cards[w.id]));
+  for (let k = 0; k < 5; k++) { more.forEach(w => Core.applyAnswer(st, w, 'jazh', true, 600)); more = Core.pickMore(words, st.cards, [1], st.newLog, 600); }
+  assert.equal(Core.newUsed(st.newLog, 600), words.filter(w => w.lesson === 1).length, 'can learn the whole lesson in one day');
+  assert.equal(more.length, 0);
   assert.ok(!Core.taskDone(words, st, 601), 'zhja due next day');
 });
 t('sanitizeState rejects junk, keeps valid', () => {
