@@ -19,6 +19,20 @@ t('embedded vocab block == vocab-L1-25.md (verbatim)', () => assert.equal(vocab.
 
 // ---- 解析 ----
 const { words, skipped } = Core.parseVocab(vocab);
+t('word recordings have both voices and valid vocabulary IDs across all lessons', () => {
+  const clips = JSON.parse(html.match(/const wordClips = (\{[\s\S]*?\}); \/\/ end clips/)[1]);
+  const ids = new Set(words.map(w => w.id));
+  const lessons = new Set();
+  for (const [id, stem] of Object.entries(clips)) {
+    assert(ids.has(id), id);
+    lessons.add(id.split('|')[0]);
+    assert.match(stem, /^[a-f0-9]{10}$/);
+    for (const g of ['m','w']) {
+      assert(fs.statSync(path.join(dir, 'audio/words', stem + '-' + g + '.mp3')).size > 500, id);
+    }
+  }
+  assert.equal(lessons.size, 25);
+});
 const per = {};
 for (const w of words) per[w.lesson] = (per[w.lesson] || 0) + 1;
 // 期望值 = 源文件中每个「## 第N课」下含「：」的非空行数（独立计数，不经过解析器）
