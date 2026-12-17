@@ -810,7 +810,7 @@ t('专项 sync: minna-zx-v1 merges per card by newer t (tie keeps local), resets
   assert.ok(ui.includes('const bundle = () => ({ state, kana, custom, zx })') && ui.includes('b.zx)'), 'zx in the synced payload');
   assert.ok(/zreset[\s\S]{0,400}zx\.resetAt = Date\.now\(\)/.test(ui) && ui.includes('重置专项进度'), 'settings reset uses resetAt');
 });
-t('专项 tokens: --num-* and the --nlv1–5 ramp in all four appearance blocks; tab-zx tint; levels 3–5 ≥3:1 against the cell background', () => {
+t('专项 tokens: --num-* and the --nlv1–5 ramp in all four appearance blocks; tab-zx tint; level 5 ≥3:1 against the cell background (yellow→orange ramp: low levels are light by design, the filled-dot count shows the level)', () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const blocks = [css.match(/^:root\{color-scheme:light dark;([\s\S]*?)\}\n/m)[1], css.match(/@media \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/)[1],
     css.match(/@media \(prefers-contrast:more\)\{:root\{([\s\S]*?)\}\}/)[1], css.match(/@media \(prefers-contrast:more\) and \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/)[1]];
@@ -819,7 +819,8 @@ t('专项 tokens: --num-* and the --nlv1–5 ramp in all four appearance blocks;
   blocks.forEach((b, i) => {
     for (const k of ['--num', '--num-fill', '--num-text', '--num-bg', '--nlv1', '--nlv2', '--nlv3', '--nlv4', '--nlv5']) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))[;}\\s]', 'i'), i + ' ' + k);
     const cell = i % 2 ? '#1c1c1e' : '#ffffff';
-    for (const lv of [3, 4, 5]) assert.ok(ratio(b.match(new RegExp('--nlv' + lv + ':(#[0-9a-f]{6})'))[1], cell) >= 3, 'block ' + i + ' level ' + lv);
+    assert.ok(ratio(b.match(/--nlv5:(#[0-9a-f]{6})/)[1], cell) >= 3, 'block ' + i + ' level 5');
+    assert.equal(new Set([1, 2, 3, 4, 5].map(lv => b.match(new RegExp('--nlv' + lv + ':(#[0-9a-f]{6})'))[1])).size, 5, 'block ' + i + ' five distinct levels');
     assert.ok(ratio('#000000', b.match(/--num-fill:(#[0-9a-f]{6})/)[1]) >= 4.5, 'black (--on-num) on --num-fill');
   });
   assert.ok(css.includes('body.tab-zx{--on-tint:var(--on-num);--tint:var(--num);') && blocks[0].includes('--on-num:#000;') && css.includes('--lv5:var(--nlv5)'), 'tab-zx maps tint and level ramp');
