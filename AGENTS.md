@@ -54,7 +54,7 @@ Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-
 
 ## Recorded word audio (private, not in this repo)
 
-Full-lesson word recordings (《大家的日语》 第1–50课, from 喜马拉雅 album 24761128) live in the **private** repo [zh0uquan/minna-audio](https://github.com/zh0uquan/minna-audio): `raw/lesson-NN.mp3` plus `tracks.tsv`; its README says where they came from. Get them with `gh repo clone zh0uquan/minna-audio ~/minna-audio`. This repo and its Pages site are public, so never commit those recordings, or clips cut from them, here. On the owner's Windows PC a working copy also sits in `C:\Users\k64154312\Documents\minna-audio\`.
+Full-lesson word recordings (《大家的日语》 第1–50课, from 喜马拉雅 album 24761128) live in the **private** repo [zh0uquan/minna-audio](https://github.com/zh0uquan/minna-audio): `raw/lesson-NN.mp3` plus `tracks.tsv`; its README says where they came from. Get them with `gh repo clone zh0uquan/minna-audio ~/minna-audio`. To cut them into per-word clips, follow `skills/split-word-audio/SKILL.md` in that repo. This repo and its Pages site are public, so never commit those recordings, or clips cut from them, here. On the owner's Windows PC a working copy also sits in `C:\Users\k64154312\Documents\minna-audio\`.
 
 ## Deploy
 
