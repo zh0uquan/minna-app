@@ -14,8 +14,8 @@ let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('  ok  ' + name); };
 
 // ---- 数据块与源文件一致 ----
-const src = fs.readFileSync(path.join(dir, 'vocab-L1-25.md'), 'utf8');
-t('embedded vocab block == vocab-L1-25.md (verbatim)', () => assert.equal(vocab.trim(), src.trim()));
+const src = ['vocab-L1-25.md','vocab-L26-50.md'].map(f => fs.readFileSync(path.join(dir,f),'utf8').trim()).join('\n\n');
+t('embedded vocab block matches both volumes (verbatim)', () => assert.equal(vocab.trim(), src.trim()));
 
 // ---- 解析 ----
 const { words, skipped } = Core.parseVocab(vocab);
@@ -31,7 +31,11 @@ t('word recordings have both voices and valid vocabulary IDs across all lessons'
       assert(fs.statSync(path.join(dir, 'audio/words', stem + '-' + g + '.mp3')).size > 500, id);
     }
   }
-  assert.equal(lessons.size, 25);
+  assert.equal(lessons.size, 50);
+  assert.equal(Object.keys(clips).length, words.length);
+  const generated = JSON.parse(html.match(/const syntheticWords = new Set\((\[.*?\])\);/)[1]);
+  assert.equal(new Set(generated).size, generated.length);
+  for (const id of generated) assert.ok(clips[id], id);
 });
 const per = {};
 for (const w of words) per[w.lesson] = (per[w.lesson] || 0) + 1;
@@ -52,8 +56,8 @@ console.log('Entries whose reading is not pure kana (no reading given in data): 
 nonKana.forEach(w => console.log('  L' + w.lesson + ' ' + w.raw));
 console.log('');
 
-t('25 lessons, counts match independent line count', () => {
-  assert.deepEqual(Object.keys(per).map(Number), Array.from({ length: 25 }, (_, i) => i + 1));
+t('50 lessons, counts match independent line count', () => {
+  assert.deepEqual(Object.keys(per).map(Number), Array.from({ length: 50 }, (_, i) => i + 1));
   assert.deepEqual(per, expect);
   assert.equal(skipped.length, 0);
 });
@@ -441,7 +445,7 @@ t('merge: kana cards and custom words (newer updated wins, tombstones are not re
   assert.deepEqual(Object.keys(b), ['state', 'kana', 'custom']);
   assert.equal(Core.withCustom([], b.custom).length, 3, 'tombstoned word not shown');
 });
-t('custom word validation: required fields, kana-only reading, kana writing may omit reading, lesson 1-25', () => {
+t('custom word validation: required fields, kana-only reading, kana writing may omit reading, lesson 1-50', () => {
   const ck = o => Core.checkCustom(Object.assign({ base: '', reading: '', meaning: '', lesson: 3 }, o), words, []);
   let r = ck({ base: '鉛筆削り', reading: 'えんぴつけずり', meaning: '卷笔刀' });
   assert.ok(r.ok, JSON.stringify(r.errors)); assert.deepEqual(r.value, { lesson: 3, base: '鉛筆削り', reading: 'えんぴつけずり', meaning: '卷笔刀' });
@@ -453,7 +457,7 @@ t('custom word validation: required fields, kana-only reading, kana writing may 
   assert.equal(ck({ base: '鉛筆削り', reading: 'ｴﾝﾋﾟﾂ', meaning: 'x' }).value.reading, 'エンピツ');
   assert.ok(ck({ base: '静か（な）', reading: 'しずか', meaning: 'x' }).errors.base);
   assert.ok(ck({ base: 'あ', meaning: '' }).errors.meaning);
-  for (const lesson of [0, 26, 'x', 2.5]) assert.ok(ck({ base: 'ああ', meaning: 'x', lesson }).errors.lesson, String(lesson));
+  for (const lesson of [0, 51, 'x', 2.5]) assert.ok(ck({ base: 'ああ', meaning: 'x', lesson }).errors.lesson, String(lesson));
 });
 t('custom word duplicates: exact (writing+reading, same lesson) blocked; same in other lesson / same writing or reading → warning only', () => {
   const sensei = find(1, '先生（せんせい）：老师（称呼）');
@@ -545,11 +549,11 @@ t('furigana: reading sits only over kanji; okurigana and kana stay bare; fallbac
 t('locked lessons fold into one row: range, single lesson, none locked, follows unlock', () => {
   const all = Core.lessonsOf(words);
   let f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 0));
-  assert.deepEqual([f.from, f.to, f.n], [2, 25, 24]);
-  assert.equal(f.label, '第 2–25 课 · 完成上一课 80% 后依次解锁');
+  assert.deepEqual([f.from, f.to, f.n], [2, 50, 49]);
+  assert.equal(f.label, '第 2–50 课 · 完成上一课 80% 后依次解锁');
   f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 3));
-  assert.equal(f.label, '第 4–25 课 · 完成上一课 80% 后依次解锁');
-  assert.equal(Core.lockedFold(all, all.slice(0, 24)).label, '第 25 课 · 完成上一课 80% 后解锁');
+  assert.equal(f.label, '第 4–50 课 · 完成上一课 80% 后依次解锁');
+  assert.equal(Core.lockedFold(all, all.slice(0, 49)).label, '第 50 课 · 完成上一课 80% 后解锁');
   assert.equal(Core.lockedFold(all, all), null);
 });
 t('recall hint: shown in the first 3 sessions only; counter parse tolerates junk; per mode', () => {
@@ -583,7 +587,8 @@ t('25 lesson icons: one per lesson, unique motif and drawing, Feather-style 24×
   assert.ok(Art.glyph(5).includes('viewBox="0 0 24 24"') && Art.glyph(5).includes('class="i"'), 'same svg.i class as the ICON set');
   assert.deepEqual([1, 2, 7, 8, 14].map(Art.chipColor), ['blue', 'indigo', 'purple', 'blue', 'purple'], 'chip colours cycle through 7');
   assert.ok(Art.chip(3, true).includes('c-off') && Art.chip(3).includes('c-teal') && Art.chip(3).includes('aria-hidden="true"'));
-  assert.equal(Art.chip(26), '');
+  assert.ok(Art.chip(26) && Art.chip(50));
+  assert.equal(Art.chip(51), '');
 });
 t('mascot: three moods from one SVG, decorative (aria-hidden), shown only on done / empty / summary', () => {
   for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
