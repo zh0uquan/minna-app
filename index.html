@@ -6283,7 +6283,7 @@ const Art = (() => {
   };
   // 词表行：写法 + 意思，右侧纯图标朗读按钮（44×44，有读屏名称）；点整行也发音
   const sayIcon = (id, reading) => '<button class="say ic" data-act="say" data-id="' + esc(id) + '" aria-label="朗读 ' + esc(reading) + '">' + icon('say') + '</button>';
-  const listRow = (w, extra, tail) => '<div class="it" data-act="say" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (syntheticWords.has(w.id) ? ' · AI 合成' : '') + (extra || '') + '</span></div>' +
+  const listRow = (w, extra, tail) => '<div class="it" data-act="say" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></div>' +
     (tail || '') + sayIcon(w.id, w.reading) + '</div>';
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
@@ -6768,7 +6768,7 @@ const Art = (() => {
         Object.entries(modes).map(([k,v]) => '<option value="' + k + '"' + (mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
         '<div class="cell"><span>缺录音时朗读</span><span class="val" data-voice>' + esc(voiceText()) + '</span></div>' + voiceSelect() +
         '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button></div>' +
-      '<p class="gf">词表标注「AI 合成」的词可能有读音偏差。选「仅真人录音」时，这些词改用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
+      '<p class="gf">选「仅真人录音」时，没有真人录音的词会用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
       '<h3 class="gh">iPhone 与 iPad 同步</h3>' +
       (sync.token
         ? '<div class="group">' + syncSt() + '<button class="cell" data-act="syncNow">立即同步</button><button class="cell danger" data-act="syncOff">断开</button></div>' +
