@@ -703,6 +703,104 @@ const numSrc = html.match(/<script id="num-core">([\s\S]*?)<\/script>/)[1];
 const { NumCore: N, ZxCore: Z } = new Function('Core', numSrc + '\nreturn { NumCore, ZxCore };')(Core);
 const zItems = Z.build(words);
 const zTopic = k => zItems.filter(it => it.topic === k);
+
+t('专项分组表: ordered groups, complete readings, distinct cards, and the original lesson catalogue', () => {
+  const { groups, items } = Z.reference(zItems), all = Object.values(groups).flat(), rows = all.flatMap(g => g.rows);
+  assert.deepEqual(Object.keys(groups), Z.TOPICS.map(t => t.key));
+  assert.deepEqual(Object.values(groups).map(gs => gs.map(g => g.name).join(' ')), [
+    '0–10 十位 百位 千位 万与亿 中间有零 电话', '几百日元 几千日元 几万日元 末位是4',
+    '整点 分钟 半点 时段 完整时刻', '几号 星期 月份 年份', '分钟 小时 天 周 月 年',
+    '天 周 月 年 早晚 每天', '人数 年龄 个数 物品 动物 楼层 次数'
+  ]);
+  assert.equal(all.length, 39);
+  assert.equal(rows.length, 469);
+  assert.equal(new Set(rows.map(it => it.id)).size, rows.length - groups.clock[1].rows.length);
+  assert.deepEqual(groups.clock[1].rows.map(it => it.id), groups.dur[0].rows.map(it => it.id));
+  assert.deepEqual(items.slice(0, zItems.length), zItems);
+  assert.equal(new Set(items.map(it => it.id)).size, items.length);
+  for (const [key, gs] of Object.entries(groups)) {
+    assert.equal(new Set(gs.map(g => g.key)).size, gs.length);
+    for (const g of gs) {
+      assert.equal(new Set(g.rows.map(it => it.id)).size, g.rows.length);
+      for (const it of g.rows) {
+        assert.equal(it.topic, key);
+        assert.ok(items.some(card => card.id === it.id) && it.label && it.meaning, it.id);
+        assert.match(it.speech, /^[\u3041-\u309f\u30a0-\u30ff]+$/, it.id);
+        if (it.wordId) assert.equal(it.speech, it.word.reading, it.id);
+        const q = Z.gen(it, 20500);
+        assert.equal(q.label, it.label);
+        assert.equal(q.speech, it.speech);
+        assert.deepEqual(Z.gen(it, 20501, 'practice'), q, 'group drill keeps its displayed example');
+        if (it.hear === 'pick') {
+          assert.equal(q.pickArt.text, it.meaning);
+          for (const pool of [g.rows, items]) {
+            const opts = Z.options(it, pool, Math.random);
+            assert.ok(opts.includes(it) && opts.length >= 2 && opts.length <= 4);
+            assert.equal(new Set(opts.map(o => o.id)).size, opts.length);
+            assert.equal(new Set(opts.map(o => o.word.base)).size, opts.length);
+          }
+        } else {
+          const a = q.ans;
+          assert.ok(Z.check(a, a.type === 'time' ? a.h + ':' + String(a.m).padStart(2, '0') : String(a.v), a.ap), it.id);
+          assert.ok(!Z.check(a, '', a.ap), it.id);
+        }
+      }
+    }
+  }
+});
+t('专项分组表: relative order, month and date exceptions, durations, time, prices, counters', () => {
+  const { groups: g } = Z.reference(zItems);
+  const rel = g.rel[0].rows, dates = g.date[0].rows, days = g.dur[2].rows;
+  assert.equal(rel.map(it => it.meaning).join(' '), '大前天 前天 昨天 今天 明天 后天 大后天');
+  assert.equal(rel.map(it => it.speech).join(' '), 'さきおととい おととい きのう きょう あした あさって しあさって');
+  assert.deepEqual(g.rel.flatMap(gr => gr.rows.filter(it => it.now).map(it => it.label)), ['今日', '今週', '今月', '今年']);
+  assert.equal(dates.length, 31);
+  assert.ok(dates.every((it, i) => it.label === (i + 1) + '日' && it.meaning === (i + 1) + '号'));
+  assert.deepEqual([1, 14, 17, 19, 20, 24, 31].map(d => dates[d-1].speech), ['ついたち', 'じゅうよっか', 'じゅうしちにち', 'じゅうくにち', 'はつか', 'にじゅうよっか', 'さんじゅういちにち']);
+  assert.equal(days[0].speech, 'いちにち');
+  assert.notEqual(dates[0].id, days[0].id);
+  assert.deepEqual([g.date[2], g.clock[0], g.dur[1]].map(gr => [4, 7, 9].map(i => gr.rows[i-1].speech)), [
+    ['しがつ','しちがつ','くがつ'], ['よじ','しちじ','くじ'], ['よじかん','ななじかん','くじかん']
+  ]);
+  assert.equal(g.num[4].rows.find(it => it.label === '1,000万').speech, 'いっせんまん');
+  assert.equal(g.num[6].rows[0].speech, 'ゼロさんのよんご');
+  assert.ok(g.price[3].rows.every(it => it.special && it.speech.endsWith('よえん')));
+  assert.equal(g.cnt[1].rows.at(-1).speech, 'はたち');
+  const tenThings = Z.gen(g.cnt[2].rows[9], 20500);
+  assert.deepEqual([tenThings.label, tenThings.speech, tenThings.ans.suf], ['十', 'とお', '']);
+  assert.equal(g.cnt[3].rows.find(it => it.label === '鉛筆一本').speech, 'えんぴついっぽん');
+  assert.equal(g.cnt[4].rows.find(it => it.label === '猫三匹').speech, 'ねこさんびき');
+});
+t('专项分组表: continue in group, shared word progress, backup, and no double review for minutes', () => {
+  const { groups, items, byTopic } = Z.reference(zItems);
+  const day = 20500, st = Core.blankState(), zx = Core.blankZx(), dates = groups.date[0].rows;
+  const seen = [];
+  for (const n of [12, 12, 7]) {
+    const q = Z.queue(dates, st, zx, day);
+    assert.equal(q.list.length, n);
+    for (const c of q.list) {
+      seen.push(c.w.id);
+      Z.apply(c.w, 'read', true, st, zx, day, 3000);
+    }
+  }
+  assert.deepEqual(seen, dates.map(it => it.id));
+  assert.equal(Z.queue(dates, st, zx, day).list.length, 0);
+  assert.ok(st.cards[dates[0].wordId].jazh);
+  assert.equal(Z.stats(groups.dur[2].rows, st, zx).started, 0, '1号 and 1天 have separate progress');
+  const min = groups.dur[0].rows.at(-1), extra = groups.rel[0].rows[0];
+  for (const it of [min, extra]) assert.equal(Z.apply(it, 'read', true, st, zx, day, 3000), 'zx');
+  const saved = Core.sanitizeZx(JSON.parse(JSON.stringify(zx)));
+  assert.equal(Z.stats(groups.clock[1].rows, st, saved).started, 1);
+  for (const key of ['clock', 'dur']) {
+    assert.equal(Z.stats(byTopic[key], st, saved).started, 1);
+    assert.ok(byTopic[key].every(it => it.topic === key));
+    assert.equal(byTopic[key].filter(it => it.id === min.id).length, 1);
+  }
+  const due = Z.due(items, st, saved, day + 1, 'hear');
+  assert.equal(due.filter(c => c.w.id === min.id).length, 1);
+  assert.ok(due.some(c => c.w.id === extra.id));
+  assert.deepEqual(st.newLog, Core.blankState().newLog);
+});
 console.log('\n专项: ' + zItems.length + ' cards, ' + zItems.filter(i => i.wordId).length + ' shared with the word list');
 
 t('reading algorithm: the 104 cases of design doc §5.4 (numbers, counters, dates, times, phone, parsing, seeded rng, range)', () => {

@@ -481,6 +481,66 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 .zrow .zl{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
 .zrow .zr{font-family:var(--font-ja);font-size:1.0625rem}
 .ztopic{font-size:.875rem;color:var(--label-2);margin-top:2px}
+/* 专项分组表：固定的三列和整行点读，窄屏也不需要横向滑动。 */
+.zref{max-width:800px;margin:0 auto;font-variant-numeric:tabular-nums}
+.zref button{min-height:44px;padding:6px 10px;border-radius:var(--r-sm);font-size:.9375rem}
+.zref :focus-visible{outline:2px solid var(--label);outline-offset:1px}
+.znav,.zgroups,.zcontrols,.zlinks,.zhead,.ztoggles,.ztoggles label{display:flex;align-items:center}
+.znav,.zgroups{gap:4px;flex-wrap:wrap}
+.znav button{flex:1 0 auto;background:var(--bg-cell);color:var(--label);border:1px solid var(--separator);font-weight:500}
+.znav button[aria-pressed=true]{background:var(--tint-bg);border-color:var(--tint-text);font-weight:700}
+.zgroups{margin:6px 0;gap:2px}
+.zgroups button{flex:1 0 auto;color:var(--label);background:none;font-weight:500}
+.zgroups button[aria-pressed=true]{background:var(--bg-cell);font-weight:700;text-decoration:underline;text-decoration-color:var(--tint-text);text-decoration-thickness:2px;text-underline-offset:5px}
+.zref .card{padding:8px 16px 12px;margin-bottom:8px}
+.zhead,.zlinks{justify-content:space-between;flex-wrap:wrap;gap:4px}
+.zhead h2{font-size:1.0625rem;line-height:1.35;margin:0}
+.ztoggles{gap:12px;font-size:.875rem}
+.ztoggles label{cursor:pointer;gap:5px;min-height:44px}
+.ztoggles input{margin:0;width:18px;height:18px;accent-color:var(--tint-text)}
+.zcontrols{position:sticky;top:calc(54px + max(10px,env(safe-area-inset-top)));z-index:2;background:var(--bg-cell);padding:6px 0 10px;gap:8px}
+.zcontrols button{flex:1 0 auto;gap:5px}
+.zcontrols button:not(.pri){color:var(--label)}
+.zcontrols button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tint-text);background:var(--tint-bg)}
+.zref table{width:100%;table-layout:fixed;border-collapse:collapse;color:var(--label);font-size:1.0625rem}
+.zref th,.zref td{text-align:left;padding:8px;overflow-wrap:anywhere;line-height:1.4}
+.zref th{font-size:.8125rem;color:var(--label-2);font-weight:500}
+.zref th:first-child{width:27%}
+.zref th:nth-child(2){width:43%}
+.zref tbody tr{border-top:.5px solid var(--separator);cursor:pointer;scroll-margin-block:148px 100px}
+.zref td:first-child{padding:0}
+.zref .zterm{display:flex;width:100%;justify-content:center;text-align:left;overflow-wrap:anywhere;color:inherit;background:none;padding:8px;font-size:inherit;min-height:48px;font-weight:600;flex-direction:column;align-items:flex-start;gap:4px}
+.zref .zterm:focus-visible{outline-offset:-2px}
+.zref .lv{display:flex;align-items:center;gap:3px;height:7px}
+.zref .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
+.zref .lv i.on{width:7px;height:7px;box-shadow:inset 0 0 0 1px var(--tint-text)}
+.zref tr.now,.zref tr.known{background:var(--tint-bg);color:var(--label)}
+.zref tr.now{font-weight:700;box-shadow:inset 3px 0 var(--tint-text)}
+.zref tr.saying{background:var(--tint-bg);outline:2px solid var(--tint-text);outline-offset:-2px}
+.zref .odd{font-weight:700;color:var(--tint-text)}
+.zref :is(.saying,.known) .odd{color:var(--label);text-decoration:underline;text-underline-offset:3px}
+.zref .hint{margin:0 0 4px;color:var(--label-2);font-size:.8125rem}
+.zref .zfoot{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;border-top:.5px solid var(--separator);padding:10px 4px 0;font-size:.8125rem;color:var(--label-2)}
+.zref .zlinks button{color:var(--label);font-weight:500;background:none}
+.zref .zlinks .due{background:var(--tint-fill);color:var(--on-tint);font-weight:600}
+.zdates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px 0}
+.zdates button{padding:4px;color:var(--label);background:var(--fill-2);font-weight:400;min-width:0}
+.zdates .odd{color:var(--label);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.zdates button[aria-pressed=true]{background:var(--tint-fill);color:var(--on-tint);font-weight:700;box-shadow:inset 0 0 0 1px var(--on-tint)}
+.zdates .zall{grid-column:span 2}
+.zref .zrelated{display:block;margin:auto;background:none;font-size:.875rem;font-weight:500}
+.zref.noreading .zspecial,.zref.noreading td:nth-child(2) span,.zref.nomeaning td:nth-child(3) span{display:none}
+.zref.noreading td:nth-child(2)::after,.zref.nomeaning td:nth-child(3)::after{content:'—'}
+@media(max-width:600px){
+  .znav button{flex:1 0 21%;padding:5px 3px}
+  .zgroups button{font-size:.875rem;padding:5px}
+  .zref .card{padding-inline:10px}
+  .zref table{font-size:.9375rem}
+  .zref td,.zref th,.zref .zterm{padding-inline:5px}
+  .zref .zlinks button{padding-inline:6px;font-size:.875rem}
+}
+@media(max-width:371px){.zdates{grid-template-columns:repeat(5,minmax(0,1fr))}.zhead h2{font-size:1rem}.ztoggles{gap:6px}}
+@media(max-height:360px){.zcontrols{padding-block:4px}.zref tbody tr{scroll-margin-block:128px 82px}}
 
 /* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
 .splash{display:none}
@@ -3915,7 +3975,7 @@ const ZxCore = (() => {
   }
   // 选择题的 4 个选项：同一组的词（昨天/今天…、这周/下周…）
   function options(it, items, rnd) {
-    const g = items.filter(o => o.group === it.group && o !== it);
+    const g = items.filter(o => o.group === it.group && o.id !== it.id);
     for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
     const out = [it].concat(g.slice(0, 3));
     for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
@@ -3932,7 +3992,170 @@ const ZxCore = (() => {
     if (t.h > 12) return t.h - 12 === ans.h % 12 && ans.ap === 'pm'; // 输入 16:40 也算 午後 4:40
     return t.h % 12 === ans.h % 12 && ap === ans.ap;
   }
-  return { KEY, SESSION, TOPICS, SPEC, build, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
+  // 查表和分组练习用同一份固定例子。已有的词或读法沿用原 id。
+  // 补充例子单独记进度，避免学会一个例子就点亮整组。混合复习按 id 去重。
+  function reference(base) {
+    const groups = Object.fromEntries(TOPICS.map(t => [t.key, []]));
+    const items = new Map(base.map(it => [it.id, it]));
+    const original = new Map(base.map(it => [it.word ? it.word.base : it.key, it]));
+    const seq = n => Array.from({ length: n }, (_, i) => i + 1);
+    const ten = seq(10), cn = '零一二三四五六七八九十';
+    const number = (v, suf = '') => ({ type: 'num', v, suf });
+    function group(topic, key, name, rows, hint = '') {
+      groups[topic].push({ key, name, rows, hint });
+      for (const row of rows) if (!items.has(row.id)) items.set(row.id, row);
+    }
+    function row(topic, L, key, label, reading, meaning, ans, special = false, sub = '') {
+      const source = original.get(key);
+      if (!source && !key.startsWith('ref-')) throw new Error('查表缺少原卡：' + key);
+      const id = source ? source.id : 'n:' + key;
+      const [speech, ...alts] = Array.isArray(reading) ? reading : [reading];
+      return { ...source, topic, L: source ? source.L : L, key, id, label, speech, meaning, special,
+        hear: 'type', sample: { label, reading: speech },
+        gen: () => q({ art: { t: 'text', text: label, sub }, aria: label + (sub ? '，' + sub : ''), ask: '读出来',
+          segs: [[speech, 1]], alts, also: alsoOf(alts), rule: [meaning], ans, label }) };
+    }
+    // 补充词不写入课本词表。读音见《漢字ペディア》一昨昨日、明明後日，以及文化庁 AJALT「日本語学習支援事業」教材第 43 页。
+    const extra = {
+      一昨昨日: ['day-3', 'さきおととい', '大前天', 'day', 4],
+      明明後日: ['day3', 'しあさって', '大后天', 'day', 4],
+      先々週: ['week-2', 'せんせんしゅう', '上上周', 'wk', 5],
+      先々月: ['month-2', 'せんせんげつ', '上上个月', 'mo', 5]
+    };
+    const aliases = { 一昨日: 'おととい', 明後日: 'あさって', 一昨年: 'おととし', 今年: 'ことし' };
+    function terms(labels, meanings) {
+      return labels.split(' ').map((label, i) => {
+        let it = original.get(aliases[label] || label);
+        if (!it) {
+          const [key, reading, meaning, group, L] = extra[label], id = 'n:ref-' + key;
+          const word = { id, base: label, reading, speech: reading, meaning, notes: [] };
+          it = { id, key, topic: 'rel', L, group, word, sample: { label, reading } };
+        }
+        const speech = it.word.reading, meaning = meanings ? meanings.split(' ')[i] : it.word.meaning;
+        const word = { ...it.word, base: label, meaning };
+        const now = ['今日', '今週', '今月', '今年'].includes(label);
+        const card = { ...it, word, label, speech, meaning, now, hear: 'pick' };
+        card.gen = () => q({ art: { t: 'text', text: label }, aria: label, ask: '读出这个词', segs: [[speech, 1]], label, meaning, rule: [meaning],
+          pickArt: { t: 'meaning', text: meaning }, ans: null });
+        return card;
+      });
+    }
+
+    // 数字：先读整位，再看组合和中间的零。
+    const num = (n, zh, key, special = false, label = fmt(n)) =>
+      row('num', n < 100 ? 1 : n < 1e8 ? 3 : 25, key || 'ref-num-' + n, label, N.readNum(n), zh, number(n), special);
+    group('num', 'units', '0–10', [0, ...ten].map(n => num(n, cn[n], 'n' + n)));
+    group('num', 'tens', '十位', [11, 12, 15, 20, 30, 40, 47, 50, 60, 70, 80, 90, 99].map(n =>
+      num(n, (n < 20 ? '' : cn[Math.floor(n / 10)]) + '十' + (n % 10 ? cn[n % 10] : ''), [40, 70, 90].includes(n) ? 'n' + n : null)));
+    for (const [key, unit, value, changes] of [['hundreds', '百', 100, N.HUN], ['thousands', '千', 1000, N.THO]]) {
+      group('num', key, unit + '位', seq(9).map(d =>
+        num(d * value, cn[d] + unit, d === 1 ? unit : changes[d] ? 'n' + d * value : null, !!changes[d])));
+    }
+    group('num', 'large', '万与亿', [
+      num(1e4, '一万', 'n1man', true, '1万'), num(1e5, '十万', null, false, '10万'),
+      num(1e6, '一百万', null, false, '100万'), num(1e7, '一千万', 'n1000man', true, '1,000万'),
+      num(1e8, '一亿', 'n1oku', true, '1億'), num(2e8, '二亿', null, false, '2億')
+    ]);
+    group('num', 'zeros', '中间有零', [num(105, '一百零五'), num(608, '六百零八'), num(1020, '一千零二十'),
+      num(2008, '二千零八'), num(10005, '一万零五')], '中间的 0 不读。');
+    group('num', 'phone', '电话', ['03-45', '06-78', '090-1234', '080-5609'].map(s => {
+      const v = s.replace(/-/g, '');
+      return row('num', 4, 'ref-phone-' + v, s, N.phone(s), '号码片段', { type: 'digits', v, show: s });
+    }), '逐位读，横线读「の」。');
+
+    const prices = (key, name, values) => group('price', key, name, values.map(n =>
+      row('price', 3, 'ref-yen-' + n, (n % 10000 ? fmt(n) : n / 10000 + '万') + '円', N.yen(n),
+        (n % 10000 ? fmt(n) : n / 10000 + '万') + '日元', number(n, '円'),
+        n % 10 === 4 || [3, 6, 8].includes(Math.floor(n / 100) % 10) || [3, 8].includes(Math.floor(n / 1000) % 10))));
+    prices('hundreds', '几百日元', [100, 200, 300, 400, 500, 600, 680, 700, 800, 900]);
+    prices('thousands', '几千日元', [1000, 1280, 2000, 3000, 3800, 4500, 5600, 7000, 8000, 9800]);
+    prices('large', '几万日元', [10000, 12800, 20000, 30000, 45600, 50000, 80000, 99000]);
+    prices('four', '末位是4', [4, 14, 24, 104, 304, 1004]);
+
+    const mins = [...ten, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+    function minutes(topic) {
+      return mins.map(n => {
+        const key = original.has('fun' + n) ? 'fun' + n : 'ref-fun-' + n;
+        return row(topic, 4, key, n + '分', N.count(n, 'fun'), n + (topic === 'dur' ? '分钟' : '分'),
+          number(n, '分'), N.count(n, 'fun')[0].endsWith('ぷん'));
+      });
+    }
+    const hours = (half) => H12.map(h => {
+      const odd = [4, 7, 9].includes(h), m = half ? 30 : 0;
+      return row('clock', 4, half ? 'ref-half-' + h : odd ? 'ji' + h : 'ref-ji-' + h,
+        h + (half ? '時半' : '時'), N.time(h, m), h + (half ? '点半' : '点'), { type: 'time', h, m }, odd);
+    });
+    group('clock', 'hours', '整点', hours(false));
+    group('clock', 'minutes', '分钟', minutes('clock'));
+    group('clock', 'half', '半点', hours(true));
+    group('clock', 'part', '时段', terms('朝 午前 昼 午後 晩 夜', '早晨 上午 中午 下午 晚上 夜里'));
+    group('clock', 'full', '完整时刻', [['am', 7, 0], ['am', 8, 15], ['am', 10, 40], ['pm', 1, 20], ['pm', 4, 30], ['pm', 9, 5]].map(([ap, h, m]) => {
+      const ja = (ap === 'am' ? '午前' : '午後') + h + '時' + (m === 30 ? '半' : m ? m + '分' : '');
+      const zh = (ap === 'am' ? '上午' : h >= 6 ? '晚上' : '下午') + h + '点' + (m === 30 ? '半' : m ? m + '分' : '');
+      return row('clock', 4, 'ref-' + ap + h + '-' + m, ja, N.time(h, m, ap), zh, { type: 'time', h, m, ap }, [4, 7, 9].includes(h));
+    }));
+
+    group('date', 'day', '几号', seq(31).map(d => row('date', 5, original.has(d + '日') ? d + '日' : 'ref-date-' + d,
+      d + '日', N.hi(d), d + '号', number(d, '日'), N.hi(d) !== N.readNum(d) + 'にち', '日期')));
+    group('date', 'week', '星期', terms('月曜日 火曜日 水曜日 木曜日 金曜日 土曜日 日曜日', '周一 周二 周三 周四 周五 周六 周日'));
+    group('date', 'month', '月份', H12.map(m => row('date', 5, original.has('gatsu' + m) ? 'gatsu' + m : 'ref-gatsu-' + m,
+      m + '月', N.gatsu(m), m + '月', number(m, '月'), [4, 7, 9].includes(m))));
+    group('date', 'year', '年份', [1994, 2000, 2014, 2024, 2025, 2026, 2027, 2030].map(y =>
+      row('date', 5, 'ref-year-' + y, y + '年', N.count(y, 'nen'), y + '年', number(y, '年'), y % 10 === 4)));
+
+    const counts = (topic, key, unit, zh, values = ten, noun = '', prefix = '') => values.map(n => {
+      const readings = N.count(n, key), label = noun ? noun + cn[n] + unit : n + unit;
+      const shared = key === 'tsu' ? (n === 10 ? '十' : cn[n] + 'つ') : key === 'nin' && n <= 2 ? cn[n] + '人' : key === 'sai' && n === 20 ? '二十歳' : '';
+      const id = shared || (original.has(key + n) ? key + n : 'ref-' + key + '-' + n);
+      const special = key === 'tsu' || readings[0] !== N.readNum(n) + N.C[key].suf;
+      const ans = number(n, key === 'tsu' && n === 10 ? '' : unit); // 十（とお）不加「つ」
+      if (noun) ans.pre = noun;
+      return row(topic, key === 'sai' ? 1 : key === 'kaiF' ? 3 : 11, id, key === 'tsu' ? shared : label,
+        readings.map(r => prefix + r), n + zh, ans, special);
+    });
+    group('dur', 'minutes', '分钟', minutes('dur'));
+    group('dur', 'hours', '小时', counts('dur', 'jikan', '時間', '小时', H12));
+    group('dur', 'days', '天', ten.map(n => row('dur', 11, n === 1 ? 'nichi1' : 'ref-days-' + n,
+      n + '日', N.nichikan(n), n + '天', number(n, '日'), n === 1, '天数')), '这里的「日」表示天数。');
+    group('dur', 'weeks', '周', counts('dur', 'shu', '週間', '周'));
+    group('dur', 'months', '月', counts('dur', 'kagetsu', 'か月', '个月', H12));
+    group('dur', 'years', '年', counts('dur', 'nen', '年', '年'));
+
+    group('rel', 'day', '天', terms('一昨昨日 一昨日 昨日 今日 明日 明後日 明明後日'));
+    group('rel', 'week', '周', terms('先々週 先週 今週 来週 再来週', '上上周 上周 本周 下周 下下周'));
+    group('rel', 'month', '月', terms('先々月 先月 今月 来月 再来月', '上上个月 上个月 本月 下个月 下下个月'));
+    group('rel', 'year', '年', terms('一昨年 去年 今年 来年 再来年'));
+    group('rel', 'morning', '早晚', terms('今朝 今晩', '今早 今晚'));
+    group('rel', 'every', '每天', terms('毎朝 毎晩 毎日'));
+
+    const counter = (...args) => counts('cnt', ...args);
+    group('cnt', 'people', '人数', counter('nin', '人', '人'));
+    group('cnt', 'age', '年龄', counter('sai', '歳', '岁', [...ten, 18, 20]));
+    group('cnt', 'amount', '个数', [...counter('tsu', 'つ', '个'), ...counter('ko', '個', '个')]);
+    group('cnt', 'things', '物品', [
+      ...counter('mai', '枚', '张纸', ten, '紙', 'かみ'), ...counter('dai', '台', '辆车', ten, '車', 'くるま'),
+      ...counter('satsu', '冊', '本书', ten, '本', 'ほん'), ...counter('hon', '本', '支铅笔', ten, '鉛筆', 'えんぴつ'),
+      ...counter('hai', '杯', '杯水', ten, '水', 'みず'), ...counter('soku', '足', '双鞋', ten, '靴', 'くつ')
+    ]);
+    group('cnt', 'animals', '动物', [
+      ...counter('hiki', '匹', '只猫', ten, '猫', 'ねこ'), ...counter('tou', '頭', '头牛', ten, '牛', 'うし'),
+      ...counter('wa', '羽', '只鸟', ten, '鳥', 'とり')
+    ]);
+    group('cnt', 'floor', '楼层', counter('kaiF', '階', '楼'));
+    group('cnt', 'times', '次数', [...counter('kai', '回', '次'), ...counter('do', '度', '次'),
+      ...[1, 2, 3].map(n => row('cnt', 11, 'ref-weekly-' + n, '週に' + n + '回', 'しゅうに' + N.count(n, 'kai')[0],
+        '每周' + n + '次', { ...number(n, '回'), pre: '週に' }, n === 1))]);
+    // 分钟可从时刻和时间长短两处进入。两处都显示进度，总数和混合复习只算一次。
+    const byTopic = {};
+    for (const { key } of TOPICS) {
+      const cards = new Map(base.filter(it => it.topic === key).map(it => [it.id, it]));
+      for (const g of groups[key]) for (const it of g.rows) if (!cards.has(it.id)) cards.set(it.id, it);
+      byTopic[key] = [...cards.values()];
+    }
+    return { groups, items: [...items.values()], byTopic };
+  }
+
+  return { KEY, SESSION, TOPICS, SPEC, build, reference, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
 })();
 </script>
 
@@ -4035,7 +4258,8 @@ const Art = (() => {
   // 专项（minna-zx-v1）：只存规则卡；和单词表共用的词记在 minna-srs-v1 的那条单词记录里
   let zx = load(ZxCore.KEY, Core.sanitizeZx, Core.blankZx);
   const saveZx = () => store(ZxCore.KEY, zx);
-  const zxItems = ZxCore.build(vocabWords);
+  const zxBase = ZxCore.build(vocabWords);
+  const { groups: zxGroups, items: zxItems, byTopic: zxTopics } = ZxCore.reference(zxBase);
   let words = [], byId = new Map();
   function rebuildWords() {
     words = Core.withCustom(vocabWords, custom);
@@ -6220,20 +6444,27 @@ const Art = (() => {
     ticket++;
     if (recording) recording.pause();
   }
-  function say(w, rate = 1) {
+  function say(w, rate = 1, done) {
     stopRecording();
     if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
     if (clip) clip.pause();
     const stem = wordClips[w.id];
-    if (!stem || mode === 'off' || window.lessonOne || (mode === 'original' && syntheticWords.has(w.id))) return speak(w, rate);
+    if (!stem || mode === 'off' || window.lessonOne || (mode === 'original' && syntheticWords.has(w.id))) return speak(w, rate, done);
     const question = S?.mode === 'listen' && S.queue[S.i];
     const voice = question && mode === 'alt' ? question.voice :
       mode === 'alt' || mode === 'original' ? (lastVoice.get(w.id) === 'm' ? 'w' : 'm') : mode;
     const current = ticket;
-    const fallback = () => { if (ticket === current) speak(w, rate); };
+    let settled = false;
+    const fallback = () => {
+      if (ticket !== current || settled) return;
+      settled = true;
+      speak(w, rate, done);
+    };
     try {
       if (TTS.on) speechSynthesis.cancel();
       if (!recording) recording = new Audio();
+      recording.onended = done ? () => { if (ticket === current && !settled) { settled = true; done(true); } } : null;
+      recording.onerror = done ? fallback : null;
       recording.src = 'audio/words/' + stem + '-' + voice + '.mp3';
       recording.playbackRate = rate;
       lastVoice.set(w.id, voice);
@@ -6264,8 +6495,8 @@ const Art = (() => {
   const preloadKana = items => {
     try { preloaded = [...new Set(items.map(KanaCore.audioPath))].map(src => { const a = new Audio(); a.preload = 'auto'; a.src = src; return a; }); } catch (e) { preloaded = []; }
   };
-  function speak(w, rate) {
-    if (!TTS.on) return;
+  function speak(w, rate, done) {
+    if (!TTS.on) return done?.(false);
     if (!TTS.voice) loadVoices();
     try {
       speechSynthesis.cancel();
@@ -6274,8 +6505,12 @@ const Art = (() => {
       if (TTS.voice) u.voice = TTS.voice;
       u.lang = 'ja-JP';
       if (rate) u.rate = rate;
+      if (done) {
+        const finish = ok => { u.onend = u.onerror = null; done(ok); };
+        u.onend = () => finish(true); u.onerror = () => finish(false);
+      }
       speechSynthesis.speak(u);
-    } catch (e) { /* 静默降级 */ }
+    } catch (e) { done?.(false); }
   }
 
   // ---------- 视图片段 ----------
@@ -6437,6 +6672,7 @@ const Art = (() => {
   // bar = { title 或 titleHTML, back: 返回按钮的 data-act, gear: false 隐藏设置按钮 }。标题跟着页面走，应用名只在 <title> 里（toolbars.md › Titles）
   const TAB_TITLE = { vocab: '单词', kana: '假名', zx: '专项' };
   function show(html, bar) {
+    zStopAudio();
     bar = bar || {};
     view = '';
     app.innerHTML = html;
@@ -6773,7 +7009,15 @@ const Art = (() => {
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
     zhome: () => zxHome(),
-    ztopic: d => zxTopic(d.topic, 0),
+    zoverview: () => zxOverview(),
+    ztopic: d => zChoose(d.topic),
+    ztable: d => zChoose(d.topic, null, 'znav'),
+    zgroup: d => zChoose(zTopicKey(), d.group, 'zgroups'),
+    zlesson: () => zxTopic(zTopicKey(), 0),
+    zdate: d => { zStopAudio(); zSelectDate(+d.i); if (+d.i >= 0) zPlay(+d.i, false); },
+    zrow: d => zPlay(+d.i, false),
+    zlisten: () => zPlayback?.whole ? zStopAudio() : zPlay(0, true),
+    zmix: () => zStart({ mixed: true }),
     zl: d => zxTopic(zScope.topic, +d.l),
     zstart: d => zStart(d),
     zplay: () => zSpeak(),
@@ -6820,6 +7064,8 @@ const Art = (() => {
   });
   document.addEventListener('change', e => { if (e.target.id === 'lessonsel') browse(+e.target.value); if (e.target.id === 'ztopicsel') zxTopic(e.target.value, 0); });
   document.addEventListener('change', e => {
+    if (e.target.id === 'zreading') app.querySelector('.zref').classList.toggle('noreading', !(zReading = e.target.checked));
+    if (e.target.id === 'zmeaning') app.querySelector('.zref').classList.toggle('nomeaning', !(zMeaning = e.target.checked));
     if (e.target.id === 'recording-mode') {
       mode = e.target.value;
       stopRecording();
@@ -6847,6 +7093,17 @@ const Art = (() => {
     say(S.queue[S.i].w);
   });
   // iPad 外接键盘 / 电脑键盘快捷键（输入框和已聚焦按钮的按键交给浏览器原生处理）
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    if (e.key === 'Escape' && zPlayback) { zStopAudio(); return; }
+    const menu = e.target.closest('.znav,.zgroups,.zdates');
+    if (!menu || e.target.tagName !== 'BUTTON') return;
+    const buttons = [...menu.children], n = buttons.length, i = buttons.indexOf(e.target);
+    const j = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault();
+    buttons[j].focus(); buttons[j].click();
+  });
   document.addEventListener('keydown', e => {
     if (!S || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const tag = e.target.tagName;
@@ -7289,7 +7546,7 @@ const Art = (() => {
   const ZT_ICON = { num: 'hash', price: 'tag', clock: 'clockT', date: 'cal', dur: 'hourglass', rel: 'rel', cnt: 'layers' };
   ICON.tag = Art.LESSON[3][1]; ICON.clockT = Art.LESSON[4][1]; ICON.book = Art.LESSON[2][1]; ICON.cup = Art.LESSON[19][1]; ICON.pencil = ICON.pen;
   const zChip = k => '<span class="chip c-zx" aria-hidden="true">' + icon(ZT_ICON[k]) + '</span>';
-  const zOf = (k, L) => zxItems.filter(it => (!k || it.topic === k) && (!L || it.L === L));
+  const zOf = (k, L, lesson) => lesson ? zxBase.filter(it => it.topic === k && (!L || it.L === L)) : zxTopics[k];
   const zRec = it => ZxCore.recOf(it, state, zx);
   const zDue = () => ZxCore.due(zxItems, state, zx, today());
   let zScope = { topic: 'num', L: 0 }, zLast = null;
@@ -7301,8 +7558,107 @@ const Art = (() => {
     return '<span class="lv' + stage(lv) + '" role="img" aria-label="' + esc(recLabel(r)) + '">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span>';
   };
 
+  // 查表不改变进度。练习只使用当前分组，听完或答完都能回到原处。
+  let zGroup = zxGroups.rel[0], zDate = 0, zReading = true, zMeaning = true, zPlayback = null;
+  const zCalendar = () => zGroup === zxGroups.date[0];
+  const zTopicKey = () => zGroup.rows[0].topic;
+  function zChoose(topic, key, focus) {
+    zGroup = zxGroups[topic].find(g => g.key === key) || zxGroups[topic][0];
+    zDate = 0;
+    zxHome();
+    if (focus) app.querySelector('.' + focus + ' [aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  function zRows() {
+    return zGroup.rows.map((it, i) => {
+      if (zCalendar() && zDate !== -1 && i !== zDate) return '';
+      const r = zRec(it), cls = (it.now ? 'now ' : '') + (ZxCore.isMastered(r) ? 'known' : '');
+      return '<tr class="' + cls + '" data-act="zrow" data-i="' + i + '">' +
+        '<td><button class="zterm"><span><span class="vh">朗读 </span><span lang="ja">' + esc(it.label) + '</span></span>' + zDots(r) + '</button></td>' +
+        '<td><span lang="ja"' + (it.special ? ' class="odd"' : '') + '>' + esc(it.speech) + '</span></td><td><span>' + esc(it.meaning) + '</span></td></tr>';
+    }).join('');
+  }
+  function zSelectDate(i) {
+    const grid = app.querySelector('.zdates'), table = app.querySelector('.zref table');
+    if ((i === -1) !== (zDate === -1)) {
+      const focus = document.activeElement;
+      if (i === -1) table.before(grid); else table.after(grid);
+      if (grid.contains(focus)) focus.focus({ preventScroll: true });
+    }
+    zDate = i;
+    for (const b of grid.children) b.setAttribute('aria-pressed', +b.dataset.i === i);
+    table.tBodies[0].innerHTML = zRows();
+    if (i === -1) table.tBodies[0].rows[0].scrollIntoView({ block: 'nearest' });
+  }
+  function zListenLabel(playing) {
+    const b = app.querySelector('[data-act="zlisten"]');
+    if (!b) return;
+    b.setAttribute('aria-pressed', playing);
+    b.innerHTML = icon('say') + (playing ? '停止播放' : '整组播放');
+  }
+  function zStopAudio(cancel = true) {
+    if (!zPlayback) return;
+    const active = zPlayback;
+    zPlayback = null;
+    clearTimeout(active.timer);
+    if (cancel) {
+      stopRecording();
+      if (TTS.on) speechSynthesis.cancel();
+    }
+    app.querySelector('.zref .saying')?.classList.remove('saying');
+    if (active.whole) zListenLabel(false);
+  }
+  function zPlay(i, whole) {
+    zStopAudio();
+    const active = zPlayback = { whole };
+    if (whole) zListenLabel(true);
+    function advance() {
+      if (zPlayback !== active) return;
+      if (zCalendar() && zDate !== -1 && zDate !== i) zSelectDate(i);
+      app.querySelector('.zref .saying')?.classList.remove('saying');
+      const tr = app.querySelector('[data-act="zrow"][data-i="' + i + '"]');
+      tr.classList.add('saying');
+      if (whole || zCalendar()) tr.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      say(zGroup.rows[i], 1, ok => {
+        if (zPlayback !== active) return;
+        if (!whole || ++i === zGroup.rows.length) return zStopAudio(false);
+        active.timer = setTimeout(advance, ok ? 280 : 0);
+      });
+    }
+    advance();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) zStopAudio(); });
+  window.addEventListener('pagehide', zStopAudio);
+
   function zxHome() {
     S = null; views.zx = zxHome;
+    const k = zTopicKey(), g = zGroup, st = ZxCore.stats(g.rows, state, zx), due = zDue().length;
+    const nav = ZT.map(t => '<button data-act="ztable" data-topic="' + t.key + '" aria-pressed="' + (t.key === k) + '">' + t.name + '</button>').join('');
+    const groups = zxGroups[k].map(x => '<button data-act="zgroup" data-group="' + x.key + '" aria-pressed="' + (x === g) + '">' + x.name + '</button>').join('');
+    const dates = zCalendar() ? '<div class="zdates" role="group" aria-label="几号">' + g.rows.map((it, i) =>
+      '<button data-act="zdate" data-i="' + i + '" aria-label="' + it.meaning + '" aria-pressed="' + (i === zDate) + '"' + (it.special ? ' class="odd"' : '') + '>' + (i + 1) + '</button>').join('') +
+      '<button class="zall" data-act="zdate" data-i="-1" aria-pressed="' + (zDate === -1) + '">全部</button></div>' : '';
+    const links = '<div class="zlinks"><button data-act="zlesson">按课练习</button><button data-act="zoverview">全部进度</button>' +
+      '<button data-act="zmix"' + (due ? ' class="due"' : '') + '>混合复习' + (due ? ' ' + due : '') + '</button></div>';
+    show('<div class="zref' + (zReading ? '' : ' noreading') + (zMeaning ? '' : ' nomeaning') + '">' +
+      (storageOk ? '' : '<div class="warn">无法保存进度，请用浏览器正常窗口打开。</div>') +
+      '<nav class="znav" aria-label="专项">' + nav + '</nav><nav class="zgroups" aria-label="小组">' + groups + '</nav>' +
+      (due ? links : '') + '<section class="card"><div class="zhead"><h2 id="ztitle">' + ZT_BY[k].name + ' · ' + g.name + '</h2>' +
+      '<div class="ztoggles"><label><input type="checkbox" id="zreading"' + (zReading ? ' checked' : '') + '>读音</label>' +
+      '<label><input type="checkbox" id="zmeaning"' + (zMeaning ? ' checked' : '') + '>中文</label></div></div>' +
+      '<div class="zcontrols"><button data-act="zlisten" aria-pressed="false">' + icon('say') + '整组播放</button>' +
+      '<button class="pri" data-act="zstart" data-topic="' + k + '" data-group="' + g.key + '">' + icon('listen') + '练习这组</button></div>' +
+      '<p class="hint">' + (dates ? '点日期听发音。下划线标出特殊读音。' : '点一行听发音。' + esc(g.hint) +
+      (g.rows.some(it => it.special) ? '<span class="zspecial">粗体标出特殊读音。</span>' : '')) + '</p>' +
+      (zDate === -1 ? dates : '') + '<table aria-labelledby="ztitle"><thead><tr><th scope="col">日语</th><th scope="col">读音</th><th scope="col">中文</th></tr></thead>' +
+      '<tbody' + (dates ? ' aria-live="polite"' : '') + '>' + zRows() + '</tbody></table>' + (zDate === -1 ? '' : dates) +
+      '<div class="zfoot"><span>已学 ' + st.started + '/' + st.total + ' · 掌握 ' + st.mastered + '</span>' +
+      (st.started ? '<span>圆点表示认读等级</span>' : '') + '</div>' +
+      (dates ? '<button class="zrelated" data-act="ztopic" data-topic="rel">昨天、今天、明天 → 相对时间</button>' : '') +
+      '</section>' + (due ? '' : links) + '</div>');
+  }
+
+  function zxOverview() {
+    S = null; views.zx = zxOverview;
     const st = ZxCore.stats(zxItems, state, zx), due = zDue().length;
     // 下一个可学新卡的专项：先找学过一部分的，再找没开始的
     const open = ZT.filter(t => zOf(t.key).some(it => !zRec(it).read));
@@ -7323,12 +7679,12 @@ const Art = (() => {
       '<section class="lessons"><h2 style="margin-top:0">各专项</h2><div class="muted">进度条 = 认读达到 2 级的卡。和单词表共用的词（如 先週、14日）两边进度相同。</div>' +
       '<div class="lesson-grid">' + ZT.map(card).join('') + '</div></section>' +
       '<section class="data">' + syncMini() +
-      '<footer>共 ' + zxItems.length + ' 张卡，其中 ' + zxItems.filter(it => it.wordId).length + ' 个是单词表里的词。认读答对后，第二天出听写或选择。间隔同单词：1/3/7/14/30 天。</footer></section></div>');
+      '<footer>共 ' + zxItems.length + ' 张卡，其中 ' + zxItems.filter(it => it.wordId).length + ' 个是单词表里的词。认读答对后，第二天出听写或选择。间隔同单词：1/3/7/14/30 天。</footer></section></div>', { title: '专项进度', back: 'zhome' });
   }
 
   function zxTopic(key, L) {
     S = null; zScope = { topic: key, L: L || 0 }; views.zx = () => zxTopic(key, L);
-    const all = zOf(key), list = L ? all.filter(it => it.L === L) : all, Ls = [...new Set(all.map(it => it.L))].sort((a, b) => a - b);
+    const all = zOf(key, 0, true), list = L ? all.filter(it => it.L === L) : all, Ls = [...new Set(all.map(it => it.L))].sort((a, b) => a - b);
     const kinds = new Set(list.map(it => it.hear)), hearLabel = kinds.size === 2 ? '听写·选择' : kinds.has('pick') ? '选择' : '听写';
     const st = ZxCore.stats(list, state, zx);
     const row = it => {
@@ -7338,7 +7694,7 @@ const Art = (() => {
       return '<div class="it zrow" data-act="say" data-id="' + esc(it.id) + '"><div class="w"><span class="zl" lang="ja">' + esc(it.label) + '</span><span class="zr" lang="ja">' + esc(it.sample.reading) + '</span>' + ex + '</div>' +
         zDots(r) + sayIcon(it.id, it.sample.reading) + '</div>';
     };
-    const dl = 'data-topic="' + key + '" data-l="' + (L || 0) + '"';
+    const dl = 'data-lesson="1" data-topic="' + key + '" data-l="' + (L || 0) + '"';
     const sel = '<span class="tselw"><select class="tsel" id="ztopicsel" aria-label="选择专项">' + ZT.map(t => '<option value="' + t.key + '"' + (t.key === key ? ' selected' : '') + '>' + t.name + '</option>').join('') +
       '</select><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevD + '</svg></span>';
     show('<div class="card lst"><div class="btns" style="margin-top:4px"><button class="pri go" data-act="zstart" ' + dl + '>学习' + (L ? '第' + L + '课的' : '这个专项的') + '卡</button></div>' +
@@ -7348,13 +7704,18 @@ const Art = (() => {
       '<div class="list">' + list.map(row).join('') + '</div></div>', { titleHTML: zChip(key) + sel, back: 'zhome' });
   }
 
-  // 开始：d.topic/d.l 限定范围（不限定 = 全部专项的到期卡），d.skill = read | hear（不限定 = 混合）
+  // 续练沿用选中的组或课次。混合复习只取到期卡，没有到期卡时可自由练习。
+  function zPool(d) {
+    if (!d.topic) return zxItems;
+    if (d.group) return zxGroups[d.topic].find(g => g.key === d.group).rows;
+    return zOf(d.topic, +d.l || 0, d.lesson);
+  }
   function zStart(d) {
-    const scope = d.topic ? zOf(d.topic, +d.l || 0) : zxItems, skill = d.skill || undefined;
+    const scope = zPool(d), skill = d.skill || undefined;
     const qd = ZxCore.queue(scope, state, zx, today(), skill, !d.topic); // 首页「开始复习」只出到期卡
-    const sc = { topic: d.topic || '', l: d.l || '0', skill: d.skill || '' };
+    const sc = { topic: d.topic || '', l: d.l || '0', skill: d.skill || '', group: d.group || '', lesson: d.lesson || '' };
     if (qd.list.length) return zSession(qd.list, false, sc);
-    if (!d.topic) return notice('今天没有到期的卡。点一个专项学新卡。', 'zhome', 'sleepy');
+    if (!d.topic && !d.mixed) return notice('今天没有到期的卡。点一个专项学新卡。', 'zhome', 'sleepy');
     // 范围里没有到期卡、也没有新卡：随机 10 张练习，不计进度
     const learned = scope.filter(it => zRec(it).read), pool = learned.length ? learned : scope;
     zSession(shuffle(pool).slice(0, 10).map(w => ({ w, dir: skill || 'read' })), true, sc);
@@ -7367,7 +7728,8 @@ const Art = (() => {
   function zSpeak(rate) {
     const c = S && S.mode === 'zx' && S.queue[S.i];
     if (!c || !c.q) return;
-    speak({ speech: (c.dir === 'hear' && c.q.hearSpeech) || c.q.speech }, rate);
+    const speech = (c.dir === 'hear' && c.q.hearSpeech) || c.q.speech;
+    say(c.w.wordId && c.w.word.reading === speech ? c.w.word : { speech }, rate);
   }
 
   // ---------- 题面 ----------
@@ -7390,7 +7752,7 @@ const Art = (() => {
       case 'cal': return '<div class="calp' + (a.wide ? ' wide' : '') + '" role="img" aria-label="' + lab + '"><div class="mo" lang="ja">' + esc(a.top) + '</div><div class="dd' + (a.big.length > 2 && !a.wide ? ' sm2' : '') + '" lang="ja">' + esc(a.big) + '</div></div>';
       case 'count': return '<div class="cnt" role="img" aria-label="' + lab + '"><div class="ppl" aria-hidden="true">' + icon(a.icon).repeat(a.n) + '</div><div class="nn" lang="ja">' + esc(a.text) + '</div></div>';
       case 'word': return '<div class="big">' + wordHTML(it.word, !revealed && it.word.reading !== it.word.base) + '</div>';
-      default: return '<div class="tx' + (a.text.length > 8 || a.t === 'phone' ? ' long' : '') + '" role="img" aria-label="' + lab + '" lang="ja">' + esc(a.text) + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>';
+      default: return '<div class="tx' + (a.text.length > 5 || a.t === 'phone' ? ' long' : '') + '" role="img" aria-label="' + lab + '" lang="ja">' + esc(a.text) + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>';
     }
   }
   // 选择题的题面：相对时间画成一排格子，星期画成一周，其余写中文意思
@@ -7424,7 +7786,8 @@ const Art = (() => {
     if (!c.q) c.q = ZxCore.gen(it, today(), S.practice ? 'p' + S.i : '');
     const q = c.q;
     const meta = '<div class="row"><div class="meta"><span>' + (S.phase === 'retest' ? '复测' : { read: '认读', type: '听写', pick: '选择' }[kind]) + ' ' + (S.i + 1) + '/' + S.queue.length + '</span>' +
-      '<span class="tag">' + ZT_BY[it.topic].name + '</span>' + (c.isNew ? '<span class="tag">新卡</span>' : '') + '<span class="tag">第' + it.L + '课</span>' +
+      '<span class="tag">' + ZT_BY[it.topic].name + (S.scope.group ? ' · ' + zGroup.name : '') + '</span>' +
+      (c.isNew ? '<span class="tag">新卡</span>' : '') + (S.scope.group || it.id.startsWith('n:ref-') ? '' : '<span class="tag">第' + it.L + '课</span>') +
       (S.practice ? '<span class="tag">不计进度</span>' : st && st.t ? '<span class="tag">' + st.box + '级</span>' : '') + '</div>' +
       '<button class="small" data-act="quit">结束</button></div>' + (S.phase === 'retest' && S.i === 0 ? '<div class="warn">复测本次答错的卡（不影响进度）</div>' : '');
     let body;
@@ -7435,12 +7798,12 @@ const Art = (() => {
           ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
           : '<div class="btns"><button class="pri go" data-act="reveal">显示读音</button></div>' + kbd('<kbd>空格</kbd> 显示读音' + (q.art.t === 'word' ? ' · <kbd>F</kbd> 读音' : '')));
     } else if (kind === 'pick') {
-      if (!c.opts) c.opts = ZxCore.options(it, zxItems, Math.random);
+      if (!c.opts) c.opts = ZxCore.options(it, S.scope.group ? zPool(S.scope) : zxItems, Math.random);
       const p = S.picked;
       const opts = c.opts.map((o, k) => '<button class="opt' + (p == null ? '' : o === it ? ' right' : k === p ? ' wrongpick' : '') + '" data-act="zpick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + wordHTML(o.word) + '</button>').join('');
       body = '<div class="stage">' + pickArtHTML(q.pickArt) + '<p class="ask">选出对应的词</p><div class="opts zopts">' + opts + '</div>' +
         (p == null ? '' : '<div class="res ' + (c.opts[p] === it ? 'y" role="status">' + okMark + '正确' : 'n" role="status">✗ 不对') + '：' + ja(it.word.base) + ' ' + esc(it.word.meaning) + '</div>') + '</div>' +
-        (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择') : '<div class="btns"><button class="pri go" data-act="znext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题 · <kbd>R</kbd> 朗读'));
+        (p == null ? kbd('<kbd>1</kbd>–<kbd>' + c.opts.length + '</kbd> 选择') : '<div class="btns"><button class="pri go" data-act="znext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题 · <kbd>R</kbd> 朗读'));
     } else if (!S.result) {
       const a = q.ans, time = a.type === 'time';
       body = '<div class="stage"><div class="art"><button class="play" data-act="zplay" aria-label="播放读音（可重复）">' + icon('say') + '</button></div><div class="ptools"><button class="small" data-act="zslow">慢速再听</button></div>' +
@@ -7480,11 +7843,13 @@ const Art = (() => {
   function zSummary(s) {
     const done = !zDue().length;
     zLast = s.wrong.filter(x => x.q);
-    const scopeItems = s.scope.topic ? zOf(s.scope.topic, +s.scope.l || 0) : zxItems;
+    const scopeItems = zPool(s.scope);
     const nq = ZxCore.queue(scopeItems, state, zx, today(), s.scope.skill || undefined, !s.scope.topic), more = s.practice ? 0 : nq.list.length + nq.more;
     const rows = zLast.map((x, i) => '<div class="it" data-act="zsayq" data-i="' + i + '"><div class="w"><span class="zr" lang="ja">' + esc(x.q.speech) + '</span><span class="m">' + esc(x.q.label) + (x.q.rule.length ? ' · ' + ruleHTML(x.q.rule) : '') + '</span></div>' +
       '<button class="say ic" data-act="zsayq" data-i="' + i + '" aria-label="朗读 ' + esc(x.q.speech) + '">' + icon('say') + '</button></div>').join('');
-    const sk = s.scope.topic ? ' data-topic="' + s.scope.topic + '" data-l="' + s.scope.l + '"' + (s.scope.skill ? ' data-skill="' + s.scope.skill + '"' : '') : '';
+    const sk = s.scope.topic ? ' data-topic="' + s.scope.topic + '" data-l="' + s.scope.l + '"' +
+      (s.scope.group ? ' data-group="' + s.scope.group + '"' : '') + (s.scope.lesson ? ' data-lesson="1"' : '') +
+      (s.scope.skill ? ' data-skill="' + s.scope.skill + '"' : '') : '';
     show('<div class="card">' + sumHead(s, done) +
       '<p>' + (s.ok + s.ng ? '认读：答对 ' + s.ok + '，答错 ' + s.ng : '') + (s.ok + s.ng && s.hok + s.hng ? '<br>' : '') + (s.hok + s.hng ? '听写/选择：答对 ' + s.hok + ' / ' + (s.hok + s.hng) : '') + (s.practice ? '（不计进度）' : '') + '</p>' +
       (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
