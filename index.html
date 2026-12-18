@@ -521,6 +521,70 @@ html.splashing{overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区
 @keyframes sp-fall{from{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,48vh) rotate(160deg)}to{transform:translate(-6px,100vh) rotate(320deg)}}
 @keyframes sp-fade{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.splashing .splash{display:none}}
+.buddy{padding:0;background:transparent;min-width:54px}
+.buddy .oni,.listen-face .oni{width:56px;height:56px;display:block;margin:auto}
+.daily{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.daily button,.daily>div{text-align:left;padding:12px;background:var(--fill-2);color:var(--label);border-radius:14px;font-size:15px;font-weight:500}
+.daily button{display:block}
+.listen-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.listen-choices .opt{min-height:78px;padding:10px 5px;font-size:1.25rem;overflow-wrap:anywhere}
+.listen-controls{display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.listen-controls button{padding:8px 14px}
+.prev-ok .oni{height:44px;width:44px}
+.daily .bar{margin:9px 0 0}
+.daily b{color:var(--accent-text)}
+.sample{width:100%;padding:10px 16px;margin:14px auto 0;background:var(--bg-grouped);color:var(--label);border-radius:16px;text-align:left}
+.sample p{font-size:19px;line-height:1.6;margin:4px 0;overflow-wrap:anywhere}
+.sample strong{color:var(--accent-text)}
+.sample button,.tools .slow{min-height:44px;min-width:44px;padding:8px;background:transparent;color:var(--accent-text)}
+.sample .row{flex-wrap:wrap;gap:4px}
+.sample [hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .greet{animation:greet .52s ease-out}
+ .nod{animation:nod .45s ease-out}
+ @keyframes greet{30%{transform:translateY(-7px) rotate(-10deg)}70%{transform:rotate(7deg)}}
+ @keyframes nod{45%{transform:translateY(4px) rotate(9deg)}}
+}
+body:has(.study) .top,body:has(.today .daily) #top{display:none}
+.study .big:not(.zh){font-size:clamp(2.6rem,12vw,4rem)}
+.study .big .rt{color:var(--accent-text)}
+.study .ans.zh{border:0;padding-top:0}
+@media(min-width:600px) and (max-height:520px){
+.study .card:has(.listen-face){display:grid;grid-template-columns:2fr 3fr;column-gap:16px;align-items:center}
+.study .card:has(.listen-face)>*{grid-column:1/-1;margin-block:3px}
+.study .card:has(.listen-face)>:is(h2,.listen-face,.listen-controls){grid-column:1}
+.study .card:has(.listen-face)>h2{font-size:18px}
+.study .card:has(.listen-face)>.listen-choices{grid-column:2;grid-row:3/6}
+.study .listen-controls button{font-size:15px;padding:4px}
+}
+.today h2{font-size:1.65rem;margin:5px 0 18px}
+.today .buddy{display:grid;place-content:center;justify-items:center;margin:auto;width:144px;height:144px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-cell) 89%,transparent 90%),conic-gradient(var(--accent) var(--pct),var(--tint-bg) 0);color:var(--label);font-size:21px}
+.today .buddy .oni{width:80px;height:80px}
+.today .daily{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0}
+.today .daily>*{background:none;text-align:center;padding:4px 0;color:var(--label-2);display:block}
+.today .daily b{display:block;color:var(--label);font-size:20px}
+.today .modes{display:flex;flex-direction:column;gap:0;margin-top:16px}
+.today .modes button{flex-direction:row;justify-content:flex-start;width:100%;background:none;color:var(--label);min-height:54px;border-bottom:1px solid var(--separator);border-radius:0;gap:14px}
+.today .modes svg{color:var(--accent-text)}
+.today .modes button:after{content:"›";margin-left:auto;color:var(--label-2)}
+.study .card{min-height:min(80svh,720px);padding:18px clamp(14px,4vw,32px) 24px}
+.study .bar{margin:8px 0 14px;height:5px}
+.study .btns.two button{min-height:52px;background:var(--tint-bg);color:var(--accent-text)}
+.study .btns.two .ok{background:var(--accent-fill);color:var(--on-accent)}
+.study .ans.zh{font-size:1.2rem}
+.study .listen-face{position:relative;margin:auto auto 12px;width:126px}
+.study .listen-face svg{width:100%;height:auto}
+.listen-face .phones{position:absolute;inset:0;pointer-events:none;color:var(--accent-fill)}
+.study .listen-controls{display:grid;gap:4px;margin:0 auto auto;width:min(100%,420px);grid-template-columns:1fr}
+.study .listen-controls button{min-height:48px}
+.study .listen-controls button:last-child{color:var(--accent-text);background:none}
+.study .listen-choices .opt{border-radius:16px;min-width:0;white-space:normal}
+.study .small,.today .go{min-height:44px}
+@media(max-width:743.98px){body:not(.in-session) .wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))}}
+@media(orientation:landscape) and (max-height:520px){
+.study .listen-face{width:72px}.study .listen-controls{grid-template-columns:1fr 1fr}
+.study .listen-choices .opt{min-height:50px}.study .card{padding-block:10px}
+}
 </style>
 </head>
 <body>
@@ -2984,13 +3048,13 @@ const Core = (() => {
     const out = blankState();
     for (const [id, c] of Object.entries(obj.cards)) {
       const cc = {};
-      for (const dir of ['jazh', 'zhja']) {
+      for (const dir of ['jazh', 'zhja', 'hear']) {
         const s = c && c[dir];
         if (s && Number.isInteger(s.box) && s.box >= 1 && s.box <= 5 && Number.isFinite(s.due)) {
           cc[dir] = sanitizeRec(s);
         }
       }
-      if (cc.jazh || cc.zhja) out.cards[id] = cc;
+      if (cc.jazh || cc.zhja || cc.hear) out.cards[id] = cc;
     }
     const nl = obj.newLog;
     if (nl && Number.isFinite(nl.day) && Array.isArray(nl.ids)) out.newLog = { day: nl.day, ids: nl.ids.filter(x => typeof x === 'string') };
@@ -3053,7 +3117,7 @@ const Core = (() => {
     if (cut) out.resetAt = cut;
     return out;
   }
-  const mergeState = (l, r) => mergeProgress(l, r, ['jazh', 'zhja'], 'newLog', 'ids');
+  const mergeState = (l, r) => mergeProgress(l, r, ['jazh', 'zhja', 'hear'], 'newLog', 'ids');
   // 专项（minna-zx-v1）：规则卡 id 以 n: 开头，技能 read / hear；没有每日额度，所以没有日志
   const ZX_DIRS = ['read', 'hear'];
   const blankZx = () => ({ v: 1, cards: {} });
@@ -3156,7 +3220,68 @@ const Core = (() => {
   }
   const showHint = nth => nth <= HINT_SESSIONS; // nth = 这是第几次会话（从 1 开始）
 
-  return { INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  const examples = new Map(`私|私は学生です。|我是学生。
+私たち|私たちは教師です。|我们是教师。
+あなた|あなたも学生ですか。|你也是学生吗？
+あの人|あの人は誰ですか。|那个人是谁？
+あの方|あの方はどなたですか。|那位是谁？
+皆さん|皆さん、おはようございます。|大家早上好。
+〜さん|田中さんは会社員です。|田中是公司职员。
+〜ちゃん|さくらちゃんは５歳です。|小樱五岁了。
+〜君|山田君も学生です。|山田同学也是学生。
+〜人|私は中国人です。|我是中国人。
+先生|田中さんは先生ですか。|田中是老师吗？
+教師|私は日本語の教師です。|我是日语教师。
+学生|私は大学の学生です。|我是大学生。
+会社員|山田さんは会社員です。|山田是公司职员。
+社員|私はさくら銀行の社員です。|我是樱花银行的员工。
+銀行員|あの人は銀行員です。|那个人是银行职员。
+医者|母は医者です。|我妈妈是医生。
+研究者|あの方は研究者です。|那位是研究员。
+エンジニア|私はエンジニアです。|我是工程师。
+大学|田中さんは大学の先生です。|田中是大学老师。
+病院|私はこの病院の医者です。|我是这家医院的医生。
+電気|これは電気自動車です。|这是电动汽车。
+誰|あの人は誰ですか。|那个人是谁？
+どなた|あの方はどなたですか。|那位是谁？
+〜歳|私は２０歳です。|我二十岁。
+おいくつ|失礼ですが、おいくつですか。|冒昧问一下，您多大了？
+はい|はい、そうです。|是的，没错。
+いいえ|いいえ、学生じゃありません。|不，我不是学生。
+失礼ですが|失礼ですが、お名前は？|冒昧问一下，您贵姓？
+お名前は|失礼ですが、お名前は？|请问您叫什么名字？
+初めまして|初めまして、田中です。|初次见面，我姓田中。
+どうぞよろしくお願いします|山田です。どうぞよろしくお願いします。|我姓山田，请多关照。
+こちらは〜さんです|こちらは林さんです。|这位是小林。
+〜から来ました|中国から来ました。|我来自中国。
+アメリカ|アメリカから来ました。|我来自美国。
+イギリス|イギリスから来ました。|我来自英国。
+インド|ラオさんはインド人です。|拉奥是印度人。
+インドネシア|インドネシアから来ました。|我来自印度尼西亚。
+韓国|キムさんは韓国人です。|金先生是韩国人。
+タイ|タイから来ました。|我来自泰国。
+中国|私は中国人です。|我是中国人。
+ドイツ|ドイツから来ました。|我来自德国。
+日本|私は日本の大学の学生です。|我在日本的大学读书。
+フランス|フランスから来ました。|我来自法国。
+ブラジル|ブラジルから来ました。|我来自巴西。`.split('\n').map(row => {
+    const [key, jp, zh] = row.split('|');
+    return [key, {jp, zh}];
+  }));
+  function heardToday(cards, id, day) {
+    const rec = cards[id]?.hear;
+    return !!rec && dayNum(new Date(rec.t)) === day;
+  }
+  function listeningSet(pool, cards, day, limit) {
+    const priority = w => {
+      const c = cards[w.id], h = c?.hear;
+      if (h) return h.due > day ? 4 : h.lastOk ? 1 : 0;
+      return c?.jazh ? 2 : 3;
+    };
+    return pool.filter(w => !heardToday(cards, w.id, day))
+      .sort((a,b) => priority(a) - priority(b)).slice(0, limit);
+  }
+  return { examples, heardToday, listeningSet, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -3939,7 +4064,6 @@ const Art = (() => {
     TTS.voice = Core.pickVoice(vs, voicePref);
     for (const el of document.querySelectorAll('[data-voice]')) el.textContent = voiceText();
     const sel = document.getElementById('voicecell'); if (sel) sel.outerHTML = voiceSelect();
-    const vh = document.getElementById('vhint'); if (vh) vh.outerHTML = voiceHint();
     return vs.length;
   }
   if (TTS.on) {
@@ -3967,12 +4091,6 @@ const Art = (() => {
       TTS.all.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voicePref ? ' selected' : '') + '>' + esc(v.name) + (/enhanced|premium/i.test(v.voiceURI || '') ? '（优化音质）' : '') + '</option>').join('') + '</select></div>';
   }
   // 首页：只有真的没有日语语音时才提示，并给“试听”（writing.md：错误信息放在出问题的地方，告诉人怎么办）
-  function voiceHint() {
-    if (!noJaVoice()) return '<div id="vhint" hidden></div>';
-    return '<div class="warn row" id="vhint" style="margin:14px 0 0"><span>' + (TTS.on ? '这台设备没有列出日语语音，单词可能读不出来。' : '此浏览器不能朗读，只显示文字。') + '</span>' +
-      (TTS.on ? '<button class="small" data-act="testVoice">' + icon('say') + '试听</button>' : '') + '</div>';
-  }
-  // 只在点击/按键事件处理中调用（iOS 只允许在用户手势里开始播放）。假名播放录音，其余用 TTS
   const wordClips = {
   "1|私|わたし": "9bc145bb07",
   "1|あなた|あなた": "275537fbd2",
@@ -6102,19 +6220,22 @@ const Art = (() => {
     ticket++;
     if (recording) recording.pause();
   }
-  function say(w) {
+  function say(w, rate = 1) {
     stopRecording();
     if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
     if (clip) clip.pause();
     const stem = wordClips[w.id];
-    if (!stem || mode === 'off' || window.lessonOne || (mode === 'original' && syntheticWords.has(w.id))) return speak(w);
-    const voice = mode === 'alt' || mode === 'original' ? (lastVoice.get(w.id) === 'm' ? 'w' : 'm') : mode;
+    if (!stem || mode === 'off' || window.lessonOne || (mode === 'original' && syntheticWords.has(w.id))) return speak(w, rate);
+    const question = S?.mode === 'listen' && S.queue[S.i];
+    const voice = question && mode === 'alt' ? question.voice :
+      mode === 'alt' || mode === 'original' ? (lastVoice.get(w.id) === 'm' ? 'w' : 'm') : mode;
     const current = ticket;
-    const fallback = () => { if (ticket === current) speak(w); };
+    const fallback = () => { if (ticket === current) speak(w, rate); };
     try {
       if (TTS.on) speechSynthesis.cancel();
       if (!recording) recording = new Audio();
       recording.src = 'audio/words/' + stem + '-' + voice + '.mp3';
+      recording.playbackRate = rate;
       lastVoice.set(w.id, voice);
       recording.play().catch(fallback);
     } catch (_) { fallback(); }
@@ -6271,7 +6392,7 @@ const Art = (() => {
   const kbd = s => '<div class="kbd">键盘：' + s + '</div>';
   // 答对：对勾 0.4 秒画出来；闪卡自评“答对”后，下一张卡顶部画一个对勾再淡出（纯装饰，减弱动态效果时不显示）
   const okMark = '<svg class="i ck" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-  const prevOk = () => (S && S.prevOk ? '<span class="prev-ok" aria-hidden="true">' + okMark + '</span>' : '');
+  const prevOk = () => (S && S.prevOk ? '<span class="prev-ok" aria-hidden="true">' + Art.oni('cheer','greet') + '</span>' : '');
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别（日→中）；没学过的不显示；详细的两个方向写在读屏文字里
   const stage = lv => ' l' + Math.max(1, Math.min(5, lv));
@@ -6333,18 +6454,38 @@ const Art = (() => {
   }
 
   // ---------- 首页 ----------
+  function dailyCount() {
+    const day = today();
+    return Math.min(5, words.filter(w => Core.heardToday(state.cards, w.id, day)).length);
+  }
+  function dailyPanel(t) {
+    const used = Core.newUsed(state.newLog,t), goal = Core.NEW_PER_DAY;
+    const pct = Math.min(100,Math.round(100*used/goal));
+    const due = Core.dueCards(words,state.cards,t).length;
+    return '<button class="buddy" style="--pct:'+pct+'%" data-act="buddy" aria-label="今日新词目标完成 '+pct+'%，和饭团君打招呼">'+Art.oni('smile','greet')+'<b>'+pct+'%</b></button>'+
+      '<div class="daily"><div><b>'+used+'/'+goal+'</b>新词</div><div><b>'+due+'</b>待复习</div><button data-act="daily"><b>'+dailyCount()+'/5</b>听力 ›</button></div>';
+  }
+  function sampleHTML(w) {
+    const ex = w.lesson === 1 && Core.examples.get(w.base);
+    if (!ex) return '';
+    const target = w.base === 'こちらは〜さんです' ? ex.jp.slice(0,-1) : w.base.replace('〜','');
+    return '<div class="sample"><div class="row"><b>例句</b><button data-act="example" data-id="' + esc(w.id) + '" aria-label="朗读例句">' + icon('say') + '</button></div>' +
+      '<p lang="ja">' + esc(ex.jp).replace(target,'<strong>'+esc(target)+'</strong>') + '</p>' +
+      '<div class="row"><span id="sample-zh">' + esc(ex.zh) + '</span><button data-act="translate" aria-expanded="true" aria-controls="sample-zh">隐藏中文</button></div></div>';
+  }
   function home() {
     S = null; views.vocab = home;
     const t = today(), u = unlocked(), uSet = new Set(u);
-    // 待复习数和新词数已在工具栏里，卡片标题只说完成没有
-    const task = Core.taskDone(words, state, t) ? doneHTML('今日任务：已完成', '想多学，可以接着学新词。') : '<p class="task">今日任务：未完成</p>';
+    const now = new Date(), hour = now.getHours();
+    const task = '<div class="muted">'+now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})+'</div><h2 lang="ja">'+(hour<11?'おはよう':hour<18?'こんにちは':'こんばんは')+'、Quan</h2>';
     const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
       const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
-      return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '">' +
+      const heard = words.filter(w => w.lesson === L && state.cards[w.id]?.hear?.lastOk).length;
+      return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '，听力答对 ' + heard + '">' +
         '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i><s></s></div>' +
-        '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
+        '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div><div class="ls">听力答对 ' + heard + '/' + s.total + '</div></button>';
     };
     const fold = Core.lockedFold(lessons, u);
     const rows = lessons.filter(L => uSet.has(L)).map(card).join('') +
@@ -6352,11 +6493,12 @@ const Art = (() => {
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card">' + task +
-      '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个新词' : '开始今日学习（闪卡）') + '</button></div>' +
-      '<div class="modes btns"><button data-act="spell">' + icon('spell') + '拼写测试</button><button data-act="listenMenu">' + icon('listen') + '听音辨词</button>' +
-      '<button data-act="browse" data-l="' + (u[u.length - 1] || lessons[0]) + '">' + icon('browse') + '词表浏览</button></div>' +
-      voiceHint() + '</div></section>' +
+      '<div class="card">' + task + dailyPanel(t) +
+      '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个新词' : Core.newUsed(state.newLog,t) ? '继续学习' : '开始学习') + '</button></div>' +
+      '<div class="modes btns"><button data-act="browse" data-l="'+u[u.length-1]+'">'+icon('browse')+'第 '+u[u.length-1]+' 课 · 词表</button>'+
+      '<button data-act="daily">'+icon('listen')+'每日听力</button><button data-act="listenMenu">'+icon('listen')+'按课听力</button>' +
+      '<button data-act="spell">'+icon('spell')+'拼写测试</button></div>' +
+      '</div></section>' +
       '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div>' +
       (fold ? '<div class="lesson-grid" id="lk-more"' + (lockedOpen ? '' : ' hidden') + '>' + lessons.filter(L => !uSet.has(L)).map(card).join('') + '</div>' : '') + '</section>' +
       '<section class="data">' + syncMini() +
@@ -6421,11 +6563,11 @@ const Art = (() => {
     const hideRd = c.dir === 'jazh' && !S.revealed && w.reading !== w.base;
     const prompt = c.dir === 'jazh' ? '<div class="big">' + wordHTML(w, hideRd) + '</div>' : '<div class="big zh">' + esc(w.meaning) + '</div>' + hint(w);
     const answer = c.dir === 'jazh' ? '<div class="ans zh">' + esc(w.meaning) + '</div>' : '<div class="ans">' + wordHTML(w) + '</div>';
-    show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage">' + prevOk() + prompt +
-      (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w)
+    show('<div class="session study"><div class="card">' + cardMeta() + studyMeter() + '<div class="stage">' + prevOk() + prompt +
+      (S.revealed ? answer + '<div class="center tools">' + sayBtn(w) + '<button class="slow" data-act="slow" data-id="' + esc(w.id) + '" aria-label="慢速朗读">0.75×</button>' + copyBtn(w) + '</div>' + sampleHTML(w) + copyHTML(w)
         : S.hint ? '<p class="hint">先在心里回忆答案，再看答案</p>' : '') + '</div>' +
       (S.revealed
-        ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
+        ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">再练一次</button><button class="ok" data-act="grade" data-ok="1">记住了</button></div>' + kbd('<kbd>←</kbd> 再练一次 · <kbd>→</kbd> 记住了 · <kbd>R</kbd> 朗读')
         : '<div class="btns"><button class="pri go" data-act="reveal">显示答案</button></div>' + kbd('<kbd>空格</kbd> 显示答案' + (hideRd ? ' · <kbd>F</kbd> 读音' : ''))) +
       (S.mode === 'spell' ? '<button class="link" data-act="toggleSelf">改为输入假名</button>' : '') + '</div></div>');
   }
@@ -6476,12 +6618,12 @@ const Art = (() => {
     scheduleSync(300); // 每次学习结束推送
     if (s.mode === 'kana') return kSummary(s);
     if (s.mode === 'zx') return zSummary(s);
-    const done = Core.taskDone(words, state, today());
+    const done = s.mode === 'listen' ? dailyCount() === 5 : Core.taskDone(words, state, today());
     show('<div class="card">' + sumHead(s, done) +
       (s.mode === 'listen'
-        ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + '（不计进度）</p>'
+        ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + ' · 今日听力 ' + dailyCount() + '/5</p>'
         : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
-      '<p class="muted">' + (done ? '今日任务已完成。' : '今日任务还未完成，可以继续学习。') + '</p>' +
+      '<p class="muted">' + (done ? '今日目标已完成。' : '稍后可以继续练习。') + '</p>' +
       '<div class="btns">' + (done && s.mode === 'flash' && canMore() ? '<button class="pri" data-act="flash">再学 ' + Core.MORE + ' 个新词</button><button data-act="home">返回首页</button>' : '<button class="pri" data-act="home">返回首页</button>') + '</div></div>');
   }
 
@@ -6489,32 +6631,39 @@ const Art = (() => {
   function listenMenu() {
     views.vocab = listenMenu;
     const u = unlocked();
-    show('<div class="card"><p class="muted" style="margin-top:0">播放发音，从同一课的 4 个词中选出听到的词。仅练习，不计进度。</p>' +
-      (noJaVoice() ? '<div class="warn">' + (TTS.on ? '未找到日语语音：仍会尝试朗读，并显示中文释义作为提示。' : '此浏览器不能朗读：将改为显示中文释义作为提示。') + '</div>' : '') +
+    show('<div class="card"><button class="pri go" data-act="daily">今日听力 · ' + dailyCount() + '/5</button><p class="muted">听发音，选出对应的词。也可以按课练习。</p>' +
       '<div class="chips">' + u.map(L => '<button data-act="listen" data-l="' + L + '">第' + L + '课</button>').join('') + '</div></div>', { title: '听音辨词', back: 'home' });
   }
   function startListen(L) {
-    const pool = words.filter(w => w.lesson === L);
-    const queue = shuffle(pool).slice(0, 10).map(w => {
-      const others = shuffle(pool.filter(o => o !== w && o.speech !== w.speech)).slice(0, 3);
-      return { w, opts: shuffle([w].concat(others)) };
+    const open = new Set(unlocked());
+    const pool = words.filter(w => L ? w.lesson === L : open.has(w.lesson));
+    const left = 5 - dailyCount();
+    const targets = L || !left ? shuffle(pool).slice(0,L ? 10 : 5) : Core.listeningSet(shuffle(pool),state.cards,today(),left);
+    if (!targets.length) return listenMenu();
+    const queue = targets.map(w => {
+      const others = shuffle(pool.filter(o => o.lesson === w.lesson && o.speech !== w.speech)).slice(0,3);
+      return { w, voice:Math.random() < .5 ? 'm' : 'w', opts: shuffle([w].concat(others)) };
     });
-    S = { mode: 'listen', queue, i: 0, ok: 0, ng: 0, picked: null };
+    S = { mode: 'listen', queue, missed: [], i: 0, ok: 0, ng: 0, picked: null };
     renderListen();
     say(queue[0].w);
+  }
+  function studyMeter() {
+    return '<div class="bar" aria-hidden="true"><i style="width:'+100*(S.i+1)/S.queue.length+'%"></i></div>';
   }
   function renderListen() {
     const q = S.queue[S.i], p = S.picked;
     const opts = q.opts.map((o, k) => {
       const cls = p == null ? '' : (o === q.w ? ' right' : (k === p ? ' wrongpick' : ''));
-      return '<button class="opt' + cls + '" data-act="pick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + wordHTML(o) + '</button>';
+      return '<button class="opt' + cls + '" data-act="pick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + (p == null ? '<span lang="ja">'+esc(o.base)+'</span>' : wordHTML(o)) + '</button>';
     }).join('');
-    show('<div class="session"><div class="card"><div class="row"><div class="meta"><span>听音 ' + (S.i + 1) + '/' + S.queue.length + '</span><span class="tag">第' + q.w.lesson + '课</span><span class="tag">不计进度</span></div>' +
+    show('<div class="session study"><div class="card"><div class="row"><div class="meta"><span>' + (q.retry ? '复听 ' : '听音 ') + (S.i + 1) + '/' + S.queue.length + '</span><span class="tag">第' + q.w.lesson + '课</span><span class="tag">今日 ' + dailyCount() + '/5</span></div>' +
       '<button class="small" data-act="quit">结束</button></div>' +
-      '<div class="center" style="margin:20px 0 4px"><button class="pri go" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '播放 / 再听一遍</button></div>' +
-      (noJaVoice() ? '<div class="hint">提示：' + esc(q.w.meaning) + '</div>' : '') +
-      '<div class="opts">' + opts + '</div>' +
-      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div class="res ' + (q.opts[p] === q.w ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
+      studyMeter() + '<h2 class="center">你听到了什么？</h2><div class="listen-face">' + Art.oni(p == null ? 'smile' : q.opts[p] === q.w ? 'cheer' : 'smile', p == null ? '' : q.opts[p] === q.w ? 'greet' : 'nod') + '<svg class="phones" viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 56V44a39 39 0 0 1 78 0v12" stroke-width="4"/><path d="M9 48v14m78 0V48" stroke-width="12"/></svg></div>' +
+      '<div class="listen-controls"><button class="pri" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '再听一遍</button>' +
+      '<button data-act="slow" data-id="' + esc(q.w.id) + '">0.75× 慢速</button></div>' +
+      '<div class="opts listen-choices">' + opts + '</div>' +
+      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div role="status" class="res ' + (q.opts[p] === q.w ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
       '</div></div>');
   }
 
@@ -6556,9 +6705,40 @@ const Art = (() => {
     toggleSelf: () => { state.prefs.spellSelf = !state.prefs.spellSelf; save(); S.revealed = false; render(); },
     quit: () => { if (S.mode !== 'listen' && S.phase === 'main' && S.wrong.length) { S.i = S.queue.length; return endPhase(); } summary(); },
     say: d => { const w = byId.get(d.id); if (w) say(w); },
+    buddy: (_,b) => { b.querySelector('.oni').outerHTML = Art.oni('cheer','greet'); },
+    daily: () => startListen(0),
+    slow: d => say(byId.get(d.id), .75),
+    example: d => { stopRecording(); speak({speech:Core.examples.get(byId.get(d.id).base).jp}); },
+    translate: (_,b) => {
+      const zh = document.getElementById('sample-zh');
+      zh.hidden = !zh.hidden;
+      b.textContent = zh.hidden ? '显示中文' : '隐藏中文';
+      b.setAttribute('aria-expanded', String(!zh.hidden));
+    },
     listen: d => startListen(+d.l),
-    pick: d => { const q = S.queue[S.i]; S.picked = +d.k; if (q.opts[S.picked] === q.w) S.ok++; else S.ng++; renderListen(); },
-    listenNext: () => { S.i++; S.picked = null; if (S.i >= S.queue.length) return summary(); renderListen(); say(S.queue[S.i].w); },
+    pick: d => {
+      if (S.picked != null) return;
+      const q = S.queue[S.i];
+      S.picked = +d.k;
+      const ok = q.opts[S.picked] === q.w;
+      if (ok) S.ok++;
+      else { S.ng++; if (!q.retry) S.missed.push({...q, opts:shuffle(q.opts), retry:true}); }
+      Core.applyAnswer(state,q.w,'hear',ok,today(),Date.now(),true);
+      save();
+      renderListen();
+    },
+    listenNext: () => {
+      S.i++;
+      S.picked = null;
+      if (S.i >= S.queue.length && S.missed.length) {
+        S.queue = S.missed;
+        S.missed = [];
+        S.i = 0;
+      }
+      if (S.i >= S.queue.length) return summary();
+      renderListen();
+      say(S.queue[S.i].w);
+    },
     browse: d => browse(+d.l),
     lfold: (d, b) => {
       lockedOpen = !lockedOpen;
@@ -7139,7 +7319,7 @@ const Art = (() => {
     };
     show('<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card">' + task + voiceHint() + '</div></section>' +
+      '<div class="card">' + task + '</div></section>' +
       '<section class="lessons"><h2 style="margin-top:0">各专项</h2><div class="muted">进度条 = 认读达到 2 级的卡。和单词表共用的词（如 先週、14日）两边进度相同。</div>' +
       '<div class="lesson-grid">' + ZT.map(card).join('') + '</div></section>' +
       '<section class="data">' + syncMini() +

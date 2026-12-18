@@ -590,12 +590,30 @@ t('25 lesson icons: one per lesson, unique motif and drawing, Feather-style 24×
   assert.ok(Art.chip(26) && Art.chip(50));
   assert.equal(Art.chip(51), '');
 });
-t('mascot: three moods from one SVG, decorative (aria-hidden), shown only on done / empty / summary', () => {
+t('Lesson 1 samples and independent listening progress survive sync', () => {
+  const pool = words.filter(w => w.lesson === 1);
+  assert.equal(pool.length,45);
+  for (const w of pool) {
+    const ex = Core.examples.get(w.base);
+    assert.ok(ex?.zh && ex.jp.includes(w.base.split('〜').pop()),w.base);
+  }
+  const st = Core.blankState(), now = Date.now(), day = Core.dayNum(new Date(now));
+  const w = pool[8];
+  Core.applyAnswer(st,w,'hear',false,day,now,true);
+  const copy = Core.mergeState(Core.blankState(),Core.sanitizeState(JSON.parse(JSON.stringify(st))));
+  assert.deepEqual(copy.cards,st.cards);
+  assert.equal(Core.newUsed(copy.newLog,day),0);
+  assert.equal(Core.dueCards(pool,copy.cards,day+1).length,0);
+  assert.equal(Core.pickNew(pool,copy.cards,[1],copy.newLog,day).includes(w),true);
+  assert.equal(Core.listeningSet(pool,copy.cards,day,45).includes(w),false);
+  assert.equal(Core.listeningSet(pool,copy.cards,day+1,5)[0],w);
+});
+t('mascot: three moods, decorative SVG and accessible greeting', () => {
   for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
   assert.notEqual(Art.oni('smile'), Art.oni('cheer')); assert.notEqual(Art.oni('cheer'), Art.oni('sleepy'));
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
-  const uses = (ui.match(/Art\.oni\(/g) || []).length;
-  assert.equal(uses, 3, 'Art.oni only in doneHTML, emptyHTML, sumHead');
+  assert.ok(ui.includes('aria-label="今日新词目标完成') && ui.includes('listen-face'));
+  assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
 const pngSize = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

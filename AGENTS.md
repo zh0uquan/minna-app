@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Study app for 《大家的日语》初级Ⅰ (lessons 1–25), used mainly on iPhone and iPad Safari by Chinese-speaking beginners. Static site on GitHub Pages, no build step, no server, no dependencies.
+Study app for 《大家的日语》初级Ⅰ and Ⅱ (lessons 1–50), used mainly on iPhone and iPad Safari by Chinese-speaking beginners. Static site on GitHub Pages, no build step, no server, no dependencies.
 
 ## Shape of the code
 
@@ -8,7 +8,7 @@ Study app for 《大家的日语》初级Ⅰ (lessons 1–25), used mainly on iP
 
 | Script id | Job |
 |---|---|
-| `vocab` | Word list, verbatim copy of `vocab-L1-25.md` (selfcheck compares them) |
+| `vocab` | Word list, verbatim copy of `vocab-L1-25.md` and `vocab-L26-50.md` (selfcheck compares them) |
 | `core` | Pure logic: parser, Leitner SRS, merge, furigana split, voice pick, token check |
 | `kana-core` | Pure kana logic: items, groups, distractors, audio path, backup/merge bundle |
 | `num-core` | Pure 专项 logic: `NumCore` (number/time/date/counter readings) and `ZxCore` (card catalogue, questions, progress, dictation check) |
@@ -32,9 +32,11 @@ Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-
 - **Saved data** lives in localStorage keys `minna-srs-v1`, `minna-kana-v1`, `minna-zx-v1`, `minna-custom-v1`, `minna-sync-v1`, `minna-tab`, `minna-voice`, `minna-hints-v1`. Users have real progress in them: keep keys and record shapes backward compatible, and extend `sanitize*` / merge functions instead of replacing them.
 - **Gist sync** merges per card by the newer `t` timestamp; a tie keeps local. The payload holds `state`, `kana`, `custom` and `zx`; a payload without `zx` (older app) still imports and leaves local 专项 progress alone. Each "重置…进度" sets `resetAt`, so older records from another device are dropped, not restored. The token stays in `minna-sync-v1` only, never in synced data or logs; `Core.tokenProblem` rejects a pasted gist URL or gist id with a plain hint.
 - **Service worker**: bump `SHELL` in `sw.js` when you add a precached file. `index.html` is network-first so deploys reach users; requests to other origins (api.github.com) are never intercepted.
-- **Voices**: words use the browser's Japanese TTS. On iOS web pages only built-in voices (Kyoko) are exposed; downloaded ones like O-ren are not. Novelty voices (Eddy, Flo, Rocko…) are filtered out. Kana play the recorded clips and fall back to TTS. 专项 sends TTS the kana reading (ごごよじよんじゅっぷん), never digits, so the engine cannot guess a wrong reading; there are no 专项 audio files.
+- **Voices** play recorded word clips first, with Japanese speech as fallback. Keep playback source labels hidden. Replay the same voice at 0.75× for slow listening. Kana play the recorded clips and fall back to TTS. 专项 sends TTS the kana reading (ごごよじよんじゅっぷん), never digits, so the engine cannot guess a wrong reading; there are no 专项 audio files.
 - **Colour**: Apple system colours via `:root` tokens. Each tab has one tint, switched by a body class: 单词 blue (default), 假名 pink (`body.tab-kana`), 专项 system yellow (`body.tab-zx`, `--num-*`). Yellow fills carry black text (`--on-num`, mapped to `--on-tint` on that tab) because white fails contrast on yellow. The yellow tint is its own token set and never borrows the warning banner's `--warn-*`. Green means correct, red wrong. Add new colours as tokens with light, dark and increased-contrast (light and dark) values.
 - **Level dots**: 5 levels, one colour each, from an OKLCH ramp of the tab tint with even lightness steps (light mode L 0.80→0.40, dark 0.50→0.90, increased contrast darker/brighter): tokens `--wlv1–5`, `--klv1–5`, `--nlv1–5`, mapped to `--lv1–5` per tab and used by `.lv.l1–l5` (lists) and `.dots.l1–l5` (kana grid). Exception: 专项 runs yellow → orange (`#fde68a` `#facc15` `#fbbf24` `#f97316` `#ea580c` in light) because a dark yellow turns olive/brown, which the owner rejected. Lit dots are 7px, empty ones 5px grey, so colour is not the only signal; levels 3–5 reach 3:1 on the cell background (专项: level 5 only). Mastered is a soft tint background (`--tint-bg`), never a solid fill.
+- **Study layout** keeps the new-word ring and 饭团君 together. Tapping the mascot must preserve the percentage. Keep the blue study button above lesson links. Stack sections on narrow screens and place lessons alongside daily work on iPad. Use 44px minimum tap targets and keep controls clear of safe areas.
+- **Listening** hides readings until selection. Keep the four choices in two columns and check short landscape screens. Listening history lives under each word’s optional hear field. Example sentences currently cover lesson 1.
 - **Calm UI**: status text appears once (one-line toolbar stats, one legend per list or grid, not per row); rows stay compact; the toolbar title follows the page, and the lesson/topic picker is the title's pop-up menu. No points, streaks or badges.
 - **Settings copy** is for users only: plain words about what happens to their progress, no developer terms (gist id, JSON, localStorage…).
 - **Splash** plays once per app open (`sessionStorage` `minna-splash-v1`; `?splash` replays it), not at all under reduced motion. While it plays the page and `theme-color` are blue; after the seal lands it holds 0.6 s, then zooms out and fades while the home page rises in. Tap or any key skips.
