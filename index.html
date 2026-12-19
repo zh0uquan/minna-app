@@ -481,66 +481,163 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 .zrow .zl{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
 .zrow .zr{font-family:var(--font-ja);font-size:1.0625rem}
 .ztopic{font-size:.875rem;color:var(--label-2);margin-top:2px}
-/* 专项分组表：固定的三列和整行点读，窄屏也不需要横向滑动。 */
-.zref{max-width:800px;margin:0 auto;font-variant-numeric:tabular-nums}
-.zref button{min-height:44px;padding:6px 10px;border-radius:var(--r-sm);font-size:.9375rem}
-.zref :focus-visible{outline:2px solid var(--label);outline-offset:1px}
-.znav,.zgroups,.zcontrols,.zlinks,.zhead,.ztoggles,.ztoggles label{display:flex;align-items:center}
-.znav,.zgroups{gap:4px;flex-wrap:wrap}
-.znav button{flex:1 0 auto;background:var(--bg-cell);color:var(--label);border:1px solid var(--separator);font-weight:500}
-.znav button[aria-pressed=true]{background:var(--tint-bg);border-color:var(--tint-text);font-weight:700}
-.zgroups{margin:6px 0;gap:2px}
-.zgroups button{flex:1 0 auto;color:var(--label);background:none;font-weight:500}
-.zgroups button[aria-pressed=true]{background:var(--bg-cell);font-weight:700;text-decoration:underline;text-decoration-color:var(--tint-text);text-decoration-thickness:2px;text-underline-offset:5px}
-.zref .card{padding:8px 16px 12px;margin-bottom:8px}
-.zhead,.zlinks{justify-content:space-between;flex-wrap:wrap;gap:4px}
-.zhead h2{font-size:1.0625rem;line-height:1.35;margin:0}
-.ztoggles{gap:12px;font-size:.875rem}
-.ztoggles label{cursor:pointer;gap:5px;min-height:44px}
-.ztoggles input{margin:0;width:18px;height:18px;accent-color:var(--tint-text)}
-.zcontrols{position:sticky;top:calc(54px + max(10px,env(safe-area-inset-top)));z-index:2;background:var(--bg-cell);padding:6px 0 10px;gap:8px}
-.zcontrols button{flex:1 0 auto;gap:5px}
-.zcontrols button:not(.pri){color:var(--label)}
-.zcontrols button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tint-text);background:var(--tint-bg)}
-.zref table{width:100%;table-layout:fixed;border-collapse:collapse;color:var(--label);font-size:1.0625rem}
-.zref th,.zref td{text-align:left;padding:8px;overflow-wrap:anywhere;line-height:1.4}
-.zref th{font-size:.8125rem;color:var(--label-2);font-weight:500}
-.zref th:first-child{width:27%}
-.zref th:nth-child(2){width:43%}
-.zref tbody tr{border-top:.5px solid var(--separator);cursor:pointer;scroll-margin-block:148px 100px}
-.zref td:first-child{padding:0}
-.zref .zterm{display:flex;width:100%;justify-content:center;text-align:left;overflow-wrap:anywhere;color:inherit;background:none;padding:8px;font-size:inherit;min-height:48px;font-weight:600;flex-direction:column;align-items:flex-start;gap:4px}
-.zref .zterm:focus-visible{outline-offset:-2px}
-.zref .lv{display:flex;align-items:center;gap:3px;height:7px}
-.zref .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
-.zref .lv i.on{width:7px;height:7px;box-shadow:inset 0 0 0 1px var(--tint-text)}
-.zref tr.now,.zref tr.known{background:var(--tint-bg);color:var(--label)}
-.zref tr.now{font-weight:700;box-shadow:inset 3px 0 var(--tint-text)}
-.zref tr.saying{background:var(--tint-bg);outline:2px solid var(--tint-text);outline-offset:-2px}
-.zref .odd{font-weight:700;color:var(--tint-text)}
-.zref :is(.saying,.known) .odd{color:var(--label);text-decoration:underline;text-underline-offset:3px}
-.zref .hint{margin:0 0 4px;color:var(--label-2);font-size:.8125rem}
-.zref .zfoot{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;border-top:.5px solid var(--separator);padding:10px 4px 0;font-size:.8125rem;color:var(--label-2)}
-.zref .zlinks button{color:var(--label);font-weight:500;background:none}
-.zref .zlinks .due{background:var(--tint-fill);color:var(--on-tint);font-weight:600}
-.zdates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px 0}
-.zdates button{padding:4px;color:var(--label);background:var(--fill-2);font-weight:400;min-width:0}
-.zdates .odd{color:var(--label);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.zdates button[aria-pressed=true]{background:var(--tint-fill);color:var(--on-tint);font-weight:700;box-shadow:inset 0 0 0 1px var(--on-tint)}
-.zdates .zall{grid-column:span 2}
-.zref .zrelated{display:block;margin:auto;background:none;font-size:.875rem;font-weight:500}
-.zref.noreading .zspecial,.zref.noreading td:nth-child(2) span,.zref.nomeaning td:nth-child(3) span{display:none}
-.zref.noreading td:nth-child(2)::after,.zref.nomeaning td:nth-child(3)::after{content:'—'}
-@media(max-width:600px){
-  .znav button{flex:1 0 21%;padding:5px 3px}
-  .zgroups button{font-size:.875rem;padding:5px}
-  .zref .card{padding-inline:10px}
-  .zref table{font-size:.9375rem}
-  .zref td,.zref th,.zref .zterm{padding-inline:5px}
-  .zref .zlinks button{padding-inline:6px;font-size:.875rem}
+/* 专项：手机在标题里选专项，宽屏留出目录。小组之下直接读词。 */
+body:has(.zref) .top::before{border:0;background:var(--bg-grouped)}
+body:has(.zref) .top::after{display:none}
+body:has(.zref) .tr{gap:2px}
+body:has(.zref) .title{overflow:visible;font-size:1.3125rem;letter-spacing:-.02em;line-height:1.25;white-space:normal}
+.wrap:has(.zref){padding-top:0}
+.zpick{display:inline-flex;align-items:center;gap:4px;position:relative;min-height:44px;padding:0 9px 0 13px;background:var(--fill-2);border-radius:var(--r-md);cursor:pointer}
+.zpick:active{background:var(--fill)}
+.zpick select{position:absolute;inset:0;width:100%;height:100%;appearance:none;-webkit-appearance:none;margin:0;border:0;padding:0;opacity:0;cursor:pointer;font-size:1rem}
+.zpick svg.i{width:20px;height:20px;color:var(--tint-text);stroke-width:2.5}
+.zpick:has(:focus-visible){outline:2px solid var(--label);outline-offset:2px}
+.zpick>span{white-space:nowrap}
+body:has(.zref) .top .in{column-gap:6px;container:ztop / inline-size}
+body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
+.ztools{display:flex;align-items:center;gap:2px}
+.ztools button{background:none;min-height:44px;padding:0 6px;font-size:1rem;gap:4px;font-weight:500}
+.ztools svg.i{width:23px;height:23px;stroke-width:1.8}
+.ztools .zplay svg.i{width:17px;height:17px;fill:currentColor;stroke:none}
+.ztools .zplay[aria-pressed=true]{color:var(--label);background:var(--tint-bg);border-radius:var(--r-sm)}
+.zwide,.znav{display:none}
+.zref{max-width:42rem;margin-inline:auto;font-variant-numeric:tabular-nums}
+.zref button{min-height:44px;padding:6px 10px;border-radius:var(--r-sm);font-size:1rem}
+.zref :focus-visible{outline:2px solid var(--label);outline-offset:-3px}
+.ztools :focus-visible{outline:2px solid var(--tint-text);outline-offset:-1px;border-radius:var(--r-sm)}
+.zpage{min-width:0;container-type:inline-size}
+.zgroups{display:flex;align-items:center;position:relative;overflow-x:auto;scrollbar-width:none;padding-bottom:9px;background:var(--bg-grouped)}
+.zgroups::-webkit-scrollbar{display:none}
+.zgroups button{flex:1 0 auto;position:relative;white-space:nowrap;font-weight:500;background:none;padding-inline:2px;color:var(--label-2)}
+.zgroups [aria-pressed=true]{color:var(--label);font-weight:700}
+.zgroups [aria-pressed=true]::after{content:"";position:absolute;bottom:0;width:26px;height:4px;border-radius:3px;background:var(--tint-fill)}
+.zlist{--indent:16px;padding:0;margin:0;list-style:none;overflow:hidden;background:var(--bg-cell);border-radius:var(--r-lg)}
+.zlist.timeline{--indent:44px}
+.zlist .zterm{display:grid;grid-template-columns:minmax(0,1fr) fit-content(40%) 17px;align-content:center;width:100%;position:relative;text-align:left;gap:0 12px;min-height:58px;padding:7px 16px 7px var(--indent);line-height:1.3;border-radius:0;background:none;font-weight:400;color:var(--label);overflow-wrap:anywhere}
+.zlist .zterm::after{content:"";position:absolute;top:0;left:var(--indent);right:0;height:.5px;background:var(--fill)}
+.zlist li:first-child .zterm::after{display:none}
+.zlist .zterm:active{transform:none;background:var(--fill-2)}
+.zword{min-width:0;display:flex;align-items:center;flex-wrap:wrap;column-gap:8px}
+.zja{display:block;font-size:1.125rem;font-weight:600;letter-spacing:.02em}
+.zkana{grid-area:2/1;font-size:.9375rem;color:var(--label-2)}
+.zcn{grid-area:1/2/3/3;text-align:right}
+.zterm svg.i{grid-area:1/3/3/4;width:17px;height:17px;color:var(--label-2);stroke-width:1.75}
+.zterm .lv{display:flex;align-items:center;gap:3px;height:7px}
+.zterm .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
+.zterm .lv i.on{width:7px;height:7px;box-shadow:inset 0 0 0 1px var(--tint-text)}
+.zlist .now :is(.zja,.zcn){font-weight:700}
+.zlist .known{background:var(--tint-bg)}
+.zlist .odd{font-weight:700;color:var(--tint-text)}
+.zlist .known .zkana{color:var(--label)}
+.zlist .known .odd{text-decoration:underline;text-underline-offset:3px}
+.zlist .saying{background:var(--fill-2);box-shadow:inset 3px 0 0 var(--tint-text)}
+.zlist .saying :is(.zkana,svg.i){color:var(--label)}
+.zlist .saying svg.i{stroke-width:2.75}
+.noreading :is(.zkana,.zspecial),.nomeaning .zcn{display:none}
+@container (min-width:34rem){
+  .zlist .zterm{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) auto}
+  .zkana{grid-area:1/2}
+  .zcn{grid-area:1/3}
+  .zterm svg.i{grid-area:1/4}
 }
-@media(max-width:371px){.zdates{grid-template-columns:repeat(5,minmax(0,1fr))}.zhead h2{font-size:1rem}.ztoggles{gap:6px}}
-@media(max-height:360px){.zcontrols{padding-block:4px}.zref tbody tr{scroll-margin-block:128px 82px}}
+/* 有“现在”的组用时间线定位，掌握程度仍单独用等级点表示。 */
+.zpoint{position:absolute;left:22px;top:0;height:100%;width:1px;background:var(--separator)}
+.zlist li:first-child .zpoint{top:50%;height:50%}
+.zlist li:last-child .zpoint{height:50%}
+.zpoint::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:var(--bg-cell);border:1.5px solid var(--label-2);box-shadow:0 0 0 3px var(--bg-cell)}
+.zlist li:first-child .zpoint::before{top:0}
+.zlist li:last-child .zpoint::before{top:100%}
+.now .zpoint::before{width:11px;height:11px;background:var(--tint-fill);border-color:var(--tint-text);box-shadow:0 0 0 4px var(--tint-bg)}
+.zref .zpractice{display:flex;justify-content:center;gap:12px;padding-block:16px;background:var(--bg-grouped)}
+.zpractice .pri{min-height:48px;border-radius:var(--r-md);width:100%;font-size:1.0625rem}
+.zpractice [data-act=zmix]{background:var(--tint-bg);color:var(--label);flex:none;border-radius:var(--r-md);gap:6px}
+.zpractice [data-act=zmix] svg.i{display:none}
+.zpractice small{font-size:1rem}
+.zref button{scroll-margin-block:var(--z-above) var(--z-below)}
+@media(min-height:34rem){
+  .zgroups{position:sticky;top:var(--z-top);z-index:1}
+  .zpractice{position:sticky;bottom:var(--z-bottom)}
+}
+.znotes,.zfoot{font-size:.875rem;color:var(--label-2);margin:10px 8px 0;text-wrap:pretty}
+.zfoot{margin-top:12px;text-align:center}
+.znotes:empty,.noreading .znotes:has(>.zspecial:only-child){display:none}
+.zref .zlinks{display:grid;gap:0;margin-top:20px;background:var(--bg-cell);border-radius:var(--r-lg);overflow:hidden}
+.zlinks button,.znav button{background:none;justify-content:flex-start;gap:12px;padding:12px 16px;min-height:50px;font-weight:500;color:var(--label);text-align:left}
+.zlinks button+button{border-top:.5px solid var(--separator)}
+.zlinks svg.i,.znav svg.i{color:var(--tint-text)}
+.zlinks small{font-size:.875rem;color:var(--label-2);margin-left:auto}
+.zlinks svg.i:last-child{color:var(--label-2);width:16px;height:16px}
+.zlinks button:not(:has(small)) svg.i:last-child{margin-left:auto}
+.zref .zrelated{display:flex;margin:12px auto;background:none;font-size:.9375rem;font-weight:500}
+.zref .zcompare{width:100%;justify-content:flex-start;background:none;padding:6px 8px;gap:12px;color:var(--label-2);font-size:.9375rem;font-weight:400;text-align:left}
+.zcompare>span:first-child{display:flex;flex-wrap:wrap;gap:0 16px}
+.zcompare [lang=ja]{font-weight:500;color:var(--label)}
+.zcompare svg.i{width:16px;height:16px;color:var(--tint-text)}
+.zref:is(.noreading,.nomeaning) .zcompare{display:none}
+.zdates{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(44px,2.5rem,14.28%),1fr));gap:2px 0;margin:10px 0;background:var(--bg-cell);padding:10px 6px;border-radius:var(--r-lg)}
+.zdates button{padding:0;background:none;color:var(--label);font-size:1.125rem;font-weight:400;line-height:1.2}
+.zdates button span{display:grid;place-content:center;position:relative;border-radius:50%;height:2.125em;min-width:2.125em}
+.zref:not(.noreading) .zdates .odd span::after{content:"";position:absolute;bottom:.16em;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--mark,var(--tint-text))}
+.zdates [aria-pressed=true]{--mark:var(--on-tint)}
+.zdates [aria-pressed=true] span{background:var(--tint-fill);color:var(--on-tint);font-weight:700}
+.zdates .zall{grid-column:span 4;color:var(--tint-text);font-size:.9375rem;font-weight:500}
+.zdates .zall span{height:auto;border-radius:99px;padding:8px 12px}
+@container (max-width:13rem){.zdates .zall{grid-column:1/-1}}
+@container (max-width:15rem){
+  .zlist .zterm{grid-template-columns:minmax(0,1fr) 17px;padding-block:12px}
+  .zterm svg.i{grid-area:1/2/4/3}
+  .zterm .zcn{grid-area:3/1;text-align:left;font-size:.9375rem}
+  .zterm .lv{margin-block:3px}
+  .zpractice{position:static}
+  .zgroups{position:relative;top:0}
+  .zgroups button{padding-inline:8px}
+}
+@container (max-width:17rem){.zpractice{flex-direction:column;position:static}}
+@container ztop (max-width:20rem){
+  .zpick{padding-inline:8px 5px}
+  .ztools button span{display:none}
+}
+@media(min-width:744px){
+  body:has(.zref) .top .in{grid-template-columns:minmax(min-content,1fr) auto minmax(min-content,1fr)}
+  body:has(.zref) .tabbar button{padding-inline:clamp(8px,10vw - 4rem,20px);white-space:nowrap}
+  @container ztop (max-width:25rem){.tabbar svg.i,.ztools button span{display:none}}
+}
+@media(min-width:744px) and (min-height:30rem){
+  .zpick{display:none}
+  .zwide{display:block;font-size:1.0625rem}
+  .zref{display:grid;grid-template-columns:clamp(196px,max(24vw,8rem),256px) minmax(0,1fr);column-gap:clamp(20px,3vw,40px);max-width:64rem;padding-top:18px}
+  .zside{position:sticky;top:var(--z-top);max-height:calc(100dvh - var(--z-top) - env(safe-area-inset-bottom));overflow-y:auto;align-self:start}
+  .znav{display:grid;align-content:start;gap:4px}
+  .znav button{min-height:50px;padding:8px 14px;border-radius:var(--r-md);font-size:1.0625rem}
+  .znav button[aria-pressed=true]{background:var(--tint-fill);color:var(--on-tint);font-weight:650}
+  .znav button[aria-pressed=true] svg.i{color:inherit}
+  .zref .zlinks{background:none;border-radius:0;border-top:.5px solid var(--separator);padding-top:12px;align-self:start}
+  .zlinks button{flex-wrap:wrap;padding-inline:14px}
+  .zlinks button+button{border:0}
+  .zlinks button svg.i:last-child{display:none}
+  .zgroups{padding-bottom:14px}
+  .zgroups button{text-align:left;flex:0 0 auto;padding:8px 14px;font-size:1.0625rem}
+  .zlist .zterm{min-height:72px;padding-block:11px;padding-right:22px;column-gap:18px}
+  .zja{font-size:1.25rem}
+  .zkana,.zcn{font-size:1.0625rem}
+  .zterm svg.i{width:20px;height:20px}
+  .zref .zpractice{padding-block:20px}
+  .zpractice .pri{max-width:23rem}
+}
+@media(prefers-contrast:more){.zgroups [aria-pressed=true]::after{background:var(--tint-text)}}
+.zoptions{container-type:inline-size}
+.zoptions label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;cursor:pointer}
+.zoptions label+label{border-top:.5px solid var(--separator)}
+.zoptions .sw{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer}
+.zoptions .sw::before{box-shadow:inset 0 0 0 1px var(--label-2)}
+.zoptions .sw:checked::before{background:var(--tint-fill);box-shadow:inset 0 0 0 1px var(--tint-text)}
+.zoptions .sw:checked::after{transform:translateX(20px)}
+.zoptions .sbar button{margin:0;white-space:nowrap}
+@container (max-width:13rem){
+  .zoptions .sbar{grid-template-columns:1fr auto}
+  .zoptions .sbar>span{display:none}
+}
+@media(max-width:743.98px){body:has(.zref) .tr{flex-wrap:wrap}}
 
 /* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
 .splash{display:none}
@@ -6601,6 +6698,9 @@ const Art = (() => {
   }
   // 线条图标（Feather 图标的路径，MIT），代替 emoji：无 emoji 字体时 🔊 会显示成方块
   const ICON = {
+    play: '<path d="M6 4a1.5 1.5 0 0 1 2.3-1.25l13 8a1.5 1.5 0 0 1 0 2.5l-13 8A1.5 1.5 0 0 1 6 20Z"/>',
+    stop: '<rect x="4" y="4" width="16" height="16" rx="3"/>',
+    chart: '<path d="M4 20v-6m8 6V4m8 16V9" stroke-width="3"/>',
     say: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
     lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     spell: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
@@ -6647,6 +6747,7 @@ const Art = (() => {
   function refreshTop() {
     const t = today();
     if (tab === 'zx') {
+      if (app.querySelector('.zref')) return zTools();
       const zd = ZxCore.due(zxItems, state, zx, t), st = ZxCore.stats(zxItems, state, zx), nr = zd.filter(d => d.dir === 'read').length;
       top.innerHTML = '复习 <b>' + zd.length + '</b> · 已学 <b>' + st.started + '</b>/' + st.total;
       top.title = '今日待复习 ' + zd.length + ' 张（认读 ' + nr + ' · 听写/选择 ' + (zd.length - nr) + '），已学 ' + st.started + '/' + st.total + ' 张';
@@ -6673,6 +6774,8 @@ const Art = (() => {
   const TAB_TITLE = { vocab: '单词', kana: '假名', zx: '专项' };
   function show(html, bar) {
     zStopAudio();
+    zResize?.disconnect();
+    zResize = null;
     bar = bar || {};
     view = '';
     app.innerHTML = html;
@@ -7009,8 +7112,9 @@ const Art = (() => {
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
     zhome: () => zxHome(),
+    zoptions: () => zOptions(),
     zoverview: () => zxOverview(),
-    ztopic: d => zChoose(d.topic),
+    ztopic: d => zChoose(d.topic, d.group),
     ztable: d => zChoose(d.topic, null, 'znav'),
     zgroup: d => zChoose(zTopicKey(), d.group, 'zgroups'),
     zlesson: () => zxTopic(zTopicKey(), 0),
@@ -7064,8 +7168,19 @@ const Art = (() => {
   });
   document.addEventListener('change', e => { if (e.target.id === 'lessonsel') browse(+e.target.value); if (e.target.id === 'ztopicsel') zxTopic(e.target.value, 0); });
   document.addEventListener('change', e => {
-    if (e.target.id === 'zreading') app.querySelector('.zref').classList.toggle('noreading', !(zReading = e.target.checked));
-    if (e.target.id === 'zmeaning') app.querySelector('.zref').classList.toggle('nomeaning', !(zMeaning = e.target.checked));
+    if (e.target.id === 'zsubject') {
+      const keyboard = e.target.matches(':focus-visible');
+      zChoose(e.target.value);
+      if (keyboard) document.getElementById('zsubject').focus({ preventScroll: true });
+    }
+    if (e.target.id === 'zreading' || e.target.id === 'zmeaning') {
+      zReading = sheet.querySelector('#zreading').checked;
+      zMeaning = sheet.querySelector('#zmeaning').checked;
+      const list = app.querySelector('.zref');
+      list.classList.toggle('noreading', !zReading);
+      list.classList.toggle('nomeaning', !zMeaning);
+      zDisplayLabel();
+    }
     if (e.target.id === 'recording-mode') {
       mode = e.target.value;
       stopRecording();
@@ -7099,7 +7214,16 @@ const Art = (() => {
     const menu = e.target.closest('.znav,.zgroups,.zdates');
     if (!menu || e.target.tagName !== 'BUTTON') return;
     const buttons = [...menu.children], n = buttons.length, i = buttons.indexOf(e.target);
-    const j = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+    const keys = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 };
+    if (menu.classList.contains('znav')) {
+      keys.ArrowUp = keys.ArrowLeft;
+      keys.ArrowDown = keys.ArrowRight;
+    } else if (menu.classList.contains('zdates')) {
+      const columns = getComputedStyle(menu).gridTemplateColumns.split(' ').length;
+      keys.ArrowUp = Math.max(0, i - columns);
+      keys.ArrowDown = Math.min(n - 1, i + columns);
+    }
+    const j = keys[e.key];
     if (j == null) return;
     e.preventDefault();
     buttons[j].focus(); buttons[j].click();
@@ -7559,7 +7683,7 @@ const Art = (() => {
   };
 
   // 查表不改变进度。练习只使用当前分组，听完或答完都能回到原处。
-  let zGroup = zxGroups.rel[0], zDate = 0, zReading = true, zMeaning = true, zPlayback = null;
+  let zGroup = zxGroups.rel[0], zDate = 0, zReading = true, zMeaning = true, zPlayback = null, zResize = null;
   const zCalendar = () => zGroup === zxGroups.date[0];
   const zTopicKey = () => zGroup.rows[0].topic;
   function zChoose(topic, key, focus) {
@@ -7569,31 +7693,62 @@ const Art = (() => {
     if (focus) app.querySelector('.' + focus + ' [aria-pressed="true"]').focus({ preventScroll: true });
   }
   function zRows() {
+    const timeline = zGroup.rows.some(it => it.now);
     return zGroup.rows.map((it, i) => {
       if (zCalendar() && zDate !== -1 && i !== zDate) return '';
-      const r = zRec(it), cls = (it.now ? 'now ' : '') + (ZxCore.isMastered(r) ? 'known' : '');
-      return '<tr class="' + cls + '" data-act="zrow" data-i="' + i + '">' +
-        '<td><button class="zterm"><span><span class="vh">朗读 </span><span lang="ja">' + esc(it.label) + '</span></span>' + zDots(r) + '</button></td>' +
-        '<td><span lang="ja"' + (it.special ? ' class="odd"' : '') + '>' + esc(it.speech) + '</span></td><td><span>' + esc(it.meaning) + '</span></td></tr>';
+      const r = zRec(it), cls = (it.now ? ' now' : '') + (ZxCore.isMastered(r) ? ' known' : '');
+      return '<li><button class="zterm' + cls + '" data-act="zrow" data-i="' + i + '">' +
+        (timeline ? '<span class="zpoint" aria-hidden="true"></span>' : '') +
+        '<span class="zword"><span class="vh">朗读 </span><span class="zja" lang="ja">' + esc(it.label) + '</span>' + zDots(r) + '</span>' +
+        '<span lang="ja" class="zkana' + (it.special ? ' odd' : '') + '">' + esc(it.speech) + '</span>' +
+        '<span class="zcn">' + esc(it.meaning) + '</span>' + icon('say') + '</button></li>';
     }).join('');
   }
   function zSelectDate(i) {
-    const grid = app.querySelector('.zdates'), table = app.querySelector('.zref table');
+    const grid = app.querySelector('.zdates'), list = app.querySelector('.zlist');
     if ((i === -1) !== (zDate === -1)) {
       const focus = document.activeElement;
-      if (i === -1) table.before(grid); else table.after(grid);
+      if (i === -1) list.before(grid); else list.after(grid);
       if (grid.contains(focus)) focus.focus({ preventScroll: true });
     }
     zDate = i;
     for (const b of grid.children) b.setAttribute('aria-pressed', +b.dataset.i === i);
-    table.tBodies[0].innerHTML = zRows();
-    if (i === -1) table.tBodies[0].rows[0].scrollIntoView({ block: 'nearest' });
+    list.setAttribute('aria-live', i === -1 ? 'off' : 'polite');
+    list.innerHTML = zRows();
+    const focusedDay = grid.querySelector(':focus-visible');
+    if (focusedDay) focusedDay.scrollIntoView({ block: 'nearest' });
+    else if (i === -1) list.querySelector('button').scrollIntoView({ block: 'nearest' });
   }
+
+  // 连播开关留在工具栏，长表滚动时也能停止。
   function zListenLabel(playing) {
-    const b = app.querySelector('[data-act="zlisten"]');
+    const b = top.querySelector('[data-act="zlisten"]');
     if (!b) return;
     b.setAttribute('aria-pressed', playing);
-    b.innerHTML = icon('say') + (playing ? '停止播放' : '整组播放');
+    b.setAttribute('aria-label', playing ? '停止播放' : '连播这组');
+    b.innerHTML = playing ? icon('stop') + '停止' : icon('play') + '连播';
+  }
+  function zTools() {
+    top.removeAttribute('title');
+    top.innerHTML = '<div class="ztools">' +
+      '<button class="zplay" data-act="zlisten"></button>' +
+      '<button data-act="zoptions" aria-controls="sheet" aria-haspopup="dialog">' + icon('eye') + '<span>显示</span></button></div>';
+    zListenLabel(false);
+    zDisplayLabel();
+  }
+  function zDisplayLabel() {
+    const b = top.querySelector('[data-act="zoptions"]');
+    const hidden = [!zReading && '读音', !zMeaning && '中文'].filter(Boolean);
+    b.title = '显示选项' + (hidden.length ? '，已隐藏' + hidden.join('和') : '');
+    b.setAttribute('aria-label', b.title);
+    b.querySelector('svg').innerHTML = ICON.eye + (hidden.length ? '<path d="M3 3l18 18"/>' : '');
+  }
+  function zOptions() {
+    const toggle = (id, text, on) => '<label>' + text + '<input type="checkbox" class="sw" role="switch" id="' + id + '"' + (on ? ' checked' : '') + '></label>';
+    sheet.innerHTML = '<div class="in zoptions"><div class="grab-area"><div class="grab" aria-hidden="true"></div>' +
+      '<div class="sbar"><span></span><h2 id="sheet-t" tabindex="-1" autofocus>显示选项</h2><button class="link" data-act="closeSheet">完成</button></div></div>' +
+      toggle('zreading', '显示读音', zReading) + toggle('zmeaning', '显示中文', zMeaning) + '</div>';
+    sheet.showModal();
   }
   function zStopAudio(cancel = true) {
     if (!zPlayback) return;
@@ -7604,8 +7759,19 @@ const Art = (() => {
       stopRecording();
       if (TTS.on) speechSynthesis.cancel();
     }
-    app.querySelector('.zref .saying')?.classList.remove('saying');
+    zMarkPlaying(null);
     if (active.whole) zListenLabel(false);
+  }
+  function zMarkPlaying(row) {
+    const last = app.querySelector('.zref .saying');
+    if (last) {
+      last.classList.remove('saying');
+      last.removeAttribute('aria-current');
+    }
+    if (row) {
+      row.classList.add('saying');
+      row.setAttribute('aria-current', 'true');
+    }
   }
   function zPlay(i, whole) {
     zStopAudio();
@@ -7614,10 +7780,9 @@ const Art = (() => {
     function advance() {
       if (zPlayback !== active) return;
       if (zCalendar() && zDate !== -1 && zDate !== i) zSelectDate(i);
-      app.querySelector('.zref .saying')?.classList.remove('saying');
-      const tr = app.querySelector('[data-act="zrow"][data-i="' + i + '"]');
-      tr.classList.add('saying');
-      if (whole || zCalendar()) tr.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const row = app.querySelector('[data-act="zrow"][data-i="' + i + '"]');
+      zMarkPlaying(row);
+      if (whole || (zCalendar() && !app.querySelector('.zdates :focus-visible'))) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       say(zGroup.rows[i], 1, ok => {
         if (zPlayback !== active) return;
         if (!whole || ++i === zGroup.rows.length) return zStopAudio(false);
@@ -7629,32 +7794,84 @@ const Art = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) zStopAudio(); });
   window.addEventListener('pagehide', zStopAudio);
 
+  function zDates() {
+    return '<div class="zdates" role="group" aria-label="几号">' + zGroup.rows.map((it, i) =>
+      '<button data-act="zdate" data-i="' + i + '" aria-label="' + it.meaning + '" aria-pressed="' + (i === zDate) + '"' +
+      (it.special ? ' class="odd"' : '') + '><span>' + (i + 1) + '</span></button>').join('') +
+      '<button class="zall" data-act="zdate" data-i="-1" aria-pressed="' + (zDate === -1) + '"><span>全部日期</span></button></div>';
+  }
+  function zCompare() {
+    const date = zxGroups.date[0], days = zxGroups.dur.find(g => g.key === 'days');
+    const dest = zCalendar() ? days : date;
+    return '<button class="zcompare" data-act="ztopic" data-topic="' + dest.rows[0].topic + '" data-group="' + dest.key + '">' +
+      '<span><span>1号 <span lang="ja">' + esc(date.rows[0].speech) + '</span></span>' +
+      '<span>一天 <span lang="ja">' + esc(days.rows[0].speech) + '</span></span></span>' +
+      '<span class="vh">查看' + (zCalendar() ? '天数' : '日期') + '</span>' + icon('chevR') + '</button>';
+  }
+  function zLinks() {
+    const st = ZxCore.stats(zxItems, state, zx), due = zDue().length;
+    const link = (act, symbol, name, detail) => '<button data-act="' + act + '">' + icon(symbol) + name +
+      (detail ? '<small>' + detail + '</small>' : '') + icon('chevR') + '</button>';
+    return '<nav class="zlinks" aria-label="练习与进度">' + link('zmix', 'listen', '混合复习', due || '') +
+      link('zlesson', 'browse', '按课练习') + link('zoverview', 'chart', '全部进度', st.started + '/' + st.total) + '</nav>';
+  }
+  // 字号、横竖屏和安全区会改变工具栏高度。连播和键盘移动时让整行留在可见区域。
+  function zLayout() {
+    const root = app.querySelector('.zref'), rail = root.querySelector('.zgroups'), practice = root.querySelector('.zpractice');
+    const side = root.querySelector('.zside'), nav = root.querySelector('.znav'), links = root.querySelector('.zlinks');
+    const due = links.querySelector('[data-act="zmix"]:has(small)');
+    const header = top.closest('header'), tabs = document.getElementById('tabs');
+    function measure() {
+      const wide = nav.offsetWidth > 0, parent = wide ? side : root;
+      if (links.parentElement !== parent) parent.append(links);
+      // 到期复习在手机上紧邻练习按钮，转到宽屏时回到侧栏。
+      if (due && due.parentElement !== (wide ? links : practice)) {
+        if (wide) links.prepend(due); else practice.append(due);
+      }
+      const h = header.getBoundingClientRect().height, b = getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect().height : 0;
+      const reserve = el => getComputedStyle(el).position === 'sticky' ? el.offsetHeight : 0;
+      root.style.setProperty('--z-top', h + 'px');
+      root.style.setProperty('--z-bottom', b ? b + 'px' : 'env(safe-area-inset-bottom)');
+      root.style.setProperty('--z-above', (h + reserve(rail) + 4) + 'px');
+      root.style.setProperty('--z-below', (b + reserve(practice) + 4) + 'px');
+    }
+    measure();
+    // Safari 的 Tab 导航有时会把焦点放在固定的练习按钮下方。
+    root.addEventListener('focusin', e => {
+      if (e.target.matches(':focus-visible') && !e.target.closest('.znav,.zgroups,.zpractice')) {
+        e.target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+    });
+    zResize = new ResizeObserver(measure);
+    for (const el of [header, tabs, nav, rail, practice]) zResize.observe(el, { box: 'border-box' });
+  }
   function zxHome() {
     S = null; views.zx = zxHome;
-    const k = zTopicKey(), g = zGroup, st = ZxCore.stats(g.rows, state, zx), due = zDue().length;
-    const nav = ZT.map(t => '<button data-act="ztable" data-topic="' + t.key + '" aria-pressed="' + (t.key === k) + '">' + t.name + '</button>').join('');
+    const k = zTopicKey(), g = zGroup, st = ZxCore.stats(g.rows, state, zx);
+    const title = '<span class="zwide">专项</span><label class="zpick"><span aria-hidden="true">' + ZT_BY[k].name + '</span>' + icon('chevD') +
+      '<select id="zsubject" aria-label="切换专项">' + ZT.map(t => '<option value="' + t.key + '"' + (t.key === k ? ' selected' : '') + '>' + t.name + '</option>').join('') + '</select></label>';
+    const nav = ZT.map(t => '<button data-act="ztable" data-topic="' + t.key + '" aria-pressed="' + (t.key === k) + '">' + icon(ZT_ICON[t.key]) + t.name + '</button>').join('');
     const groups = zxGroups[k].map(x => '<button data-act="zgroup" data-group="' + x.key + '" aria-pressed="' + (x === g) + '">' + x.name + '</button>').join('');
-    const dates = zCalendar() ? '<div class="zdates" role="group" aria-label="几号">' + g.rows.map((it, i) =>
-      '<button data-act="zdate" data-i="' + i + '" aria-label="' + it.meaning + '" aria-pressed="' + (i === zDate) + '"' + (it.special ? ' class="odd"' : '') + '>' + (i + 1) + '</button>').join('') +
-      '<button class="zall" data-act="zdate" data-i="-1" aria-pressed="' + (zDate === -1) + '">全部</button></div>' : '';
-    const links = '<div class="zlinks"><button data-act="zlesson">按课练习</button><button data-act="zoverview">全部进度</button>' +
-      '<button data-act="zmix"' + (due ? ' class="due"' : '') + '>混合复习' + (due ? ' ' + due : '') + '</button></div>';
+    const dates = zCalendar() ? zDates() : '';
+    const note = (g.hint ? '<span>' + esc(g.hint) + '</span>' : '') + (dates ? '<span class="zspecial">圆点标出读音特殊的日期。</span>' :
+      g.rows.some(it => it.special) && !g.rows.every(it => it.special) ? '<span class="zspecial">粗体假名表示特殊读音。</span>' : '');
     show('<div class="zref' + (zReading ? '' : ' noreading') + (zMeaning ? '' : ' nomeaning') + '">' +
+      '<div class="zside"><nav class="znav" aria-label="专项">' + nav + '</nav></div><section class="zpage">' +
       (storageOk ? '' : '<div class="warn">无法保存进度，请用浏览器正常窗口打开。</div>') +
-      '<nav class="znav" aria-label="专项">' + nav + '</nav><nav class="zgroups" aria-label="小组">' + groups + '</nav>' +
-      (due ? links : '') + '<section class="card"><div class="zhead"><h2 id="ztitle">' + ZT_BY[k].name + ' · ' + g.name + '</h2>' +
-      '<div class="ztoggles"><label><input type="checkbox" id="zreading"' + (zReading ? ' checked' : '') + '>读音</label>' +
-      '<label><input type="checkbox" id="zmeaning"' + (zMeaning ? ' checked' : '') + '>中文</label></div></div>' +
-      '<div class="zcontrols"><button data-act="zlisten" aria-pressed="false">' + icon('say') + '整组播放</button>' +
-      '<button class="pri" data-act="zstart" data-topic="' + k + '" data-group="' + g.key + '">' + icon('listen') + '练习这组</button></div>' +
-      '<p class="hint">' + (dates ? '点日期听发音。下划线标出特殊读音。' : '点一行听发音。' + esc(g.hint) +
-      (g.rows.some(it => it.special) ? '<span class="zspecial">粗体标出特殊读音。</span>' : '')) + '</p>' +
-      (zDate === -1 ? dates : '') + '<table aria-labelledby="ztitle"><thead><tr><th scope="col">日语</th><th scope="col">读音</th><th scope="col">中文</th></tr></thead>' +
-      '<tbody' + (dates ? ' aria-live="polite"' : '') + '>' + zRows() + '</tbody></table>' + (zDate === -1 ? '' : dates) +
-      '<div class="zfoot"><span>已学 ' + st.started + '/' + st.total + ' · 掌握 ' + st.mastered + '</span>' +
-      (st.started ? '<span>圆点表示认读等级</span>' : '') + '</div>' +
+      '<h2 class="vh" id="ztitle">' + ZT_BY[k].name + ' · ' + g.name + '</h2>' +
+      '<nav class="zgroups" aria-label="' + ZT_BY[k].name + '分组">' + groups + '</nav>' +
+      (k === 'dur' && g.key === 'days' ? zCompare() : '') +
+      (zDate === -1 ? dates : '') + '<ol role="list" aria-labelledby="ztitle" class="zlist' + (g.rows.some(it => it.now) ? ' timeline' : '') + '"' +
+      (dates && zDate !== -1 ? ' aria-live="polite"' : '') + '>' + zRows() + '</ol>' + (zDate === -1 ? '' : dates) +
+      (note ? '<p class="znotes">' + note + '</p>' : '') +
+      (dates ? zCompare() : '') +
+      '<div class="zpractice"><button class="pri" data-act="zstart" data-topic="' + k + '" data-group="' + g.key + '">练习这组</button></div>' +
+      (st.started ? '<div class="zfoot">已学 ' + st.started + '/' + st.total + ' · 掌握 ' + st.mastered + ' · 圆点表示认读等级</div>' : '') +
       (dates ? '<button class="zrelated" data-act="ztopic" data-topic="rel">昨天、今天、明天 → 相对时间</button>' : '') +
-      '</section>' + (due ? '' : links) + '</div>');
+      '</section>' + zLinks() + '</div>', { titleHTML: title });
+    zLayout();
+    const rail = app.querySelector('.zgroups'), current = rail.querySelector('[aria-pressed=true]');
+    rail.scrollLeft = current.offsetLeft + (current.offsetWidth - rail.clientWidth) / 2;
   }
 
   function zxOverview() {

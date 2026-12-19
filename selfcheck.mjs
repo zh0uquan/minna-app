@@ -771,6 +771,35 @@ t('专项分组表: relative order, month and date exceptions, durations, time, 
   assert.equal(g.cnt[3].rows.find(it => it.label === '鉛筆一本').speech, 'えんぴついっぽん');
   assert.equal(g.cnt[4].rows.find(it => it.label === '猫三匹').speech, 'ねこさんびき');
 });
+t('专项查表: each row plays its own word, only relative dates use the timeline, and 1日 links both ways', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  const { groups } = Z.reference(zItems);
+  // 直接跑页面的静态渲染函数；图标和学习进度不需要浏览器。
+  const render = new Function('zxGroups', 'ZxCore', 'zGroup', 'zDate', [
+    ui.match(/^  const esc = .*$/m)[0],
+    ui.match(/^  const zCalendar = .*$/m)[0],
+    ...ui.match(/^  function z(?:Rows|Dates|Compare)\(\) \{[\s\S]*?^  \}/gm),
+    'const zRec = () => ({}), zDots = () => "", icon = () => "";',
+    'return { rows: zRows(), grid: zCalendar() ? zDates() : "", compare: zCompare() };'
+  ].join('\n')).bind(null, groups, Z);
+  for (const g of Object.values(groups).flat()) {
+    const { rows } = render(g, -1);
+    const buttons = [...rows.matchAll(/data-act="zrow" data-i="(\d+)"[^>]*>([\s\S]*?)<\/button>/g)];
+    assert.equal(buttons.length, g.rows.length);
+    for (const [i, [, index, body]] of buttons.entries()) {
+      assert.equal(+index, i);
+      assert.ok(body.includes(g.rows[i].speech) && body.includes(g.rows[i].meaning), g.rows[i].id);
+    }
+    assert.equal(rows.includes('class="zpoint"'), g.rows.some(it => it.now));
+  }
+  const date = render(groups.date[0], 13), days = render(groups.dur.find(g => g.key === 'days'), -1);
+  assert.equal((date.rows.match(/data-act="zrow"/g) || []).length, 1);
+  assert.match(date.rows, /data-i="13".*じゅうよっか/);
+  assert.match(date.grid, /data-i="13" aria-label="14号" aria-pressed="true"/);
+  assert.match(date.compare, /data-topic="dur" data-group="days".*ついたち.*いちにち/);
+  assert.match(days.compare, /data-topic="date" data-group="day".*ついたち.*いちにち/);
+});
+
 t('专项分组表: continue in group, shared word progress, backup, and no double review for minutes', () => {
   const { groups, items, byTopic } = Z.reference(zItems);
   const day = 20500, st = Core.blankState(), zx = Core.blankZx(), dates = groups.date[0].rows;
