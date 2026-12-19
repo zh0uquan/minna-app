@@ -180,6 +180,11 @@ button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
 .lh b{font-size:1.0625rem}
 .lock{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;color:var(--label-2)}
 .ls{font-size:.8125rem;color:var(--label-2);margin-top:8px;font-variant-numeric:tabular-nums}
+.les[data-act="browse"] .lh{flex-wrap:wrap}
+.les[data-act="browse"] .lh b{flex:1 0 auto}
+.lh .ls{margin:0}
+.lesson-metric{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px}
+.les .lesson-metric+.bar{margin-top:4px}
 .bar{position:relative;height:6px;background:var(--fill);border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
 .bar s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--label-2)}
@@ -366,6 +371,8 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .set .cell{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;min-height:44px;padding:10px 16px;font-size:1.0625rem;position:relative}
 .set .cell~.cell{border-top:.5px solid var(--separator)} /* 绝对定位的 0.5px 伪元素在 3 倍屏上会被吞掉，直接用边框 */
 .set .cell .val{color:var(--label-2);text-align:right;margin-left:auto}
+.set .sw::before{box-shadow:inset 0 0 0 1px var(--label-2)}
+.set .sw[aria-checked="true"]::before{background:var(--accent-fill)}
 .set button.cell{width:100%;border-radius:0;background:var(--bg-cell);justify-content:flex-start;font-weight:400;color:var(--tint-text)}
 .set button.cell.danger{color:var(--ng-text)}
 .set button.cell:active:not(:disabled){transform:none;background:var(--fill-2)}
@@ -395,6 +402,7 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .oni .blush{fill:var(--oni-blush);opacity:.75}
 .oni-c{display:flex;justify-content:center;margin:4px 0 8px}
 .done{display:flex;align-items:center;gap:14px}.done .oni{width:72px;height:72px}.done p{margin:0}
+.done .greeting{padding:0;background:none;flex:none}
 .empty{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.empty .oni{width:72px;height:72px}.empty p{margin:0}.empty p+p{margin-top:2px}
 /* 小动画：都只播一次，减弱动态效果时全部关闭（accessibility.md › Cognitive） */
 .oni.hop{animation:hop .55s cubic-bezier(.32,.72,0,1) .15s 1}
@@ -715,15 +723,24 @@ body:has(.study) .top,body:has(.today .daily) #top{display:none}
 .study .listen-controls button{font-size:15px;padding:4px}
 }
 .today h2{font-size:1.65rem;margin:5px 0 18px}
-.today .buddy{display:grid;place-content:center;justify-items:center;margin:auto;width:144px;height:144px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-cell) 89%,transparent 90%),conic-gradient(var(--accent) var(--pct),var(--tint-bg) 0);color:var(--label);font-size:21px}
-.today .buddy .oni{width:80px;height:80px}
+.today .buddy{display:grid;place-content:center;justify-items:center;gap:0;margin:auto;width:144px;height:144px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-cell) 89%,transparent 90%),conic-gradient(var(--bar) var(--pct),var(--tint-bg) 0);color:var(--label);font-size:21px;font-variant-numeric:tabular-nums}
+.today .buddy .oni{width:68px;height:68px}
+.today .buddy span{font-size:13px;font-weight:500;color:var(--label-2)}
 .today .daily{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0}
 .today .daily>*{background:none;text-align:center;padding:4px 0;color:var(--label-2);display:block}
 .today .daily b{display:block;color:var(--label);font-size:20px}
 .today .modes{display:flex;flex-direction:column;gap:0;margin-top:16px}
 .today .modes button{flex-direction:row;justify-content:flex-start;width:100%;background:none;color:var(--label);min-height:54px;border-bottom:1px solid var(--separator);border-radius:0;gap:14px}
-.today .modes svg{color:var(--accent-text)}
+.today .modes svg{color:var(--tint-text)}
 .today .modes button:after{content:"›";margin-left:auto;color:var(--label-2)}
+/* 手机上给饭团君和第一行假名都留出空间。 */
+@media (max-width:743px){
+  .tab-kana .today .card{margin-bottom:0}
+  .tab-kana .today .btns{margin-top:12px}
+  .tab-kana .today .modes{display:grid;gap:8px}
+  .tab-kana .today .modes button{flex-direction:column;justify-content:center;min-height:68px;gap:6px;padding:6px 2px;background:var(--fill-2);border:0;border-radius:var(--r-md)}
+  .tab-kana .today .modes button:after{display:none}
+}
 .study .card{min-height:min(80svh,720px);padding:18px clamp(14px,4vw,32px) 24px}
 .study .bar{margin:8px 0 14px;height:5px}
 .study .btns.two button{min-height:52px;background:var(--tint-bg);color:var(--accent-text)}
@@ -3025,6 +3042,7 @@ const Core = (() => {
   'use strict';
   const INTERVALS = [0, 1, 3, 7, 14, 30]; // 下标 = 卡片盒级别（1~5），单位：天
   const NEW_PER_DAY = 20; // 每日目标（软上限）：达到后可以“再学 10 个”，不封顶
+  const LISTEN_PER_DAY = 5; // 按作答过的不同单词计数，复听不重复计入目标
   const MORE = 10;
   const KANA = '\\u3040-\\u309f\\u30a0-\\u30ff';
   const NON_KANA = new RegExp('[^' + KANA + '〜～、。？！?!・／\\s]');
@@ -3154,14 +3172,18 @@ const Core = (() => {
   function lessonsOf(words) { return [...new Set(words.map(w => w.lesson))].sort((a, b) => a - b); }
   function lessonStats(words, cards, lesson) {
     const ws = words.filter(w => w.lesson === lesson);
-    let ready = 0, mastered = 0, started = 0;
+    let ready = 0, mastered = 0, started = 0, heard = 0, correct = 0;
     for (const w of ws) {
       const c = cards[w.id];
       if (c && c.jazh) started++;
       if (c && c.jazh && c.jazh.box >= 2) ready++;
       if (isMastered(c)) mastered++;
+      if (c?.hear) {
+        heard++;
+        if (c.hear.lastOk) correct++;
+      }
     }
-    return { total: ws.length, ready, mastered, started };
+    return { total: ws.length, ready, mastered, started, heard, correct };
   }
   function lessonReady(words, cards, lesson) {
     const s = lessonStats(words, cards, lesson);
@@ -3427,18 +3449,35 @@ const Core = (() => {
   }));
   function heardToday(cards, id, day) {
     const rec = cards[id]?.hear;
-    return !!rec && dayNum(new Date(rec.t)) === day;
+    return rec?.t > 0 && dayNum(new Date(rec.t)) === day;
   }
-  function listeningSet(pool, cards, day, limit) {
+  function listeningCount(words, cards, day) {
+    return words.filter(w => heardToday(cards, w.id, day)).length;
+  }
+  // 圆环只合计两项目标。加练显示实数，但不能抵掉另一项；复习和解锁规则独立。
+  function dailyProgress(words, state, day, unlocked) {
+    const used = newUsed(state.newLog, day);
+    const left = pickNew(words, state.cards, unlocked, state.newLog, day).length;
+    const goal = Math.min(NEW_PER_DAY, used + left);
+    const heard = listeningCount(words, state.cards, day);
+    const done = Math.min(used, goal) + Math.min(heard, LISTEN_PER_DAY);
+    return { used, goal, heard, pct: Math.round(100 * done / (goal + LISTEN_PER_DAY)) };
+  }
+  function listeningSet(pool, cards, day, limit, allowRepeat = false) {
     const priority = w => {
       const c = cards[w.id], h = c?.hear;
       if (h) return h.due > day ? 4 : h.lastOk ? 1 : 0;
       return c?.jazh ? 2 : 3;
     };
-    return pool.filter(w => !heardToday(cards, w.id, day))
+    const picks = pool.filter(w => !heardToday(cards, w.id, day))
       .sort((a,b) => priority(a) - priority(b)).slice(0, limit);
+    // 按课听力和加练优先出今天还没练过的词，不够一轮才用练过的补齐。
+    if (allowRepeat && picks.length < limit) {
+      picks.push(...pool.filter(w => heardToday(cards, w.id, day)).slice(0, limit - picks.length));
+    }
+    return picks;
   }
-  return { examples, heardToday, listeningSet, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  return { examples, heardToday, listeningCount, dailyProgress, listeningSet, LISTEN_PER_DAY, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -6537,6 +6576,33 @@ const Art = (() => {
     const pref = localStorage.getItem('minna-recordings');
     if (Object.prototype.hasOwnProperty.call(modes, pref)) mode = pref;
   } catch (_) {}
+  // 答对音效只在这台设备上设置。用独立的短音，不占用朗读和慢放的音频元素。
+  const SOUND_KEY = 'minna-answer-sound';
+  let soundOn = true, soundContext = null;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (_) {}
+  async function correctSound() {
+    if (!soundOn) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!soundContext || soundContext.state === 'closed') soundContext = new AudioCtx();
+      const ctx = soundContext;
+      if (ctx.state !== 'running') await ctx.resume();
+      if (!soundOn || ctx.state !== 'running') return;
+      const start = ctx.currentTime;
+      for (const [hz, offset] of [[659.25, 0], [987.77, 0.075]]) {
+        const tone = ctx.createOscillator(), volume = ctx.createGain(), at = start + offset;
+        tone.frequency.value = hz;
+        volume.gain.setValueAtTime(0, at);
+        volume.gain.linearRampToValueAtTime(0.07, at + 0.007);
+        volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
+        tone.connect(volume);
+        volume.connect(ctx.destination);
+        tone.start(at);
+        tone.stop(at + 0.14);
+      }
+    } catch (_) { /* 设备无法播放音效时仍照常判分和朗读 */ }
+  }
   function stopRecording() {
     ticket++;
     if (recording) recording.pause();
@@ -6793,16 +6859,15 @@ const Art = (() => {
   }
 
   // ---------- 首页 ----------
-  function dailyCount() {
-    const day = today();
-    return Math.min(5, words.filter(w => Core.heardToday(state.cards, w.id, day)).length);
-  }
-  function dailyPanel(t) {
-    const used = Core.newUsed(state.newLog,t), goal = Core.NEW_PER_DAY;
-    const pct = Math.min(100,Math.round(100*used/goal));
+  const dailyCount = () => Core.listeningCount(words, state.cards, today());
+  const listenLabel = n => n > Core.LISTEN_PER_DAY ? n + ' 词' : n + '/' + Core.LISTEN_PER_DAY;
+  function dailyPanel(t, u) {
+    const { used, goal, heard, pct } = Core.dailyProgress(words, state, t, u);
     const due = Core.dueCards(words,state.cards,t).length;
-    return '<button class="buddy" style="--pct:'+pct+'%" data-act="buddy" aria-label="今日新词目标完成 '+pct+'%，和饭团君打招呼">'+Art.oni('smile','greet')+'<b>'+pct+'%</b></button>'+
-      '<div class="daily"><div><b>'+used+'/'+goal+'</b>新词</div><div><b>'+due+'</b>待复习</div><button data-act="daily"><b>'+dailyCount()+'/5</b>听力 ›</button></div>';
+    return '<button class="buddy" style="--pct:'+pct+'%" data-act="buddy" aria-label="今日新词和听力完成 '+pct+'%，和饭团君打招呼">'+
+      Art.oni('smile','greet')+'<b>'+pct+'%</b><span>新词＋听力</span></button>'+
+      '<div class="daily"><div><b>'+(goal ? used+'/'+goal : '暂无')+'</b>新词</div><div><b>'+due+'</b>待复习</div>'+
+      '<button data-act="daily" aria-label="今日听力已练 '+heard+' 词，目标 '+Core.LISTEN_PER_DAY+' 词，开始听力"><b>'+listenLabel(heard)+'</b>听力 ›</button></div>';
   }
   function sampleHTML(w) {
     const ex = w.lesson === 1 && Core.examples.get(w.base);
@@ -6820,11 +6885,12 @@ const Art = (() => {
     const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
       const pct = s.total ? Math.round(s.ready / s.total * 100) : 0;
-      const heard = words.filter(w => w.lesson === L && state.cards[w.id]?.hear?.lastOk).length;
-      return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '，听力答对 ' + heard + '">' +
-        '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls" style="margin:0">' + pct + '%</span>') + '</div>' +
+      return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，日→中≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered + '，已听 ' + s.heard + '/' + s.total + '，听力答对 ' + s.correct + '">' +
+        '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls">掌握 ' + s.mastered + '</span>') + '</div>' +
+        '<div class="ls lesson-metric"><span>认读 ' + s.ready + '/' + s.total + '</span><span>' + pct + '%</span></div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i><s></s></div>' +
-        '<div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div><div class="ls">听力答对 ' + heard + '/' + s.total + '</div></button>';
+        '<div class="ls lesson-metric"><span>已听 ' + s.heard + '/' + s.total + '</span><span>答对 ' + s.correct + '</span></div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + (100 * s.heard / s.total) + '%"></i></div></button>';
     };
     const fold = Core.lockedFold(lessons, u);
     const rows = lessons.filter(L => uSet.has(L)).map(card).join('') +
@@ -6832,13 +6898,13 @@ const Art = (() => {
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card">' + task + dailyPanel(t) +
+      '<div class="card">' + task + dailyPanel(t, u) +
       '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个新词' : Core.newUsed(state.newLog,t) ? '继续学习' : '开始学习') + '</button></div>' +
       '<div class="modes btns"><button data-act="browse" data-l="'+u[u.length-1]+'">'+icon('browse')+'第 '+u[u.length-1]+' 课 · 词表</button>'+
       '<button data-act="daily">'+icon('listen')+'每日听力</button><button data-act="listenMenu">'+icon('listen')+'按课听力</button>' +
       '<button data-act="spell">'+icon('spell')+'拼写测试</button></div>' +
       '</div></section>' +
-      '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">进度条 = 日→中达到 2 级的词；竖线为 80% 解锁线。点一课查看词表。</div><div class="lesson-grid">' + rows + '</div>' +
+      '<section class="lessons"><div class="row"><h2>各课进度</h2><button class="small" data-act="addWord">' + icon('plus') + '添加单词</button></div><div class="muted">点课名看词表。80% 的词认读到 2 级，解锁下一课。</div><div class="lesson-grid">' + rows + '</div>' +
       (fold ? '<div class="lesson-grid" id="lk-more"' + (lockedOpen ? '' : ' hidden') + '>' + lessons.filter(L => !uSet.has(L)).map(card).join('') + '</div>' : '') + '</section>' +
       '<section class="data">' + syncMini() +
       '<footer>共 ' + words.length + ' 词（第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课' + (words.length > vocabWords.length ? '，含自加 ' + (words.length - vocabWords.length) + ' 词' : '') + '）' + (skipped.length ? '，' + skipped.length + ' 行无法解析已跳过' : '') +
@@ -6879,8 +6945,7 @@ const Art = (() => {
     show('<div class="card">' + emptyHTML('sleepy', '<p>今天没有到期的中→日词。</p><p class="muted">可以练习已学过的词（随机 10 个，不计入进度）。</p>') +
       '<div class="btns"><button class="pri" data-act="spellPractice">练习已学词</button><button data-act="home">返回</button></div></div>');
   }
-  // 饭团君只出现在：今日完成、空状态、本次结束（不做积分/连胜/徽章）
-  const doneHTML = (title, sub) => '<div class="done">' + Art.oni('cheer') + '<div><p class="task">' + title + '</p><p class="muted">' + sub + '</p></div></div>';
+  const taskHTML = (title, sub, mascot = Art.oni('cheer')) => '<div class="done">' + mascot + '<div><p class="task">' + title + '</p><p class="muted">' + sub + '</p></div></div>';
   const emptyHTML = (mood, html) => '<div class="empty">' + Art.oni(mood) + '<div>' + html + '</div></div>';
   function notice(msg, back, mood) { show('<div class="card">' + emptyHTML(mood || 'smile', '<p>' + esc(msg) + '</p>') + '<div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
 
@@ -6929,6 +6994,14 @@ const Art = (() => {
   }
   function record(ok) {
     const c = S.queue[S.i];
+    if (ok) correctSound();
+    if (S.mode === 'listen') {
+      if (ok) S.ok++;
+      else { S.ng++; if (!c.retry) S.missed.push({ ...c, opts: shuffle(c.opts), retry: true }); }
+      Core.applyAnswer(state, c.w, 'hear', ok, today(), Date.now(), true);
+      save();
+      return;
+    }
     if (S.phase === 'main') {
       if (S.practice) { /* 练习不计进度 */ } else if (S.mode === 'kana') { KanaCore.apply(kana, c.w, c.dir, ok, today()); saveKana(); }
       else if (S.mode === 'zx') { if (ZxCore.apply(c.w, c.dir, ok, state, zx, today()) === 'words') save(); else saveZx(); } // 共用词写回单词记录
@@ -6957,12 +7030,13 @@ const Art = (() => {
     scheduleSync(300); // 每次学习结束推送
     if (s.mode === 'kana') return kSummary(s);
     if (s.mode === 'zx') return zSummary(s);
-    const done = s.mode === 'listen' ? dailyCount() === 5 : Core.taskDone(words, state, today());
+    const listening = s.mode === 'listen', heard = dailyCount();
+    const done = listening ? heard >= Core.LISTEN_PER_DAY : Core.taskDone(words, state, today());
     show('<div class="card">' + sumHead(s, done) +
-      (s.mode === 'listen'
-        ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + ' · 今日听力 ' + dailyCount() + '/5</p>'
+      (listening
+        ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + ' · 今日听力 ' + listenLabel(heard) + '</p>'
         : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
-      '<p class="muted">' + (done ? '今日目标已完成。' : '稍后可以继续练习。') + '</p>' +
+      '<p class="muted">' + (done ? (listening ? '今日听力已完成。' : '今日新词和复习已完成。') : '稍后可以继续练习。') + '</p>' +
       '<div class="btns">' + (done && s.mode === 'flash' && canMore() ? '<button class="pri" data-act="flash">再学 ' + Core.MORE + ' 个新词</button><button data-act="home">返回首页</button>' : '<button class="pri" data-act="home">返回首页</button>') + '</div></div>');
   }
 
@@ -6970,20 +7044,21 @@ const Art = (() => {
   function listenMenu() {
     views.vocab = listenMenu;
     const u = unlocked();
-    show('<div class="card"><button class="pri go" data-act="daily">今日听力 · ' + dailyCount() + '/5</button><p class="muted">听发音，选出对应的词。也可以按课练习。</p>' +
+    show('<div class="card"><button class="pri go" data-act="daily">今日听力 · ' + listenLabel(dailyCount()) + '</button><p class="muted">每天听辨 ' + Core.LISTEN_PER_DAY + ' 个词。按课练习也算，同一个词只算一次。</p>' +
       '<div class="chips">' + u.map(L => '<button data-act="listen" data-l="' + L + '">第' + L + '课</button>').join('') + '</div></div>', { title: '听音辨词', back: 'home' });
   }
   function startListen(L) {
     const open = new Set(unlocked());
     const pool = words.filter(w => L ? w.lesson === L : open.has(w.lesson));
-    const left = 5 - dailyCount();
-    const targets = L || !left ? shuffle(pool).slice(0,L ? 10 : 5) : Core.listeningSet(shuffle(pool),state.cards,today(),left);
+    const left = Math.max(0, Core.LISTEN_PER_DAY - dailyCount());
+    const limit = L ? 10 : left || Core.LISTEN_PER_DAY;
+    const targets = Core.listeningSet(shuffle(pool), state.cards, today(), limit, !!L || !left);
     if (!targets.length) return listenMenu();
     const queue = targets.map(w => {
       const others = shuffle(pool.filter(o => o.lesson === w.lesson && o.speech !== w.speech)).slice(0,3);
       return { w, voice:Math.random() < .5 ? 'm' : 'w', opts: shuffle([w].concat(others)) };
     });
-    S = { mode: 'listen', queue, missed: [], i: 0, ok: 0, ng: 0, picked: null };
+    S = { mode: 'listen', queue, missed: [], i: 0, ok: 0, ng: 0, picked: null, wasDone: !left };
     renderListen();
     say(queue[0].w);
   }
@@ -6996,7 +7071,7 @@ const Art = (() => {
       const cls = p == null ? '' : (o === q.w ? ' right' : (k === p ? ' wrongpick' : ''));
       return '<button class="opt' + cls + '" data-act="pick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + (p == null ? '<span lang="ja">'+esc(o.base)+'</span>' : wordHTML(o)) + '</button>';
     }).join('');
-    show('<div class="session study"><div class="card"><div class="row"><div class="meta"><span>' + (q.retry ? '复听 ' : '听音 ') + (S.i + 1) + '/' + S.queue.length + '</span><span class="tag">第' + q.w.lesson + '课</span><span class="tag">今日 ' + dailyCount() + '/5</span></div>' +
+    show('<div class="session study"><div class="card"><div class="row"><div class="meta"><span>' + (q.retry ? '复听 ' : '听音 ') + (S.i + 1) + '/' + S.queue.length + '</span><span class="tag">第' + q.w.lesson + '课</span><span class="tag">今日 ' + listenLabel(dailyCount()) + '</span></div>' +
       '<button class="small" data-act="quit">结束</button></div>' +
       studyMeter() + '<h2 class="center">你听到了什么？</h2><div class="listen-face">' + Art.oni(p == null ? 'smile' : q.opts[p] === q.w ? 'cheer' : 'smile', p == null ? '' : q.opts[p] === q.w ? 'greet' : 'nod') + '<svg class="phones" viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 56V44a39 39 0 0 1 78 0v12" stroke-width="4"/><path d="M9 48v14m78 0V48" stroke-width="12"/></svg></div>' +
       '<div class="listen-controls"><button class="pri" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '再听一遍</button>' +
@@ -7059,11 +7134,7 @@ const Art = (() => {
       if (S.picked != null) return;
       const q = S.queue[S.i];
       S.picked = +d.k;
-      const ok = q.opts[S.picked] === q.w;
-      if (ok) S.ok++;
-      else { S.ng++; if (!q.retry) S.missed.push({...q, opts:shuffle(q.opts), retry:true}); }
-      Core.applyAnswer(state,q.w,'hear',ok,today(),Date.now(),true);
-      save();
+      record(q.opts[S.picked] === q.w);
       renderListen();
     },
     listenNext: () => {
@@ -7090,6 +7161,11 @@ const Art = (() => {
       tab = d.tab === 'kana' || d.tab === 'zx' ? d.tab : 'vocab';
       try { localStorage.setItem(TAB_KEY, tab); } catch (e) { /* 忽略 */ }
       goHome();
+    },
+    answerSound: (_, b) => {
+      soundOn = !soundOn;
+      b.setAttribute('aria-checked', String(soundOn));
+      try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (_) {}
     },
     khome: () => kanaHome(),
     kstart: kStartToday,
@@ -7324,11 +7400,12 @@ const Art = (() => {
     if (S) return;
     const nCustom = words.length - vocabWords.length;
     show('<div class="set">' +
-      '<h3 class="gh">发音</h3><div class="group">' +
+      '<h3 class="gh">发音与音效</h3><div class="group">' +
         '<div class="cell"><label for="recording-mode">单词录音</label><select id="recording-mode">' +
         Object.entries(modes).map(([k,v]) => '<option value="' + k + '"' + (mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
         '<div class="cell"><span>缺录音时朗读</span><span class="val" data-voice>' + esc(voiceText()) + '</span></div>' + voiceSelect() +
-        '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button></div>' +
+        '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button>' +
+        '<div class="cell"><label for="answer-sound" id="sound-label">答对音效</label><button class="sw" id="answer-sound" role="switch" aria-labelledby="sound-label" aria-checked="' + soundOn + '" data-act="answerSound"></button></div></div>' +
       '<p class="gf">选「仅真人录音」时，没有真人录音的词会用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
       '<h3 class="gh">iPhone 与 iPad 同步</h3>' +
       (sync.token
@@ -7493,7 +7570,8 @@ const Art = (() => {
     show(
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card">' + (taskDone ? doneHTML('今日假名：已完成', nextLine) : '<p class="task">今日假名：未完成</p><p class="muted" style="margin:0">' + nextLine + '</p>') +
+      '<div class="card">' + taskHTML(taskDone ? '今日假名：已完成' : '今日假名：未完成', nextLine,
+        '<button class="greeting" data-act="buddy" aria-label="和饭团君打招呼">' + Art.oni(taskDone ? 'cheer' : 'smile') + '</button>') +
       '<div class="btns"><button class="pri go" data-act="kstart">开始今日假名</button></div>' +
       '<div class="modes btns"><button data-act="kdir" data-dir="read">' + icon('eye') + '认读闪卡</button><button data-act="kdir" data-dir="listen">' + icon('listen') + '听音选假名</button>' +
       '<button data-act="krules">' + icon('rules') + '规则卡</button></div></div></section>' +
@@ -7883,7 +7961,7 @@ const Art = (() => {
     let task;
     if (due) task = '<p class="task">今日复习：未完成</p><div class="btns"><button class="pri go" data-act="zstart">开始复习</button></div>';
     else if (!st.started) task = '<p class="task">从任一专项开始</p><p class="muted" style="margin:0">不分先后，也不上锁。</p><div class="btns"><button class="pri go" data-act="zstart" data-topic="num">开始：数字</button></div>';
-    else task = doneHTML('今日复习：已完成', nx ? '想多练，可以接着学新卡。' : '所有卡都学过了。') + (nx ? '<div class="btns"><button class="pri go" data-act="zstart" data-topic="' + nx.key + '">继续学新卡：' + nx.name + '</button></div>' : '');
+    else task = taskHTML('今日复习：已完成', nx ? '想多练，可以接着学新卡。' : '所有卡都学过了。') + (nx ? '<div class="btns"><button class="pri go" data-act="zstart" data-topic="' + nx.key + '">继续学新卡：' + nx.name + '</button></div>' : '');
     const card = t => {
       const s = ZxCore.stats(zOf(t.key), state, zx), pct = Math.round(s.ready / s.total * 100);
       return '<button class="les" data-act="ztopic" data-topic="' + t.key + '" aria-label="' + esc(t.name + '，' + t.sub + '，认读≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered) + '">' +

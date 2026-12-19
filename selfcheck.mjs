@@ -608,11 +608,81 @@ t('Lesson 1 samples and independent listening progress survive sync', () => {
   assert.equal(Core.listeningSet(pool,copy.cards,day,45).includes(w),false);
   assert.equal(Core.listeningSet(pool,copy.cards,day+1,5)[0],w);
 });
-t('mascot: three moods, decorative SVG and accessible greeting', () => {
+t('daily ring counts new words and distinct listening answers, including misses, without changing reading progress', () => {
+  const pool = words.filter(w => w.lesson === 1), st = Core.blankState();
+  const now = new Date(2026, 2, 10, 23, 59, 50), day = Core.dayNum(now);
+  const progress = () => Core.dailyProgress(pool, st, day, [1]);
+  const hear = (w, ok = true) => Core.applyAnswer(st, w, 'hear', ok, day, +now, true);
+  assert.equal(Core.LISTEN_PER_DAY, 5);
+  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 0, pct: 0 });
+  pool.slice(0, 5).forEach((w, i) => {
+    hear(w, i !== 0);
+    assert.equal(progress().pct, 4 * (i + 1));
+  });
+  assert.deepEqual(Core.lessonStats(pool, st.cards, 1), { total: 45, started: 0, ready: 0, mastered: 0, heard: 5, correct: 4 });
+  hear(pool[0]); // 复听答对会更新该词的结果，今天仍只算一个词
+  assert.equal(Core.lessonStats(pool, st.cards, 1).correct, 5);
+  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 5, pct: 20 });
+  const saved = Core.sanitizeState(JSON.parse(JSON.stringify(st)));
+  const merged = Core.mergeState(Core.blankState(), saved);
+  assert.deepEqual(Core.dailyProgress(pool, merged, day, [1]), progress());
+  assert.equal(Core.dailyProgress(pool, merged, day + 1, [1]).pct, 0);
+  assert.equal(Core.lessonStats(pool, merged.cards, 1).heard, 5, 'lesson history persists across days');
+  assert.equal(Core.listeningCount(pool, Core.mergeState(merged, { ...Core.blankState(), resetAt: +now + 1 }).cards, day), 0);
+  pool.slice(5).forEach(w => hear(w));
+  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 45, pct: 20 });
+  assert.equal(Core.lessonReady(pool, st.cards, 1), false);
+  assert.equal(Core.pickNew(pool, st.cards, [1], st.newLog, day).length, 20);
+  pool.slice(0, 20).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
+  assert.equal(progress().pct, 100);
+});
+t('extra study cannot replace listening, and unavailable new words do not block the ring', () => {
+  const st = Core.blankState(), now = new Date(), day = Core.dayNum(now);
+  const pool = words.filter(w => w.lesson === 1);
+  pool.slice(0, 30).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
+  assert.deepEqual(Core.dailyProgress(pool, st, day, [1]), { used: 30, goal: 20, heard: 0, pct: 80 });
+  pool.slice(30).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  pool.slice(0, 5).forEach(w => Core.applyAnswer(st, w, 'hear', true, day + 1, +next, true));
+  assert.deepEqual(Core.dailyProgress(pool, st, day + 1, [1]), { used: 0, goal: 0, heard: 5, pct: 100 });
+});
+t('listening rounds prefer remaining words and fill extra practice without duplicates', () => {
+  const pool = words.slice(0, 12), st = Core.blankState(), now = new Date(), day = Core.dayNum(now);
+  pool.slice(0, 5).forEach(w => Core.applyAnswer(st, w, 'hear', true, day, +now, true));
+  assert.deepEqual(Core.listeningSet(pool, st.cards, day, 5, true), pool.slice(5, 10));
+  const extra = Core.listeningSet(pool, st.cards, day, 10, true);
+  assert.deepEqual(extra.slice(0, 7), pool.slice(5));
+  assert.equal(new Set(extra).size, 10);
+  assert.equal(Core.listeningSet(pool.slice(0, 5), st.cards, day, 5, true).length, 5);
+});
+t('correct answers chime once, including listening and retries; wrong answers stay quiet', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  const recordSrc = ui.match(/^  function record\(ok\) \{[\s\S]*?^  \}/m)[0];
+  const st = Core.blankState(), w = words[0], q = { w, opts: words.slice(0, 4) };
+  const s = { mode: 'listen', queue: [q], i: 0, ok: 0, ng: 0, missed: [] };
+  let sounds = 0, saves = 0;
+  const record = new Function('Core', 'state', 'S', 'correctSound', 'save', 'today', 'shuffle', recordSrc + '\nreturn record;')(
+    Core, st, s, () => sounds++, () => saves++, () => Core.dayNum(new Date()), a => a.slice());
+  record(false);
+  assert.deepEqual([sounds, saves, s.ng, s.missed.length], [0, 1, 1, 1]);
+  s.queue = s.missed;
+  record(true);
+  assert.deepEqual([sounds, saves, s.ok, st.cards[w.id].hear.lastOk], [1, 2, 1, true]);
+  for (const mode of ['flash', 'spell', 'kana', 'zx']) {
+    Object.assign(s, { mode, practice: true, phase: 'main', wrong: [] });
+    record(true);
+    record(false);
+  }
+  assert.deepEqual([sounds, saves], [5, 2]);
+  assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
+});
+t('mascot: three moods, decorative SVG and accessible greeting even before kana completion', () => {
   for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
   assert.notEqual(Art.oni('smile'), Art.oni('cheer')); assert.notEqual(Art.oni('cheer'), Art.oni('sleepy'));
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
-  assert.ok(ui.includes('aria-label="今日新词目标完成') && ui.includes('listen-face'));
+  assert.ok(ui.includes('aria-label="今日新词和听力完成') && ui.includes('listen-face'));
+  const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
+  assert.ok(kanaHome.includes("Art.oni(taskDone ? 'cheer' : 'smile')") && kanaHome.includes('data-act="buddy"'));
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
