@@ -23,6 +23,7 @@
    --glass-bg 0.94/0.9：滚动内容不再透出来；--bar-label-2 是栏里的次要文字，即使正下方是黑色字形也 ≥4.5:1（浅色 5.1:1）。
    --ok-fill/--ng-fill 是加深的绿/红，专门衬白字；--ok-text/--ng-text/--warn-text 是放在浅色底或 *-bg 着色底上的彩色文字。所有文字对比度见 selfcheck 报告的对比度表。 */
 :root{color-scheme:light dark;
+  --learn-a:.32;--kc-known:var(--pink-bg);--white:#fff;--splash:#007aff;--seal:#d70015;--petal:#ffd1dc;--oni-ink:#1d2a24;
   --bg-grouped:#f2f2f7;--bg-cell:#fff;--label:#000;--label-2:rgba(60,60,67,.73);--separator:rgba(60,60,67,.29);
   --fill:rgba(120,120,128,.2);--fill-2:rgba(120,120,128,.12);--placeholder:rgba(60,60,67,.76);
   --accent:#007aff;--accent-fill:#0071ec;--accent-text:#0062ce;--on-accent:#fff;
@@ -42,11 +43,11 @@
   --font-ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
   --dur:.22s}
 :root{--on-tint:var(--on-accent);--tint:var(--accent);--tint-fill:var(--accent-fill);--tint-text:var(--accent-text);--tint-bg:var(--ktint);--lv1:var(--wlv1);--lv2:var(--wlv2);--lv3:var(--wlv3);--lv4:var(--wlv4);--lv5:var(--wlv5);}
-body.tab-kana{--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv1:var(--klv1);--lv2:var(--klv2);--lv3:var(--klv3);--lv4:var(--klv4);--lv5:var(--klv5);}
+body.tab-kana{--bar:var(--pink-fill);--tint:var(--pink);--tint-fill:var(--pink-fill);--tint-text:var(--pink-text);--tint-bg:var(--pink-bg);--lv1:var(--klv1);--lv2:var(--klv2);--lv3:var(--klv3);--lv4:var(--klv4);--lv5:var(--klv5);}
 /* 专项：系统黄。黄底太亮，白字看不清，所以黄色按钮、标签用黑字（--on-num / --on-tint）。和警告条的橙色（--warn-*）是两套 token，互不借用 */
 body.tab-zx{--on-tint:var(--on-num);--tint:var(--num);--tint-fill:var(--num-fill);--tint-text:var(--num-text);--tint-bg:var(--num-bg);--bar:var(--nlv3);--lv1:var(--nlv1);--lv2:var(--nlv2);--lv3:var(--nlv3);--lv4:var(--nlv4);--lv5:var(--nlv5);}
-@media (prefers-color-scheme:dark){body.tab-zx{--bar:var(--num)}}
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){body.tab-zx{--bar:var(--num)}body.tab-kana{--bar:var(--pink)}}
+@media (prefers-color-scheme:dark){:root{--learn-a:.38;--kc-known:rgba(255,55,95,.13);
   --bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--separator:rgba(84,84,88,.6);
   --fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--placeholder:rgba(235,235,245,.6);
   --accent:#0a84ff;--accent-fill:#0974df;--accent-text:#3f9eff;
@@ -62,7 +63,7 @@ body.tab-zx{--on-tint:var(--on-num);--tint:var(--num);--tint-fill:var(--num-fill
   --chip-indigo:#5e5ce6;--chip-teal:#007a8f;--chip-green:#1f7a37;--chip-orange:#b85000;--chip-purple:#9a3fc9;--chip-off:#636366;
   --oni-rice:#e5e5ea;--oni-line:#e5e5ea;--oni-nori:#24302a;--oni-blush:#ff8fa3;--oni-zz:#98989d}}
 /* 增强对比度（系统“增强对比度”/ prefers-contrast:more）：文字目标 ≥7:1，图形更深/更亮 */
-@media (prefers-contrast:more){:root{
+@media (prefers-contrast:more){:root{--learn-a:.5;
   --label-2:rgba(60,60,67,.9);--separator:rgba(60,60,67,.7);--placeholder:rgba(60,60,67,.9);
   --accent:#0040dd;--accent-fill:#0040dd;--accent-text:#0034b8;
   --green:#248a3d;--red:#d70015;--orange:#c93400;--bar:#0040dd;
@@ -75,7 +76,7 @@ body.tab-zx{--on-tint:var(--on-num);--tint:var(--num);--tint-fill:var(--num-fill
   --pink:#d30f45;--pink-fill:#a8072f;--pink-text:#9c0b33;--pink-bg:rgba(211,15,69,.16);
   --chip-indigo:#3634a3;--chip-teal:#006b7d;--chip-green:#1a6b2f;--chip-orange:#a33f00;--chip-purple:#8944ab;--chip-off:#545458;
   --oni-rice:#ffffff;--oni-line:#000000;--oni-nori:#000000;--oni-blush:#ff5c7a;--oni-zz:#3a3a3c}}
-@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--learn-a:.55;
   --label-2:rgba(235,235,245,.85);--separator:rgba(235,235,245,.5);--placeholder:rgba(235,235,245,.85);
   --accent:#409cff;--accent-fill:#0050b8;--accent-text:#a6d1ff;
   --green:#30db5b;--red:#ff6961;--orange:#ffb340;--bar:#a6d1ff;
@@ -174,11 +175,11 @@ button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
 .modes svg.i{width:1.6em;height:1.6em}
 .go{min-height:56px;font-size:1.0625rem}
 .lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
-.les{display:block;width:100%;text-align:left;background:var(--bg-cell);color:var(--label);font-weight:400;padding:14px 16px;min-height:0}
+.les{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;text-align:left;background:var(--bg-cell);color:var(--label);font-weight:400;padding:14px 16px;min-height:0}
 .les.locked .lh b{color:var(--label-2)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lh>b{flex:1;min-width:0}
-.lh b{font-size:1.0625rem}
+.lh b{font-size:1.0625rem;white-space:nowrap}
 .lock{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;color:var(--label-2)}
 .ls{font-size:.8125rem;color:var(--label-2);margin-top:8px;font-variant-numeric:tabular-nums}
 .les[data-act="browse"] .lh{flex-wrap:wrap}
@@ -189,11 +190,11 @@ button.small{min-height:44px;padding:6px 14px;font-size:.9375rem}
 .bar{position:relative;height:6px;background:var(--fill);border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
 .bar s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--label-2)}
-.bar.seg3{height:8px;border-radius:4px}.bar.seg3 i{border-radius:0;background:var(--lv5)}.bar.seg3 i.learn{background:var(--lv3)} /* 每课一条：掌握 · 学习中 · 未学（轨道）；颜色和圆点同一套级别色 */
-.les .ls.key{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:.8125rem}.les .key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.les .key i{width:9px;height:9px;border-radius:50%;flex:none}.key .k-m{background:var(--lv5)}.key .k-l{background:var(--lv3)}
+.bar.seg3{height:8px;border-radius:4px}.bar.seg3 i{border-radius:0;background:var(--tint)}.bar.seg3 i.learn,.key .k-l{opacity:var(--learn-a)} /* 每课一条：掌握 = 色调 · 学习中 = 同一色调淡一层 · 未学 = 轨道 */
+.les .ls.key{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;margin-top:8px;font-size:.8125rem}.les .key span{white-space:nowrap}.les .key .tot{grid-column:2;grid-row:1} /* 卡片等高，内容靠上 */.les .key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.les .key i{width:9px;height:9px;border-radius:50%;flex:none}.key .k-m,.key .k-l{background:var(--tint)}
 /* 未解锁的课合成一行，点开再展开（layout.md › Visual hierarchy：progressive disclosure） */
-.les.fold{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--label-2);min-height:44px}
+.les.fold{grid-column:1/-1;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;color:var(--label-2);min-height:44px}
 .les.fold .ft{flex:1;font-size:.9375rem}
 .les.fold svg.i{flex:none}
 .les.fold .chev{transition:transform .2s}
@@ -289,8 +290,7 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .kc .ro{font-size:.75rem;color:var(--label-2);line-height:1.2}
 .kc .dots{display:flex;align-items:center;gap:3px;margin-top:4px;height:7px}
 .kc .dots i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
-.kc.m{background:var(--tint-bg)}
-@media (prefers-color-scheme:dark){.kc.m{background:rgba(255,55,95,.13)}} /* 深色：.24 的粉底整片太重 */
+.kc.m{background:var(--kc-known)} /* 深色用 .13：.24 的粉底整片太重 */
 .kc.m .ro{color:var(--bar-label-2)} /* 浅粉底上的罗马音：--label-2 只有 4.48:1 */
 .kc.locked .k{color:var(--label-2)}
 .kc .lk{position:absolute;top:5px;right:5px;width:11px;height:11px;color:var(--label-2)}
@@ -303,7 +303,7 @@ h3{font-size:1.0625rem;font-weight:600;margin:20px 0 4px}
 .sw-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:.9375rem}
 .sw{position:relative;flex:none;width:64px;min-width:64px;min-height:44px;padding:0;background:none}
 .sw::before{content:"";position:absolute;right:0;top:6.5px;width:51px;height:31px;border-radius:16px;background:var(--fill);transition:background-color .2s}
-.sw::after{content:"";position:absolute;right:22px;top:8.5px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw::after{content:"";position:absolute;right:22px;top:8.5px;width:27px;height:27px;border-radius:50%;background:var(--white);box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
 .sw[aria-checked="true"]::before{background:var(--tint-fill)}
 @media (prefers-contrast:more){.sw[aria-checked="true"]::before{box-shadow:inset 0 0 0 2px var(--tint)}} /* 深色增强对比度：深粉轨道对黑底不足 3:1，加一圈亮粉描边 */
 .sw[aria-checked="true"]::after{transform:translateX(20px)}
@@ -391,7 +391,7 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .sync-mini{margin:10px 0 0}
 .sync-mini .link{display:flex;padding:6px 0}
 /* 每课小图标：iOS 设置式圆角方块（白色线条 ≥4.5:1），未解锁为灰色 */
-.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:#fff;background:var(--chip-off)}
+.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:var(--white);background:var(--chip-off)}
 .chip svg.i{width:18px;height:18px;vertical-align:0}
 .c-blue{background:var(--accent-fill)}.c-indigo{background:var(--chip-indigo)}.c-teal{background:var(--chip-teal)}.c-green{background:var(--chip-green)}
 .c-orange{background:var(--chip-orange)}.c-pink{background:var(--pink-fill)}.c-purple{background:var(--chip-purple)}
@@ -515,6 +515,38 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 .ztools .zplay[aria-pressed=true]{color:var(--label);background:var(--tint-bg);border-radius:var(--r-sm)}
 .zwide,.znav{display:none}
 .zref{max-width:42rem;margin-inline:auto;font-variant-numeric:tabular-nums}
+/* 专项首页：卡片（参考健康 app 浏览页）+ 实物贴纸（参考 CapWords）+ 级别方格（参考 Bunpro）。颜色只用 token */
+.ztiles{max-width:64rem;margin-inline:auto}
+.zstatus{display:flex;align-items:center;gap:12px;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:16px}
+.zstatus .oni{width:52px;height:52px;flex:none}
+.zstatus .tx{flex:1;min-width:0;text-align:left}.zstatus b{display:block;font-size:1.0625rem}.zstatus small{display:block;color:var(--label-2);font-size:.8125rem;margin-top:2px}
+.zstatus .pri{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px,calc(25% - 9px)),1fr));gap:12px} /* 一行最多 4 张：iPad 横屏 4 + 3 */
+.ztile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;background:var(--bg-cell);color:var(--label);border-radius:20px;padding:12px 12px 11px;min-height:150px;text-align:left;font-weight:400}
+.ztile .th{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ztile .th b{font-size:1.0625rem;white-space:nowrap}.ztile .th small{color:var(--label-2);font-size:.8125rem;white-space:nowrap}
+.zst{flex:1;display:flex;align-items:center;justify-content:center;min-height:64px}
+.zsq{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.zsq i{aspect-ratio:1;border-radius:3px;background:var(--fill);display:block}
+.zsq i.q1{background:var(--lv1)}.zsq i.q2{background:var(--lv2)}.zsq i.q3{background:var(--lv3)}.zsq i.q4{background:var(--lv4)}.zsq i.q5{background:var(--lv5)}
+/* 贴纸：只用线条和色调，和题目里的实物画法一致 */
+.stk{font-weight:800;color:var(--label);font-variant-numeric:tabular-nums;line-height:1}
+.stk.plate{border:2px solid var(--label);border-radius:10px;padding:8px 10px;font-size:1.25rem;background:var(--bg-cell)}
+.stk.tag{position:relative;background:var(--tint);color:var(--on-tint);padding:9px 12px 9px 22px;font-size:1.125rem;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);border-radius:0 8px 8px 0}
+.stk.tag::before{content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--bg-cell)}
+.stk.cal{width:52px;border:2px solid var(--label);border-radius:9px;overflow:hidden;text-align:center;background:var(--bg-cell)}
+.stk.cal span{display:block;background:var(--tint);color:var(--on-tint);font-size:.625rem;padding:3px 0}.stk.cal b{display:block;font-size:1.375rem;padding:5px 0 6px}
+.stk.pair{display:flex;gap:6px;align-items:center;font-size:.9375rem}.stk.pair span{border:2px solid var(--label);border-radius:8px;padding:6px 7px;background:var(--bg-cell)}.stk.pair span:last-child{background:var(--tint);color:var(--on-tint);border-color:var(--label)}
+.stk.bars{display:flex;flex-direction:row;gap:4px;align-items:flex-end;font-size:1.25rem}.stk.bars i{width:9px;height:34px;border:2px solid var(--label);border-radius:5px;background:var(--tint);display:block}.stk.bars b{margin-left:6px}
+.zst .clock{width:62px;height:62px}
+/* 详情页：顶部大贴纸 + 胶囊分组 */
+.zhero{display:flex;align-items:center;gap:14px;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
+.zhero .zst{flex:none;min-height:0}.zhero b{display:block;font-size:1.375rem}.zhero small{display:block;color:var(--label-2);font-size:.875rem;margin-top:2px}
+.zhero .key{display:flex;gap:12px;margin-top:6px;font-size:.8125rem;color:var(--label-2)}.zhero .key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:var(--tint)}.zhero .key .l i{opacity:var(--learn-a)}
+.zref .zgroups.caps{gap:8px;padding:2px 0 12px;-webkit-mask-image:linear-gradient(90deg,black 88%,transparent);mask-image:linear-gradient(90deg,black 88%,transparent)}
+.zgroups.caps button{flex:none;background:var(--bg-cell);color:var(--label);border-radius:999px;padding:6px 14px;font-weight:500}
+.zgroups.caps [aria-pressed=true]{background:var(--label);color:var(--bg-cell);font-weight:700}
+.zgroups.caps [aria-pressed=true]::after{display:none}
 .zref button{min-height:44px;padding:6px 10px;border-radius:var(--r-sm);font-size:1rem}
 .zref :focus-visible{outline:2px solid var(--label);outline-offset:-3px}
 .ztools :focus-visible{outline:2px solid var(--tint-text);outline-offset:-1px;border-radius:var(--r-sm)}
@@ -539,10 +571,7 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 .zterm .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
 .zterm .lv i.on{width:7px;height:7px;box-shadow:inset 0 0 0 1px var(--tint-text)}
 .zlist .now :is(.zja,.zcn){font-weight:700}
-.zlist .known{background:var(--tint-bg)}
 .zlist .odd{font-weight:700;color:var(--tint-text)}
-.zlist .known .zkana{color:var(--label)}
-.zlist .known .odd{text-decoration:underline;text-underline-offset:3px}
 .zlist .saying{background:var(--fill-2);box-shadow:inset 3px 0 0 var(--tint-text)}
 .zlist .saying :is(.zkana,svg.i){color:var(--label)}
 .zlist .saying svg.i{stroke-width:2.75}
@@ -654,9 +683,9 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 
 /* ---------- 开场动画（只在第一次打开时；点一下跳过；减弱动态效果时不播） ---------- */
 .splash{display:none}
-html.splashing:not(.sp-rev),html.splashing:not(.sp-rev) body{background:#007aff}
+html.splashing:not(.sp-rev),html.splashing:not(.sp-rev) body{background:var(--splash)}
 html.splashing{overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区域不露白 */
-.splashing .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#007aff;color:#fff;cursor:pointer;
+.splashing .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--splash);color:var(--white);cursor:pointer;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 /* 转场：开场内容放大淡出、蓝底淡掉，同时首页从略小、略低的位置浮上来（.top 只做透明度，避免 transform 影响里面固定的标签栏） */
 .sp-rev .splash{animation:sp-fade .5s ease .05s forwards}
@@ -670,17 +699,17 @@ html.splashing{overflow:hidden} /* 播放期间整页蓝底：边缘、回弹区
 @media (min-width:744px){.sp-in{--oni:116px;--big:58px;gap:22px}} /* iPad：约 1.2 倍 */
 @media (max-height:520px){.sp-in{flex-direction:row;gap:32px}} /* 手机横屏：上下放不下，改成左右排 */
 .splash .oni{width:var(--oni);height:var(--oni);animation:sp-pop .45s cubic-bezier(.34,1.56,.64,1) both}
-.splash .oni .rice{fill:#fff;stroke:none}
-.splash .oni .nori,.splash .oni .ink{fill:#1d2a24}
-.splash .oni .line{stroke:#1d2a24}
+.splash .oni .rice{fill:var(--white);stroke:none}
+.splash .oni .nori,.splash .oni .ink{fill:var(--oni-ink)}
+.splash .oni .line{stroke:var(--oni-ink)}
 .splash .oni .ink{transform-box:fill-box;transform-origin:center;animation:sp-blink .18s ease-in-out .8s 1}
 .sp-title{display:flex;align-items:flex-start;gap:10px;font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif;line-height:1.1}
 .sp-title span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em}
 .sp-big{font-size:var(--big);font-weight:600;-webkit-clip-path:inset(-20% -20% 100% -20%);clip-path:inset(-20% -20% 100% -20%);animation:sp-write .7s cubic-bezier(.4,0,.2,1) .5s forwards}
 .sp-small{font-size:calc(var(--big) * .38);padding-top:calc(var(--big) * 1.1);opacity:0;animation:sp-in .35s ease-out 1.05s forwards}
-.sp-seal{display:flex;align-items:center;justify-content:center;width:calc(var(--big) * .82);height:calc(var(--big) * .82);border-radius:6px;background:#d70015;color:#fff;
+.sp-seal{display:flex;align-items:center;justify-content:center;width:calc(var(--big) * .82);height:calc(var(--big) * .82);border-radius:6px;background:var(--seal);color:var(--white);
   font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;font-weight:700;font-size:calc(var(--big) * .52);box-shadow:0 0 0 2px rgba(255,255,255,.85);opacity:0;animation:sp-stamp .28s cubic-bezier(.2,.9,.3,1.2) 1.35s forwards}
-.sp-petal{position:absolute;top:-24px;width:14px;height:14px;fill:#ffd1dc;opacity:.9;animation:sp-fall 2.6s linear both}
+.sp-petal{position:absolute;top:-24px;width:14px;height:14px;fill:var(--petal);opacity:.9;animation:sp-fall 2.6s linear both}
 .sp-petal:nth-child(1){left:12%;animation-delay:0s}.sp-petal:nth-child(2){left:34%;animation-delay:.35s;width:11px;height:11px}
 .sp-petal:nth-child(3){left:58%;animation-delay:.15s}.sp-petal:nth-child(4){left:78%;animation-delay:.55s;width:12px;height:12px}.sp-petal:nth-child(5){left:90%;animation-delay:.25s;width:10px;height:10px}
 @keyframes sp-pop{from{opacity:0;transform:translateY(28px) scale(.8)}to{opacity:1;transform:none}}
@@ -734,7 +763,7 @@ body:has(.study) .top,body:has(.today .daily) #top{display:none}
 .today .daily{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0}
 .today .daily.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .today .daily>*{background:none;text-align:center;padding:4px 0;color:var(--label-2);display:block}
-.today .daily b{display:block;color:var(--label);font-size:20px}
+.today .daily b{display:block;color:var(--label);font-size:clamp(15px,5vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 今日 1234/2345 这种大数也不溢出 */
 .today .modes{display:flex;flex-direction:column;gap:0;margin-top:16px}
 .today .modes button{flex-direction:row;justify-content:flex-start;width:100%;background:none;color:var(--label);min-height:54px;border-bottom:1px solid var(--separator);border-radius:0;gap:14px}
 .today .modes svg{color:var(--tint-text)}
@@ -4424,7 +4453,7 @@ const Art = (() => {
   const TAB_KEY = 'minna-tab';
   let tab = 'vocab';
   try { const t = localStorage.getItem(TAB_KEY); if (t === 'kana' || t === 'zx') tab = t; } catch (e) { /* 无存储时默认单词 */ }
-  const ROOT = { vocab: home, kana: kanaHome, zx: zxHome }, views = { vocab: home, kana: kanaHome, zx: zxHome }; // 每个标签记住自己的页面
+  const ROOT = { vocab: home, kana: kanaHome, zx: zxTiles }, views = { vocab: home, kana: kanaHome, zx: zxTiles }; // 每个标签记住自己的页面
   const goHome = () => views[tab]();
 
   // ---------- 发音 ----------
@@ -6830,25 +6859,10 @@ const Art = (() => {
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
   // 工具栏统计只占一行；两个方向的明细放在 title 里（鼠标悬停可见）
+  // 顶栏不放统计：今日数字只在首页圆环下面出现一次。专项资料页的顶栏放 连播 / 显示
   function refreshTop() {
-    const t = today();
-    if (tab === 'zx') {
-      if (app.querySelector('.zref')) return zTools();
-      const zd = ZxCore.due(zxItems, state, zx, t), st = ZxCore.stats(zxItems, state, zx), nr = zd.filter(d => d.dir === 'read').length;
-      const zdone = zxItems.reduce((n, it) => { const r = zRec(it); return n + ['read', 'hear'].filter(d => r[d] && r[d].t > 0 && Core.dayNum(new Date(r[d].t)) === t).length; }, 0);
-      top.innerHTML = '今日 <b>' + zdone + '</b>/' + (zdone + zd.length) + ' · 复习 <b>' + zd.length + '</b>';
-      top.title = '今日已答 ' + zdone + '，待复习 ' + zd.length + ' 张（认读 ' + nr + ' · 听写/选择 ' + (zd.length - nr) + '），已学 ' + st.started + '/' + st.total + ' 张';
-      return;
-    }
-    if (tab === 'kana') {
-      const q = kToday(t, kUnlocked()), nr = KanaCore.dueCards(kana.cards, t).filter(d => d.dir === 'read').length;
-      top.innerHTML = '今日 <b>' + q.done + '</b>/' + q.total + ' · 复习 <b>' + q.due + '</b>';
-      top.title = '今日已答 ' + q.done + '，待复习 ' + q.due + ' 个假名（认读 ' + nr + ' · 听音 ' + (q.due - nr) + '），今日新组 ' + q.used + '/' + KanaCore.GROUPS_PER_DAY;
-      return;
-    }
-    const q = Core.todayQueue(words, state, t, unlocked());
-    top.innerHTML = '今日 <b>' + q.done + '</b>/' + q.total + ' · 复习 <b>' + q.due + '</b>';
-    top.title = '今日已答 ' + q.done + '，待复习 ' + q.due + '，今日新词 ' + q.used + '/' + Core.NEW_PER_DAY;
+    if (tab === 'zx' && app.querySelector('.zref')) return zTools();
+    top.innerHTML = ''; top.title = '';
   }
   function unlocked() {
     const u = Core.unlockedLessons(words, state.cards, state.highWater);
@@ -6879,12 +6893,18 @@ const Art = (() => {
   }
 
   // ---------- 首页 ----------
+  // 每课 / 每个专项的进度条：掌握 = 色调，学习中 = 同色淡一层，未学 = 轨道；下面一行同色小圆点图例（单词、专项共用）
+  const progBar = (s, unit) => {
+    const pm = s.total ? 100 * s.mastered / s.total : 0, pl = s.total ? 100 * (s.started - s.mastered) / s.total : 0;
+    return '<div class="bar seg3" aria-hidden="true"><i style="width:' + pm + '%"></i><i class="learn" style="left:' + pm + '%;width:' + pl + '%"></i></div>' +
+      '<div class="ls key" aria-hidden="true"><span><i class="k-m"></i>掌握 ' + s.mastered + '</span><span><i class="k-l"></i>学习中 ' + (s.started - s.mastered) + '</span><span class="tot">共 ' + s.total + ' ' + unit + '</span></div>';
+  };
   const REVIEW_WARN = 100; // 待复习超过这个数，首页提示先复习（不拦着学新词）
   function dailyPanel(t, u) {
     const q = Core.todayQueue(words, state, t, u);
     return '<button class="buddy" style="--pct:'+q.pct+'%" data-act="buddy" aria-label="今日完成 '+q.pct+'%，和饭团君打招呼">'+
-      Art.oni('smile','greet')+'<b>'+q.pct+'%</b><span>今日 '+q.done+'/'+q.total+'</span></button>'+
-      '<div class="daily two"><div><b>'+q.used+'/'+Core.NEW_PER_DAY+'</b>新词</div><div><b>'+q.due+'</b>待复习</div></div>'+
+      Art.oni('smile','greet')+'<b>'+q.pct+'%</b></button>'+
+      '<div class="daily"><div><b>'+q.done+'/'+q.total+'</b>今日</div><div><b>'+q.used+'/'+Core.NEW_PER_DAY+'</b>新词</div><div><b>'+q.due+'</b>待复习</div></div>'+
       (q.due > REVIEW_WARN ? '<p class="muted" role="status">待复习有 '+q.due+' 个，建议先复习，再学新词。</p>' : '');
   }
   function sampleHTML(w) {
@@ -6902,11 +6922,9 @@ const Art = (() => {
     const task = '<div class="muted">'+now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})+'</div><h2 lang="ja">'+(hour<11?'おはよう':hour<18?'こんにちは':'こんばんは')+'、Quan</h2>';
     const card = L => {
       const s = Core.lessonStats(words, state.cards, L), locked = !uSet.has(L);
-      const pm = s.total ? 100 * s.mastered / s.total : 0, pl = s.total ? 100 * (s.started - s.mastered) / s.total : 0;
       return '<button class="les' + (locked ? ' locked' : '') + '" data-act="browse" data-l="' + L + '" aria-label="第' + L + '课' + (locked ? '，未解锁' : '') + '，掌握 ' + s.mastered + '，学习中 ' + (s.started - s.mastered) + '，未学 ' + (s.total - s.started) + '，共 ' + s.total + '">' +
-        '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '<span class="ls">' + s.total + ' 词</span>') + '</div>' +
-        '<div class="bar seg3" aria-hidden="true"><i style="width:' + pm + '%"></i><i class="learn" style="left:' + pm + '%;width:' + pl + '%"></i></div>' +
-        '<div class="ls key" aria-hidden="true"><span><i class="k-m"></i>掌握 ' + s.mastered + '</span><span><i class="k-l"></i>学习中 ' + (s.started - s.mastered) + '</span></div></button>';
+        '<div class="lh">' + Art.chip(L, locked) + '<b>第' + L + '课</b>' + (locked ? '<span class="lock">' + icon('lock') + '未解锁</span>' : '') + '</div>' +
+        progBar(s, '词') + '</button>';
     };
     const fold = Core.lockedFold(lessons, u);
     const rows = lessons.filter(L => uSet.has(L)).map(card).join('') +
@@ -6915,7 +6933,7 @@ const Art = (() => {
       '<div class="home"><section class="today">' +
       (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
       '<div class="card">' + task + dailyPanel(t, u) +
-      '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个新词' : Core.newUsed(state.newLog,t) ? '继续学习' : '开始学习') + '</button></div>' +
+      '<div class="btns"><button class="pri go" data-act="flash">' + (Core.taskDone(words, state, t) && canMore() ? '再学 ' + Core.MORE + ' 个' : Core.todayQueue(words, state, t, u).done ? '继续学习' : '开始学习') + '</button></div>' +
       '<div class="modes btns"><button data-act="browse" data-l="'+u[u.length-1]+'">'+icon('browse')+'第 '+u[u.length-1]+' 课 · 词表</button>'+
       '<button data-act="listenMenu">'+icon('listen')+'按课听力</button>' +
       '<button data-act="spell">'+icon('spell')+'拼写测试</button></div>' +
@@ -6971,6 +6989,8 @@ const Art = (() => {
     show('<div class="card">' + emptyHTML('sleepy', '<p>今天没有到期的中→日词。</p><p class="muted">可以练习已学过的词（随机 10 个，不计入进度）。</p>') +
       '<div class="btns"><button class="pri" data-act="spellPractice">练习已学词</button><button data-act="home">返回</button></div></div>');
   }
+  // 三个标签共用的完成文字
+  const doneLine = (done, due) => done ? '今天的学习完成了。' : due ? '还有 ' + due + ' 个要复习。' : '今天的目标还没完成。';
   const taskHTML = (title, sub, mascot = Art.oni('cheer')) => '<div class="done">' + mascot + '<div><p class="task">' + title + '</p><p class="muted">' + sub + '</p></div></div>';
   const emptyHTML = (mood, html) => '<div class="empty">' + Art.oni(mood) + '<div>' + html + '</div></div>';
   function notice(msg, back, mood) { show('<div class="card">' + emptyHTML(mood || 'smile', '<p>' + esc(msg) + '</p>') + '<div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
@@ -7063,8 +7083,8 @@ const Art = (() => {
       (listening
         ? '<p>听音辨词：答对 ' + s.ok + ' / ' + (s.ok + s.ng) + '</p>'
         : '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + '</p>' + (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '')) +
-      '<p class="muted">' + (done ? '今日新词和复习已完成。' : '稍后可以继续练习。') + '</p>' +
-      '<div class="btns">' + (done && s.mode === 'flash' && canMore() ? '<button class="pri" data-act="flash">再学 ' + Core.MORE + ' 个新词</button><button data-act="home">返回首页</button>' : '<button class="pri" data-act="home">返回首页</button>') + '</div></div>');
+      '<p class="muted">' + doneLine(done, Core.dueCards(words, state.cards, today()).length) + '</p>' +
+      '<div class="btns">' + (done && s.mode === 'flash' && canMore() ? '<button class="pri" data-act="flash">再学 ' + Core.MORE + ' 个</button><button data-act="home">返回首页</button>' : '<button class="pri" data-act="home">返回首页</button>') + '</div></div>');
   }
 
   // ---------- 听音辨词 ----------
@@ -7215,11 +7235,10 @@ const Art = (() => {
       document.querySelector('.sw').setAttribute('aria-checked', kana.prefs.romaji);
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
-    zhome: () => zxHome(),
+    zhome: () => zxTiles(), ztiles: () => zxTiles(),
     zoptions: () => zOptions(),
-    zoverview: () => zxOverview(),
     ztopic: d => zChoose(d.topic, d.group),
-    ztable: d => zChoose(d.topic, null, 'znav'),
+    ztable: d => zChoose(d.topic, null, d.from === 'tile' ? null : 'znav'),
     zgroup: d => zChoose(zTopicKey(), d.group, 'zgroups'),
     zlesson: () => zxTopic(zTopicKey(), 0),
     zdate: d => { zStopAudio(); zSelectDate(+d.i); if (+d.i >= 0) zPlay(+d.i, false); },
@@ -7597,8 +7616,8 @@ const Art = (() => {
   function kDailyPanel(t, u) {
     const q = kToday(t, u);
     return '<button class="buddy" style="--pct:' + q.pct + '%" data-act="buddy" aria-label="今日假名完成 ' + q.pct + '%，和饭团君打招呼">' +
-      Art.oni(q.pct >= 100 ? 'cheer' : 'smile', 'greet') + '<b>' + q.pct + '%</b><span>今日 ' + q.done + '/' + q.total + '</span></button>' +
-      '<div class="daily two"><div><b>' + q.used + '/' + GPD + '</b>新组</div><div><b>' + q.due + '</b>待复习</div></div>';
+      Art.oni(q.pct >= 100 ? 'cheer' : 'smile', 'greet') + '<b>' + q.pct + '%</b></button>' +
+      '<div class="daily"><div><b>' + q.done + '/' + q.total + '</b>今日</div><div><b>' + q.used + '/' + GPD + '</b>新组</div><div><b>' + q.due + '</b>待复习</div></div>';
   }
   function kanaHome() {
     S = null; views.kana = kanaHome;
@@ -7608,9 +7627,9 @@ const Art = (() => {
     const taskDone = KanaCore.taskDone(kana, t); // 数字在工具栏里
     const mg = ng.length ? [] : KanaCore.pickMoreGroups(kana.cards, u, kana.groupLog, t), locked = u.length < KG.length;
     const nextLine = ng.length ? '下一组：' + ja(KG[ng[0]].label) + '（' + SCRIPT[KG[ng[0]].script] + KIND[KG[ng[0]].kind] + '）'
-      : mg.length ? '今天的目标已完成，想多学可以再学 1 组。'
+      : mg.length ? '今天的学习完成了。想多学，可以再学 1 组。'
       : !locked ? '所有组都已开始学习。' : '下一组还未解锁：当前组 80% 的假名认读到 2 级后自动解锁，也可以提前学。';
-    const startBtn = '<button class="pri go" data-act="kstart">' + (taskDone && mg.length ? '再学 1 组' : '开始今日假名') + '</button>' +
+    const startBtn = '<button class="pri go" data-act="kstart">' + (taskDone && mg.length ? '再学 1 组' : kToday(t, u).done ? '继续学习' : '开始学习') + '</button>' +
       (!ng.length && !mg.length && locked ? '<button data-act="kearly">提前学下一组</button>' : '');
     show(
       '<div class="home"><section class="today">' +
@@ -7628,7 +7647,7 @@ const Art = (() => {
       '<div id="kgrid">' + gridHTML(u) + '</div>' +
       '<footer>圆点 = 认读与听音中较低的一级：点越多、颜色越深，级别越高；浅粉底 = 已掌握。点格子发音并查看详情，未解锁的也可以预览。“罗马音”开关同时控制格子和答案面的罗马音；没有日语语音的设备上，答案面始终显示罗马音。</footer></section>' +
       '<section class="data">' + syncMini() +
-      '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组；每天最多引入 ' + GPD + ' 组。间隔同单词：1/3/7/14/30 天。</footer></section></div>'
+      '<footer>共 ' + KanaCore.ITEMS.length + ' 个假名，分 ' + KG.length + ' 组。</footer></section></div>'
     );
   }
   function segBtn(k, v, label) { return '<button data-act="kseg" data-' + k + '="' + v + '" aria-pressed="' + (kseg[k] === v) + '">' + label + '</button>'; }
@@ -7730,7 +7749,7 @@ const Art = (() => {
   function kDir(dir) {
     const due = shuffle(KanaCore.dueCards(kana.cards, today()).filter(d => d.dir === dir));
     if (due.length) return kSession(due, false);
-    if (!learnedKana().length) return notice('还没有学过的假名。先用“开始今日假名”学第一组。', 'khome');
+    if (!learnedKana().length) return notice('还没有学过的假名。先用“开始学习”学第一组。', 'khome');
     show('<div class="card">' + emptyHTML('sleepy', '<p>今天没有到期的' + (dir === 'read' ? '认读' : '听音') + '卡。</p><p class="muted">可以练习已学过的假名（随机 10 个，不计入进度）。</p>') +
       '<div class="btns"><button class="pri" data-act="kpractice" data-dir="' + dir + '">练习已学假名</button><button data-act="khome">返回</button></div></div>');
   }
@@ -7778,9 +7797,9 @@ const Art = (() => {
     show('<div class="card">' + sumHead(s, KanaCore.taskDone(kana, t)) +
       '<p>' + (s.practice ? '练习' : '学习') + '：答对 ' + s.ok + '，答错 ' + s.ng + (s.practice ? '（不计进度）' : '') + '</p>' +
       (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
-      '<p class="muted">' + (KanaCore.taskDone(kana, t) ? '今日假名任务已完成。' : '今日假名任务还未完成，可以继续。') + '</p>' +
+      '<p class="muted">' + doneLine(KanaCore.taskDone(kana, t), KanaCore.dueCards(kana.cards, t).length) + '</p>' +
       '<div class="btns">' + (rule ? '<button class="pri" data-act="krules">下一步：看规则卡</button>' : '') +
-      (more ? '<button' + (rule ? '' : ' class="pri"') + ' data-act="kstart">' + (ng.length ? '继续：' : '再学 1 组：') + ja(KG[(ng.length ? ng : mg)[0]].label) + '（今日新组 ' + used + '/' + GPD + '）</button>' : '') +
+      (more ? '<button' + (rule ? '' : ' class="pri"') + ' data-act="kstart">' + (ng.length ? '继续学习' : '再学 1 组') + '</button>' : '') +
       '<button' + (rule || more ? '' : ' class="pri"') + ' data-act="khome">返回假名首页</button></div></div>');
   }
   function kRules() {
@@ -7807,7 +7826,7 @@ const Art = (() => {
   const zDots = r => {
     if (!r.read) return '';
     const lv = ZxCore.level(r);
-    return '<span class="lv' + stage(lv) + '" role="img" aria-label="' + esc(recLabel(r)) + '">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span>';
+    return '<span class="lv' + stage(lv) + '" role="img" aria-label="' + esc((ZxCore.isMastered(r) ? '已掌握，' : '') + recLabel(r)) + '">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= lv ? ' class="on"' : '') + '></i>').join('') + '</span>';
   };
 
   // 查表不改变进度。练习只使用当前分组，听完或答完都能回到原处。
@@ -7824,7 +7843,7 @@ const Art = (() => {
     const timeline = zGroup.rows.some(it => it.now);
     return zGroup.rows.map((it, i) => {
       if (zCalendar() && zDate !== -1 && i !== zDate) return '';
-      const r = zRec(it), cls = (it.now ? ' now' : '') + (ZxCore.isMastered(r) ? ' known' : '');
+      const r = zRec(it), cls = it.now ? ' now' : '';
       return '<li><button class="zterm' + cls + '" data-act="zrow" data-i="' + i + '">' +
         (timeline ? '<span class="zpoint" aria-hidden="true"></span>' : '') +
         '<span class="zword"><span class="vh">朗读 </span><span class="zja" lang="ja">' + esc(it.label) + '</span>' + zDots(r) + '</span>' +
@@ -7937,11 +7956,11 @@ const Art = (() => {
       '<span class="vh">查看' + (zCalendar() ? '天数' : '日期') + '</span>' + icon('chevR') + '</button>';
   }
   function zLinks() {
-    const st = ZxCore.stats(zxItems, state, zx), due = zDue().length;
+    const due = zDue().length;
     const link = (act, symbol, name, detail) => '<button data-act="' + act + '">' + icon(symbol) + name +
       (detail ? '<small>' + detail + '</small>' : '') + icon('chevR') + '</button>';
     return '<nav class="zlinks" aria-label="练习与进度">' + link('zmix', 'listen', '混合复习', due || '') +
-      link('zlesson', 'browse', '按课练习') + link('zoverview', 'chart', '全部进度', st.started + '/' + st.total) + '</nav>';
+      link('zlesson', 'browse', '按课练习') + '</nav>';
   }
   // 字号、横竖屏和安全区会改变工具栏高度。连播和键盘移动时让整行留在可见区域。
   function zLayout() {
@@ -7976,8 +7995,7 @@ const Art = (() => {
   function zxHome() {
     S = null; views.zx = zxHome;
     const k = zTopicKey(), g = zGroup, st = ZxCore.stats(g.rows, state, zx);
-    const title = '<span class="zwide">专项</span><label class="zpick"><span aria-hidden="true">' + ZT_BY[k].name + '</span>' + icon('chevD') +
-      '<select id="zsubject" aria-label="切换专项">' + ZT.map(t => '<option value="' + t.key + '"' + (t.key === k ? ' selected' : '') + '>' + t.name + '</option>').join('') + '</select></label>';
+    const title = esc(ZT_BY[k].name), ts = ZxCore.stats(zOf(k), state, zx);
     const nav = ZT.map(t => '<button data-act="ztable" data-topic="' + t.key + '" aria-pressed="' + (t.key === k) + '">' + icon(ZT_ICON[t.key]) + t.name + '</button>').join('');
     const groups = zxGroups[k].map(x => '<button data-act="zgroup" data-group="' + x.key + '" aria-pressed="' + (x === g) + '">' + x.name + '</button>').join('');
     const dates = zCalendar() ? zDates() : '';
@@ -7987,62 +8005,77 @@ const Art = (() => {
       '<div class="zside"><nav class="znav" aria-label="专项">' + nav + '</nav></div><section class="zpage">' +
       (storageOk ? '' : '<div class="warn">无法保存进度，请用浏览器正常窗口打开。</div>') +
       '<h2 class="vh" id="ztitle">' + ZT_BY[k].name + ' · ' + g.name + '</h2>' +
-      '<nav class="zgroups" aria-label="' + ZT_BY[k].name + '分组">' + groups + '</nav>' +
+      '<div class="zhero"><div class="zst">' + zSticker(k) + '</div><div><b>' + esc(ZT_BY[k].name) + '</b><small>' + esc(ZT_BY[k].sub) + ' · 共 ' + ts.total + ' 张</small>' +
+        '<div class="key"><span><i></i>掌握 ' + ts.mastered + '</span><span class="l"><i></i>学习中 ' + (ts.started - ts.mastered) + '</span></div></div></div>' +
+      '<nav class="zgroups caps" aria-label="' + ZT_BY[k].name + '分组">' + groups + '</nav>' +
       (k === 'dur' && g.key === 'days' ? zCompare() : '') +
       (zDate === -1 ? dates : '') + '<ol role="list" aria-labelledby="ztitle" class="zlist' + (g.rows.some(it => it.now) ? ' timeline' : '') + '"' +
       (dates && zDate !== -1 ? ' aria-live="polite"' : '') + '>' + zRows() + '</ol>' + (zDate === -1 ? '' : dates) +
       (note ? '<p class="znotes">' + note + '</p>' : '') +
       (dates ? zCompare() : '') +
-      '<div class="zpractice"><button class="pri" data-act="zstart" data-topic="' + k + '" data-group="' + g.key + '">练习这组</button></div>' +
-      (st.started ? '<div class="zfoot">已学 ' + st.started + '/' + st.total + ' · 掌握 ' + st.mastered + ' · 圆点表示认读等级</div>' : '') +
+      '<div class="zpractice"><button class="pri" data-act="zstart" data-topic="' + k + '" data-group="' + g.key + '">学这组</button></div>' +
+      (st.started ? '<div class="zfoot">已学 ' + st.started + '/' + st.total + ' · 掌握 ' + st.mastered + '</div>' : '') +
       (dates ? '<button class="zrelated" data-act="ztopic" data-topic="rel">昨天、今天、明天 → 相对时间</button>' : '') +
-      '</section>' + zLinks() + '</div>', { titleHTML: title });
+      '</section>' + zLinks() + '</div>', { titleHTML: title, back: 'ztiles' });
     zLayout();
     const rail = app.querySelector('.zgroups'), current = rail.querySelector('[aria-pressed=true]');
     rail.scrollLeft = current.offsetLeft + (current.offsetWidth - rail.clientWidth) / 2;
   }
 
-  function zxOverview() {
-    S = null; views.zx = zxOverview;
+  // 专项实物贴纸：每个专项一个现实里的东西
+  function zSticker(k) {
+    switch (k) {
+      case 'num': return '<span class="stk plate" lang="ja">2,024</span>';
+      case 'price': return '<span class="stk tag" lang="ja">680円</span>';
+      case 'clock': return clockSVG(9, 30, '9:30');
+      case 'date': return '<span class="stk cal" lang="ja"><span>5月</span><b>14</b></span>';
+      case 'dur': return '<span class="stk plate" lang="ja">3時間</span>';
+      case 'rel': return '<span class="stk pair" lang="ja"><span>昨日</span>→<span>明日</span></span>';
+      default: return '<span class="stk bars" lang="ja"><i></i><i></i><i></i><b>3本</b></span>';
+    }
+  }
+  // 10 个方格 = 这个专项的卡按级别从高到低排好后，每格代表 10%；颜色就是那一段卡的级别，灰色 = 还没学
+  function zSquares(items) {
+    const lv = items.map(it => ZxCore.level(zRec(it))).sort((a, b) => b - a);
+    return '<div class="zsq" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => {
+      const v = lv[Math.min(lv.length - 1, Math.floor((i + .5) * lv.length / 10))] || 0;
+      return '<i' + (v ? ' class="q' + v + '"' : '') + '></i>';
+    }).join('') + '</div>';
+  }
+  function zxTiles() {
+    S = null; views.zx = zxTiles;
     const st = ZxCore.stats(zxItems, state, zx), due = zDue().length;
-    // 下一个可学新卡的专项：先找学过一部分的，再找没开始的
     const open = ZT.filter(t => zOf(t.key).some(it => !zRec(it).read));
     const nx = open.find(t => ZxCore.stats(zOf(t.key), state, zx).started) || open[0];
-    let task;
-    if (due) task = '<p class="task">今日复习：未完成</p><div class="btns"><button class="pri go" data-act="zstart">开始复习</button></div>';
-    else if (!st.started) task = '<p class="task">从任一专项开始</p><p class="muted" style="margin:0">不分先后，也不上锁。</p><div class="btns"><button class="pri go" data-act="zstart" data-topic="num">开始：数字</button></div>';
-    else task = taskHTML('今日复习：已完成', nx ? '想多练，可以接着学新卡。' : '所有卡都学过了。') + (nx ? '<div class="btns"><button class="pri go" data-act="zstart" data-topic="' + nx.key + '">继续学新卡：' + nx.name + '</button></div>' : '');
-    const card = t => {
-      const s = ZxCore.stats(zOf(t.key), state, zx), pct = Math.round(s.ready / s.total * 100);
-      return '<button class="les" data-act="ztopic" data-topic="' + t.key + '" aria-label="' + esc(t.name + '，' + t.sub + '，认读≥2级 ' + s.ready + '/' + s.total + '，掌握 ' + s.mastered) + '">' +
-        '<div class="lh">' + zChip(t.key) + '<b>' + t.name + '</b><span class="ls" style="margin:0">' + pct + '%</span></div><div class="ztopic">' + t.sub + '</div>' +
-        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="ls">≥2级 ' + s.ready + '/' + s.total + ' · 掌握 ' + s.mastered + '</div></button>';
+    let status;
+    if (due) status = '<div class="zstatus"><div class="tx"><b>' + doneLine(false, due) + '</b></div><button class="pri" data-act="zstart">继续学习</button></div>';
+    else if (!st.started) status = '<div class="zstatus">' + Art.oni('smile') + '<div class="tx"><b>从任一专项开始</b><small>不分先后，也不上锁。</small></div></div>';
+    else status = '<div class="zstatus">' + Art.oni('cheer', 'hop') + '<div class="tx"><b>' + doneLine(true) + '</b><small>' + (nx ? '想多学，可以接着学' + nx.name + '。' : '所有卡都学过了。') + '</small></div>' +
+      (nx ? '<button class="pri" data-act="zstart" data-topic="' + nx.key + '">再学 ' + ZxCore.SESSION + ' 个</button>' : '') + '</div>';
+    const tile = t => {
+      const items = zOf(t.key), s = ZxCore.stats(items, state, zx);
+      return '<button class="ztile" data-act="ztable" data-from="tile" data-topic="' + t.key + '" aria-label="' + esc(t.name + '，' + t.sub + '，掌握 ' + s.mastered + '，学习中 ' + (s.started - s.mastered) + '，未学 ' + (s.total - s.started) + '，共 ' + s.total + ' 张') + '">' +
+        '<div class="th"><b>' + t.name + '</b><small>' + s.total + ' 张</small></div><div class="zst" aria-hidden="true">' + zSticker(t.key) + '</div>' + zSquares(items) + '</button>';
     };
-    show('<div class="home"><section class="today">' +
-      (storageOk ? '' : '<div class="warn">无法写入浏览器存储，进度可能无法保存。请换用 Chrome/Edge/Safari 正常窗口打开。</div>') +
-      '<div class="card">' + task + '</div></section>' +
-      '<section class="lessons"><h2 style="margin-top:0">各专项</h2><div class="muted">进度条 = 认读达到 2 级的卡。和单词表共用的词（如 先週、14日）两边进度相同。</div>' +
-      '<div class="lesson-grid">' + ZT.map(card).join('') + '</div></section>' +
-      '<section class="data">' + syncMini() +
-      '<footer>共 ' + zxItems.length + ' 张卡，其中 ' + zxItems.filter(it => it.wordId).length + ' 个是单词表里的词。认读答对后，第二天出听写或选择。间隔同单词：1/3/7/14/30 天。</footer></section></div>', { title: '专项进度', back: 'zhome' });
+    show('<div class="ztiles">' + (storageOk ? '' : '<div class="warn">无法保存进度，请用浏览器正常窗口打开。</div>') + status +
+      '<div class="zgrid">' + ZT.map(tile).join('') + '</div></div>');
   }
-
   function zxTopic(key, L) {
     S = null; zScope = { topic: key, L: L || 0 }; views.zx = () => zxTopic(key, L);
     const all = zOf(key, 0, true), list = L ? all.filter(it => it.L === L) : all, Ls = [...new Set(all.map(it => it.L))].sort((a, b) => a - b);
     const kinds = new Set(list.map(it => it.hear)), hearLabel = kinds.size === 2 ? '听写·选择' : kinds.has('pick') ? '选择' : '听写';
     const st = ZxCore.stats(list, state, zx);
     const row = it => {
-      const r = zRec(it), badge = ZxCore.isMastered(r) ? '<span class="badge">已掌握</span>' : '';
-      if (it.wordId) return listRow(it.word, badge, zDots(r));
-      const ex = it.sample.label !== it.label ? '<span class="m">例 ' + esc(it.sample.label) + badge + '</span>' : badge ? '<span class="m">' + badge + '</span>' : '';
+      const r = zRec(it);
+      if (it.wordId) return listRow(it.word, '', zDots(r));
+      const ex = it.sample.label !== it.label ? '<span class="m">例 ' + esc(it.sample.label) + '</span>' : '';
       return '<div class="it zrow" data-act="say" data-id="' + esc(it.id) + '"><div class="w"><span class="zl" lang="ja">' + esc(it.label) + '</span><span class="zr" lang="ja">' + esc(it.sample.reading) + '</span>' + ex + '</div>' +
         zDots(r) + sayIcon(it.id, it.sample.reading) + '</div>';
     };
     const dl = 'data-lesson="1" data-topic="' + key + '" data-l="' + (L || 0) + '"';
     const sel = '<span class="tselw"><select class="tsel" id="ztopicsel" aria-label="选择专项">' + ZT.map(t => '<option value="' + t.key + '"' + (t.key === key ? ' selected' : '') + '>' + t.name + '</option>').join('') +
       '</select><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevD + '</svg></span>';
-    show('<div class="card lst"><div class="btns" style="margin-top:4px"><button class="pri go" data-act="zstart" ' + dl + '>学习' + (L ? '第' + L + '课的' : '这个专项的') + '卡</button></div>' +
+    show('<div class="card lst"><div class="btns" style="margin-top:4px"><button class="pri go" data-act="zstart" ' + dl + '>' + (L ? '学第 ' + L + ' 课' : '学这个专项') + '</button></div>' +
       '<div class="modes btns" style="grid-template-columns:1fr 1fr"><button data-act="zstart" ' + dl + ' data-skill="read">' + icon('eye') + '认读</button><button data-act="zstart" ' + dl + ' data-skill="hear">' + icon('listen') + hearLabel + '</button></div>' +
       (Ls.length > 1 ? '<div class="chips" role="group" aria-label="课次" style="margin-top:16px">' + [0].concat(Ls).map(x => '<button data-act="zl" data-l="' + x + '" aria-pressed="' + (x === (L || 0)) + '">' + (x ? '第' + x + '课' : '全部') + '</button>').join('') + '</div>' : '') +
       '<p class="muted" style="margin:14px 0 0">≥2级 ' + st.ready + '/' + st.total + ' · 掌握 ' + st.mastered + '。点一行听读音。</p>' +
@@ -8057,7 +8090,7 @@ const Art = (() => {
   }
   function zStart(d) {
     const scope = zPool(d), skill = d.skill || undefined;
-    const qd = ZxCore.queue(scope, state, zx, today(), skill, !d.topic); // 首页「开始复习」只出到期卡
+    const qd = ZxCore.queue(scope, state, zx, today(), skill, !d.topic); // 专项进度页没选专项时只出到期卡
     const sc = { topic: d.topic || '', l: d.l || '0', skill: d.skill || '', group: d.group || '', lesson: d.lesson || '' };
     if (qd.list.length) return zSession(qd.list, false, sc);
     if (!d.topic && !d.mixed) return notice('今天没有到期的卡。点一个专项学新卡。', 'zhome', 'sleepy');
@@ -8199,8 +8232,8 @@ const Art = (() => {
       '<p>' + (s.ok + s.ng ? '认读：答对 ' + s.ok + '，答错 ' + s.ng : '') + (s.ok + s.ng && s.hok + s.hng ? '<br>' : '') + (s.hok + s.hng ? '听写/选择：答对 ' + s.hok + ' / ' + (s.hok + s.hng) : '') + (s.practice ? '（不计进度）' : '') + '</p>' +
       (s.rok + s.rng ? '<p>复测：答对 ' + s.rok + ' / ' + (s.rok + s.rng) + '</p>' : '') +
       (rows ? '<h3>这次答错的</h3><div class="list" style="display:block">' + rows + '</div>' : '') +
-      '<p class="muted">' + (s.practice ? '练习不改变进度。' : (zLast.length ? '答错的卡明天再出现。' : '') + (done ? '今天的复习已完成。' : '还有到期的卡。')) + '</p>' +
-      '<div class="btns">' + (more ? '<button class="pri" data-act="zstart"' + sk + '>继续（还有 ' + more + ' 张）</button>' : '') +
+      '<p class="muted">' + (s.practice ? '练习不改变进度。' : (zLast.length ? '答错的卡明天再出现。' : '') + doneLine(done, zDue().length)) + '</p>' +
+      '<div class="btns">' + (more ? '<button class="pri" data-act="zstart"' + sk + '>继续学习（还有 ' + more + ' 个）</button>' : '') +
       '<button' + (more ? '' : ' class="pri"') + ' data-act="back">返回</button></div></div>');
   }
 

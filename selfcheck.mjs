@@ -689,14 +689,46 @@ t('mascot: three moods, decorative SVG and accessible greeting even before kana 
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
-t('progress UI: one toolbar shape on all tabs, early start for locked lessons and kana groups, soft goals, listening inside the daily queue', () => {
+t('progress UI: early start for locked lessons and kana groups, soft goals, listening inside the daily queue', () => {
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
-  assert.equal((ui.match(/top\.innerHTML = '今日 <b>/g) || []).length, 3, '今日 x/y · 复习 n on 单词, 假名, 专项');
   assert.ok(ui.includes('data-act="early"') && ui.includes('early: d =>') && ui.includes('state.highWater = Math.max'));
   assert.ok(ui.includes('data-act="kearly"') && ui.includes('kearly: () =>') && ui.includes('KanaCore.pickMoreGroups'));
   assert.ok(ui.includes('data-act="flashL"') && ui.includes("d.dir === 'hear' ? listenQ(d.w, words)"));
   assert.ok(!ui.includes('data-act="daily"') && !ui.includes('LISTEN_PER_DAY'), 'no separate daily listening goal');
   assert.ok(ui.includes('class="bar seg3"') && ui.includes('REVIEW_WARN = 100'));
+});
+t('design consistency (DESIGN.md): colours only from tokens, mastered mark per tab, one progress bar, one button and done wording, no top-bar stats', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const tokenBlocks = [/^:root\{color-scheme:light dark;[\s\S]*?\}\n/m, /@media \(prefers-color-scheme:dark\)\{:root\{[\s\S]*?\}\}/, /@media \(prefers-contrast:more\)\{:root\{[\s\S]*?\}\}/, /@media \(prefers-contrast:more\) and \(prefers-color-scheme:dark\)\{:root\{[\s\S]*?\}\}/];
+  const blocks = tokenBlocks.map(re => css.match(re)[0]);
+  let rest = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const b of blocks) rest = rest.replace(b.replace(/\/\*[\s\S]*?\*\//g, ''), '');
+  assert.deepEqual(rest.match(/#[0-9a-f]{3,8}\b/gi) || [], [], 'hex colours outside the four token blocks');
+  const keys = b => new Set([...b.matchAll(/(--[\w-]+):/g)].map(m => m[1]));
+  const light = keys(blocks[0]);
+  blocks.slice(1).forEach((b, i) => { for (const k of keys(b)) assert.ok(light.has(k), 'block ' + (i + 1) + ' token ' + k + ' has no light value'); });
+  for (const k of [...light].filter(k => /^--(accent|pink|num|wlv|klv|nlv|green|red|ok|ng|learn)/.test(k)))
+    blocks.slice(1).forEach((b, i) => assert.ok(keys(b).has(k), 'block ' + (i + 1) + ' misses ' + k));
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(!/class="badge">已掌握/.test(ui), 'mastered = soft tint row, no badge');
+  assert.ok(!/\.known\b|' known'/.test(css + ui), '单词 and 专项 lists: mastered = 5 full dots only, no row tint');
+  assert.ok(css.includes('.kc.m{background:var(--kc-known)}'), '假名 grid keeps its soft pink mastered cell');
+  assert.equal((ui.match(/progBar\(s, '(词|张)'\)/g) || []).length, 1, 'progress bar only on 单词 lesson cards');
+  assert.ok(!ui.includes('function zxOverview') && /ROOT = \{[^}]*zx: zxTiles/.test(ui), '专项 home is the tile page');
+  assert.ok(/'<div class="th">[\s\S]{0,120}zSticker\(t\.key\)[\s\S]{0,40}zSquares\(items\)/.test(ui), 'each 专项 tile: name, sticker, 10 squares');
+  assert.ok(/length: 10 \}/.test(ui.slice(ui.indexOf('function zSquares'), ui.indexOf('function zxTiles'))), '10 level squares');
+  const zt = ui.slice(ui.indexOf('function zxTiles'), ui.indexOf('function zxTiles') + 1500);
+  assert.ok(/if \(due\) status = [^;]*;/.test(zt) && !/if \(due\) status = [^;]*Art\.oni/.test(zt) && zt.includes("Art.oni('smile')") && zt.includes("Art.oni('cheer', 'hop')"), '专项 status card: mascot only when empty or done');
+  assert.ok(!ui.includes('圆点表示认读等级'), 'dots show the lowest skill, not 认读');
+  for (const old of ['开始今日假名', '练习这组', '继续学新卡', '开始：数字', '开始复习', '个新词</button>', '今日假名任务', '今日新词和复习已完成', '今天的复习已完成', '今日复习：', '继续（还有', '继续：'])
+    assert.ok(!ui.includes(old), 'old wording: ' + old);
+  assert.ok(ui.includes("const doneLine = (done, due) => done ? '今天的学习完成了。'") && (ui.match(/doneLine\(/g) || []).length >= 5, 'one done sentence in all three tabs');
+  const tops = ui.match(/top\.innerHTML = '[^']*/g) || [];
+  assert.ok(tops.length === 2 && tops.some(x => x === "top.innerHTML = '") && tops.some(x => x.includes('ztools')), 'no stats line in the top bar; only 专项 tools');
+  const doc = fs.readFileSync(path.join(dir, 'DESIGN.md'), 'utf8'), agents = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
+  for (const w of ['开始学习', '继续学习', '再学 10 个', '今天的学习完成了。', '学这组', '--learn-a', '--kc-known', '专项首页', '10 个方格', '贴纸']) assert.ok(doc.includes(w), 'DESIGN.md mentions ' + w);
+  assert.ok(agents.includes('zxTiles') && agents.includes('zSquares') && agents.includes('单词 lesson cards only'), 'AGENTS.md describes the 专项 tile home');
+  assert.ok(agents.includes('DESIGN.md') && !agents.includes('one-line toolbar stats') && !agents.includes('今日 已答/总数 · 复习 n」 on every tab'), 'AGENTS.md agrees with DESIGN.md');
 });
 const pngSize = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 t('manifest: valid JSON, relative start_url/scope, standalone, icon files exist at their declared pixel size; head links them', () => {
@@ -756,7 +788,7 @@ t('every new colour token has light, dark, increased-contrast light and increase
     icLight: block(/@media \(prefers-contrast:more\)\{:root\{([\s\S]*?)\}\}/), icDark: block(/@media \(prefers-contrast:more\) and \(prefers-color-scheme:dark\)\{:root\{([\s\S]*?)\}\}/) };
   const NEW = ['--bar', '--pink', '--pink-fill', '--pink-text', '--pink-bg', '--chip-indigo', '--chip-teal', '--chip-green', '--chip-orange', '--chip-purple', '--chip-off', '--oni-rice', '--oni-line', '--oni-nori', '--oni-blush', '--oni-zz'];
   for (const [mode, b] of Object.entries(blocks)) for (const k of NEW) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))(?:[;}\\s]|$)', 'i'), mode + ' ' + k);
-  assert.ok(css.includes('body.tab-kana{--tint:var(--pink)'), 'kana tab tint = pink');
+  assert.ok(css.includes('body.tab-kana{--bar:var(--pink-fill);--tint:var(--pink)') && css.includes('body.tab-kana{--bar:var(--pink)}'), 'kana tab tint and today ring = pink');
   for (const m of ['.chip', '.oni.hop', 'svg.ck polyline', '.kc .sakura']) assert.ok(css.includes(m), m);
   assert.ok(/@media \(prefers-reduced-motion:reduce\)\{\.prev-ok,\.kc \.sakura\{display:none\}\}/.test(css), 'decorative motion hidden under reduced motion');
 });
