@@ -129,23 +129,32 @@ t('isDue / dayNum', () => {
   assert.equal(Core.dayNum(new Date(2026, 0, 2, 23, 59)) - Core.dayNum(new Date(2026, 0, 1, 0, 1)), 1);
   assert.equal(Core.dayStr(Core.dayNum(new Date(2026, 11, 14, 15, 0))), '2026-12-14');
 });
-t('applyAnswer: separate directions, zhja opens day after first jazh correct, mastered rule', () => {
+t('applyAnswer: separate skills, zhja and hear open day after first jazh correct; level = lowest skill; mastered = all three at 5', () => {
   const st = Core.blankState(), w = words[0];
   Core.applyAnswer(st, w, 'jazh', false, 200);
   assert.equal(st.cards[w.id].zhja, undefined);
   Core.applyAnswer(st, w, 'jazh', true, 201);
   assert.deepEqual([st.cards[w.id].jazh.box, st.cards[w.id].zhja.box, st.cards[w.id].zhja.due], [2, 1, 202]);
+  assert.deepEqual([st.cards[w.id].hear.box, st.cards[w.id].hear.due, st.cards[w.id].hear.t], [1, 202, 0]);
+  assert.equal(Core.level(st.cards[w.id]), 1, 'lowest skill');
+  assert.equal(Core.level(undefined), 0); assert.equal(Core.level({ zhja: { box: 3 } }), 0, 'not started until jazh');
+  assert.equal(Core.level({ jazh: { box: 4 } }), 1, 'skills not opened yet count as level 1');
   assert.deepEqual(st.newLog, { day: 200, ids: [w.id] }); // 只在第一次接触时计为新词
   const c = st.cards[w.id];
   for (let d = 0; d < 4; d++) Core.applyAnswer(st, w, 'zhja', true, 300 + d);
-  assert.equal(c.zhja.box, 5); assert.equal(c.jazh.box, 2); // 两个方向互不影响
-  assert.ok(Core.isMastered(c));
-  Core.applyAnswer(st, w, 'zhja', false, 400); assert.ok(!Core.isMastered(c));
-  assert.ok(!Core.isMastered({ jazh: { box: 5 }, zhja: { box: 4, lastOk: true } }));
+  assert.equal(c.zhja.box, 5); assert.equal(c.jazh.box, 2); // 各技能互不影响
+  assert.ok(!Core.isMastered(c), 'zhja alone is not mastery');
+  for (let d = 0; d < 3; d++) Core.applyAnswer(st, w, 'jazh', true, 310 + d);
+  for (let d = 0; d < 4; d++) Core.applyAnswer(st, w, 'hear', true, 320 + d);
+  assert.equal(Core.level(c), 5); assert.ok(Core.isMastered(c));
+  Core.applyAnswer(st, w, 'hear', false, 400); assert.ok(!Core.isMastered(c)); assert.equal(Core.level(c), 1);
+  const five = { box: 5, lastOk: true };
+  assert.ok(!Core.isMastered({ jazh: five, zhja: { box: 4, lastOk: true }, hear: five }));
+  assert.ok(Core.isMastered({ jazh: five, zhja: five, hear: five }));
 });
 
 // ---- 解锁 ----
-t('unlock: L1 only at start; L2 at ≥80% of L1 jazh box≥2; sticky highWater', () => {
+t('unlock: L1 only at start; L2 at ≥80% of L1 jazh box≥2 (same day); sticky highWater (also set by 提前学)', () => {
   assert.deepEqual(Core.unlockedLessons(words, {}, 0), [1]);
   const l1 = words.filter(w => w.lesson === 1), need = Math.ceil(l1.length * 0.8);
   const cards = {};
@@ -187,6 +196,20 @@ t('taskDone: due reviewed + new quota used', () => {
   assert.equal(Core.newUsed(st.newLog, 600), words.filter(w => w.lesson === 1).length, 'can learn the whole lesson in one day');
   assert.equal(more.length, 0);
   assert.ok(!Core.taskDone(words, st, 601), 'zhja due next day');
+  assert.deepEqual([...new Set(Core.dueCards(words, st.cards, 601).map(d => d.dir))].sort(), ['hear', 'zhja'], 'listening is in the daily queue');
+});
+t('dueCards: old records without hear get listening opened; todayQueue counts answered + due + new', () => {
+  const l1 = words.filter(w => w.lesson === 1), st = Core.blankState(), day = 700, now = Date.UTC(2026, 0, 1, 4);
+  const d0 = Core.dayNum(new Date(now));
+  st.cards[l1[0].id] = { jazh: { box: 2, due: d0 + 5, t: 1 } };
+  assert.deepEqual(Core.dueCards(words, st.cards, d0).map(d => d.dir), ['hear']);
+  let q = Core.todayQueue(words, st, d0, [1]);
+  assert.deepEqual([q.done, q.due, q.fresh, q.total, q.pct], [0, 1, 20, 21, 0]);
+  Core.applyAnswer(st, l1[0], 'hear', true, d0, now);
+  Core.applyAnswer(st, l1[1], 'jazh', true, d0, now);
+  q = Core.todayQueue(words, st, d0, [1]);
+  assert.deepEqual([q.done, q.due, q.fresh, q.used, q.total], [2, 0, 19, 1, 21]);
+  assert.equal(Core.todayQueue(words, Core.blankState(), day, []).pct, 100, 'nothing to do = 100%');
 });
 t('sanitizeState rejects junk, keeps valid', () => {
   assert.throws(() => Core.sanitizeState({}));
@@ -243,7 +266,7 @@ t('group order and count (41 = 10+5+5 per script + ext 1; yoon 6/6/6/9/6)', () =
   assert.ok(K.ITEMS.every(i => K.GROUPS[i.group].items.includes(i)));
   assert.deepEqual(K.RULE_AFTER, { h: 19, k: 39 });
 });
-t('unlock: group 0 only at start; ≥80% read box≥2 (5→4, 3→3, 6→5, 9→8); box 1 not counted; highWater sticky', () => {
+t('unlock: group 0 only at start; ≥80% read box≥2 (5→4, 3→3, 6→5, 9→8); box 1 not counted; highWater sticky (also set by 提前学)', () => {
   assert.deepEqual(K.unlockedGroups({}, 0), [0]);
   for (const [g, need] of [[0, 4], [7, 3], [15, 5], [18, 8]]) {
     assert.equal(K.groupStats(g, {}).need, need);
@@ -256,7 +279,7 @@ t('unlock: group 0 only at start; ≥80% read box≥2 (5→4, 3→3, 6→5, 9→
   assert.deepEqual(K.unlockedGroups({}, 3), [0, 1, 2, 3], 'highWater keeps unlocked');
   assert.equal(K.sanitize({ cards: {}, highWater: 3 }).highWater, 3);
 });
-t('new groups: max 3 per day, resets next day, a started group continues without using the quota', () => {
+t('new groups: goal 3 per day (then 1 more at a time), resets next day, a started group continues without using the quota', () => {
   assert.equal(K.GROUPS_PER_DAY, 3);
   const st = K.blankState(), day = 700;
   const learn = g => K.GROUPS[g].items.forEach(it => K.apply(st, it, 'read', true, day));
@@ -268,6 +291,7 @@ t('new groups: max 3 per day, resets next day, a started group continues without
   assert.deepEqual(K.unlockedGroups(st.cards, 0), [0, 1, 2, 3], 'group 3 is unlocked …');
   assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3], st.groupLog, day), [], '… but the daily cap is used up');
   assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3], st.groupLog, day + 1), [3]);
+  assert.deepEqual(K.pickMoreGroups(st.cards, [0, 1, 2, 3], st.groupLog, day), [3], 'goal is soft: one more group after the goal');
   // 第二天学了一半的组，第三天继续时不占额度
   K.apply(st, K.GROUPS[3].items[0], 'read', true, day + 1);
   assert.equal(K.newGroupsUsed(st.groupLog, day + 1), 1);
@@ -275,7 +299,7 @@ t('new groups: max 3 per day, resets next day, a started group continues without
   assert.equal(K.newGroupsUsed(st.groupLog, day + 2), 0, 'continuing a started group is free');
   assert.deepEqual(K.pickNewGroups(st.cards, [0, 1, 2, 3, 4, 5, 6], st.groupLog, day + 2), [3, 4, 5, 6]);
 });
-t('kana directions: listen opens the day after first correct read; independent; mastered = listen box 5 + last ok', () => {
+t('kana directions: listen opens the day after first correct read; independent; mastered = both at box 5 + last ok', () => {
   const st = K.blankState(), it = kid('h:か');
   K.apply(st, it, 'read', false, 800); assert.equal(st.cards[it.id].listen, undefined);
   K.apply(st, it, 'read', true, 801);
@@ -283,7 +307,9 @@ t('kana directions: listen opens the day after first correct read; independent; 
   assert.equal(K.dueCards(st.cards, 801).length, 0); assert.deepEqual(K.dueCards(st.cards, 802).map(d => d.dir), ['listen']);
   for (let d = 0; d < 4; d++) K.apply(st, it, 'listen', true, 900 + d);
   const c = st.cards[it.id];
-  assert.equal(c.listen.box, 5); assert.equal(c.read.box, 2); assert.ok(K.isMastered(c)); assert.equal(K.level(c), 2);
+  assert.equal(c.listen.box, 5); assert.equal(c.read.box, 2); assert.ok(!K.isMastered(c), 'read still at 2'); assert.equal(K.level(c), 2);
+  for (let d = 0; d < 3; d++) K.apply(st, it, 'read', true, 910 + d);
+  assert.ok(K.isMastered(c)); assert.equal(K.level(c), 5);
   K.apply(st, it, 'listen', false, 950); assert.ok(!K.isMastered(c)); assert.equal(K.level(c), 1);
   assert.ok(!K.isMastered({ read: { box: 5 }, listen: { box: 4, lastOk: true } }));
   assert.equal(K.level(undefined), 0);
@@ -608,43 +634,20 @@ t('Lesson 1 samples and independent listening progress survive sync', () => {
   assert.equal(Core.listeningSet(pool,copy.cards,day,45).includes(w),false);
   assert.equal(Core.listeningSet(pool,copy.cards,day+1,5)[0],w);
 });
-t('daily ring counts new words and distinct listening answers, including misses, without changing reading progress', () => {
+t('today queue: listening before learning stays out of reviews; extra study counts as done; nothing left = 100%', () => {
   const pool = words.filter(w => w.lesson === 1), st = Core.blankState();
   const now = new Date(2026, 2, 10, 23, 59, 50), day = Core.dayNum(now);
-  const progress = () => Core.dailyProgress(pool, st, day, [1]);
-  const hear = (w, ok = true) => Core.applyAnswer(st, w, 'hear', ok, day, +now, true);
-  assert.equal(Core.LISTEN_PER_DAY, 5);
-  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 0, pct: 0 });
-  pool.slice(0, 5).forEach((w, i) => {
-    hear(w, i !== 0);
-    assert.equal(progress().pct, 4 * (i + 1));
-  });
-  assert.deepEqual(Core.lessonStats(pool, st.cards, 1), { total: 45, started: 0, ready: 0, mastered: 0, heard: 5, correct: 4 });
-  hear(pool[0]); // 复听答对会更新该词的结果，今天仍只算一个词
-  assert.equal(Core.lessonStats(pool, st.cards, 1).correct, 5);
-  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 5, pct: 20 });
-  const saved = Core.sanitizeState(JSON.parse(JSON.stringify(st)));
-  const merged = Core.mergeState(Core.blankState(), saved);
-  assert.deepEqual(Core.dailyProgress(pool, merged, day, [1]), progress());
-  assert.equal(Core.dailyProgress(pool, merged, day + 1, [1]).pct, 0);
-  assert.equal(Core.lessonStats(pool, merged.cards, 1).heard, 5, 'lesson history persists across days');
-  assert.equal(Core.listeningCount(pool, Core.mergeState(merged, { ...Core.blankState(), resetAt: +now + 1 }).cards, day), 0);
-  pool.slice(5).forEach(w => hear(w));
-  assert.deepEqual(progress(), { used: 0, goal: 20, heard: 45, pct: 20 });
-  assert.equal(Core.lessonReady(pool, st.cards, 1), false);
-  assert.equal(Core.pickNew(pool, st.cards, [1], st.newLog, day).length, 20);
-  pool.slice(0, 20).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
-  assert.equal(progress().pct, 100);
-});
-t('extra study cannot replace listening, and unavailable new words do not block the ring', () => {
-  const st = Core.blankState(), now = new Date(), day = Core.dayNum(now);
-  const pool = words.filter(w => w.lesson === 1);
+  const q = () => Core.todayQueue(pool, st, day, [1]);
+  Core.applyAnswer(st, pool[0], 'hear', true, day, +now, true);
+  assert.equal(Core.dueCards(pool, st.cards, day + 1).length, 0, 'heard but not learned: no review');
+  assert.deepEqual([q().done, q().due, q().fresh], [1, 0, 20]);
   pool.slice(0, 30).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
-  assert.deepEqual(Core.dailyProgress(pool, st, day, [1]), { used: 30, goal: 20, heard: 0, pct: 80 });
-  pool.slice(30).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  pool.slice(0, 5).forEach(w => Core.applyAnswer(st, w, 'hear', true, day + 1, +next, true));
-  assert.deepEqual(Core.dailyProgress(pool, st, day + 1, [1]), { used: 0, goal: 0, heard: 5, pct: 100 });
+  assert.deepEqual([q().done, q().used, q().fresh, q().pct], [31, 30, 0, 100]);
+  assert.equal(Core.lessonStats(pool, st.cards, 1).started, 30);
+  const merged = Core.mergeState(Core.blankState(), Core.sanitizeState(JSON.parse(JSON.stringify(st))));
+  assert.deepEqual(Core.todayQueue(pool, merged, day, [1]), q(), 'same after sync');
+  const tq = Core.todayQueue(pool, st, day + 1, [1]);
+  assert.deepEqual([tq.done, tq.due, tq.fresh], [0, 59, 15], 'next day: 30 说写 + 29 听音 due, 15 new left');
 });
 t('listening rounds prefer remaining words and fill extra practice without duplicates', () => {
   const pool = words.slice(0, 12), st = Core.blankState(), now = new Date(), day = Core.dayNum(now);
@@ -680,11 +683,20 @@ t('mascot: three moods, decorative SVG and accessible greeting even before kana 
   for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
   assert.notEqual(Art.oni('smile'), Art.oni('cheer')); assert.notEqual(Art.oni('cheer'), Art.oni('sleepy'));
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
-  assert.ok(ui.includes('aria-label="今日新词和听力完成') && ui.includes('listen-face'));
+  assert.ok(ui.includes('aria-label="今日完成 ') && ui.includes('listen-face'));
   const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
   assert.ok(kanaHome.includes("Art.oni(taskDone ? 'cheer' : 'smile')") && kanaHome.includes('data-act="buddy"'));
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
+});
+t('progress UI: one toolbar shape on all tabs, early start for locked lessons and kana groups, soft goals, listening inside the daily queue', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.equal((ui.match(/top\.innerHTML = '今日 <b>/g) || []).length, 3, '今日 x/y · 复习 n on 单词, 假名, 专项');
+  assert.ok(ui.includes('data-act="early"') && ui.includes('early: d =>') && ui.includes('state.highWater = Math.max'));
+  assert.ok(ui.includes('data-act="kearly"') && ui.includes('kearly: () =>') && ui.includes('KanaCore.pickMoreGroups'));
+  assert.ok(ui.includes('data-act="flashL"') && ui.includes("d.dir === 'hear' ? listenQ(d.w, words)"));
+  assert.ok(!ui.includes('data-act="daily"') && !ui.includes('LISTEN_PER_DAY'), 'no separate daily listening goal');
+  assert.ok(ui.includes('class="bar seg3"') && ui.includes('REVIEW_WARN = 100'));
 });
 const pngSize = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 t('manifest: valid JSON, relative start_url/scope, standalone, icon files exist at their declared pixel size; head links them', () => {
@@ -966,7 +978,8 @@ t('专项 shared records: word-list items reuse the word id (relative time, date
   const st = Core.blankState(), zx = Core.blankZx(), sen = zItems.find(i => i.wordId === '5|先週|せんしゅう');
   Core.applyAnswer(st, words.find(w => w.id === '5|先週|せんしゅう'), 'jazh', true, 300, 111); // 在「单词」学
   assert.equal(Z.recOf(sen, st, zx).read.box, 2, 'learned in 单词 → learned in 专项');
-  assert.equal(Z.level(Z.recOf(sen, st, zx)), 2);
+  assert.equal(Z.level(Z.recOf(sen, st, zx)), 1, 'shared word: same level as in 单词 (lowest skill)');
+  assert.equal(Z.level(Z.recOf(sen, st, zx)), Core.level(st.cards['5|先週|せんしゅう']));
   const kon = zItems.find(i => i.wordId === '5|今週|こんしゅう');
   assert.equal(Z.apply(kon, 'read', true, st, zx, 301, 222), 'words'); // 在「专项」学
   assert.deepEqual([st.cards['5|今週|こんしゅう'].jazh.box, st.cards['5|今週|こんしゅう'].jazh.t, st.cards['5|今週|こんしゅう'].zhja.t], [2, 222, 0], '→ same word record, second skill opens next day');
@@ -978,6 +991,8 @@ t('专项 shared records: word-list items reuse the word id (relative time, date
   assert.equal(Z.apply(p4, 'read', true, st, zx, 400, 9), 'zx');
   assert.deepEqual([zx.cards['n:p4'].read.box, zx.cards['n:p4'].hear.box, zx.cards['n:p4'].hear.due, zx.cards['n:p4'].hear.t], [2, 1, 401, 0]);
   assert.deepEqual(Z.due([p4], st, zx, 401).map(d => d.dir), ['hear']);
+  assert.equal(Z.level(zx.cards['n:p4']), 1, 'rule card level = lower of read and hear'); assert.ok(!Z.isMastered({ read: { box: 5, lastOk: true }, hear: { box: 4, lastOk: true } }));
+  assert.ok(Z.isMastered({ read: { box: 5, lastOk: true }, hear: { box: 5, lastOk: true } }));
   assert.ok(!st.cards['n:p4'], 'rule cards never written into word progress');
 });
 t('专项: no locks, no order, no daily new-card cap — any topic and lesson starts at once; sessions of 12 keep coming the same day', () => {
