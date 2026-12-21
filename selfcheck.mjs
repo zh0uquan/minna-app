@@ -576,10 +576,10 @@ t('locked lessons fold into one row: range, single lesson, none locked, follows 
   const all = Core.lessonsOf(words);
   let f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 0));
   assert.deepEqual([f.from, f.to, f.n], [2, 50, 49]);
-  assert.equal(f.label, '第 2–50 课 · 完成上一课 80% 后依次解锁');
+  assert.equal(f.label, '第 2–50 课 · 未解锁，可提前学');
   f = Core.lockedFold(all, Core.unlockedLessons(words, {}, 3));
-  assert.equal(f.label, '第 4–50 课 · 完成上一课 80% 后依次解锁');
-  assert.equal(Core.lockedFold(all, all.slice(0, 49)).label, '第 50 课 · 完成上一课 80% 后解锁');
+  assert.equal(f.label, '第 4–50 课 · 未解锁，可提前学');
+  assert.equal(Core.lockedFold(all, all.slice(0, 49)).label, '第 50 课 · 未解锁，可提前学');
   assert.equal(Core.lockedFold(all, all), null);
 });
 t('recall hint: shown in the first 3 sessions only; counter parse tolerates junk; per mode', () => {
@@ -685,7 +685,7 @@ t('mascot: three moods, decorative SVG and accessible greeting even before kana 
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   assert.ok(ui.includes('aria-label="今日完成 ') && ui.includes('listen-face'));
   const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
-  assert.ok(kanaHome.includes("Art.oni(taskDone ? 'cheer' : 'smile')") && kanaHome.includes('data-act="buddy"'));
+  assert.ok(kanaHome.includes('kDailyPanel(t, u)') && ui.includes("Art.oni(q.pct >= 100 ? 'cheer' : 'smile', 'greet')") && ui.includes('aria-label="今日假名完成 '), 'kana home: same today ring as 单词');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
