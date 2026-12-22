@@ -9,7 +9,10 @@ repo="$(cd "$here/../.." && pwd)"
 home="${MINNA_VOICE_HOME:-$HOME/.cache/minna-zx-voice}"
 irodori="$home/Irodori-TTS"
 pin=149d17f3a45d6c81c132c79c5f17d7bd4780af2b
-export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"  # 国内直连 Hugging Face 很慢
+export HF_ENDPOINT="${HF_ENDPOINT:-https://huggingface.co}"  # 通过本机代理直连，避免镜像的错误跳转
+export HF_HUB_DISABLE_XET="${HF_HUB_DISABLE_XET:-1}"  # 避免 Xet 跳到不可达的 CDN
+export HF_HUB_ETAG_TIMEOUT="${HF_HUB_ETAG_TIMEOUT:-60}"
+export HF_HUB_DOWNLOAD_TIMEOUT="${HF_HUB_DOWNLOAD_TIMEOUT:-300}"
 test_run=0
 [[ "${1:-}" == "--test" ]] && test_run=1
 
@@ -19,6 +22,7 @@ die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
 say "检查环境"
 command -v nvidia-smi >/dev/null || die "找不到 nvidia-smi：在 Windows 装好 NVIDIA 驱动（570 以上），WSL 里不要装 Linux 驱动"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+command -v gcc >/dev/null || die "缺 gcc：请先运行 sudo apt-get update && sudo apt-get install -y gcc g++，Triton 需要它编译 GPU 代码"
 command -v git >/dev/null || die "缺 git：sudo apt install -y git"
 command -v node >/dev/null || die "缺 Node.js（18 以上）：sudo apt install -y nodejs，或用 nvm"
 if ! command -v uv >/dev/null; then
@@ -27,7 +31,7 @@ if ! command -v uv >/dev/null; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 cd "$repo"
-[[ -z "$(git status --porcelain -- . ':!audio/zx')" ]] || die "minna-app 里有没提交的改动，先处理：git status"
+[[ -z "$(git status --porcelain -- . ':!audio/zx' ':!tools/zx-voice/run.sh')" ]] || die "minna-app 里有没提交的改动，先处理：git status"
 git pull --ff-only origin app
 
 say "准备 Irodori-TTS（第一次要下载约 3GB 依赖和 5GB 模型）"
