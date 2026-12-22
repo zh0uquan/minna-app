@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { speeches as zxSpeeches } from './tools/zx-voice/list.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
@@ -1122,6 +1124,25 @@ t('专项 UI wiring: third tab remembered in minna-tab, topic picker, rule cards
   for (const raw of ['おととし：前年', '再来週（さらいしゅう）：下下周', '再来月（さらいげつ）：下下个月', '再来年（さらいねん）：后年']) assert.equal(find(5, raw).lesson, 5);
   const l5 = words.filter(w => w.lesson === 5).map(w => w.base), i = l5.indexOf('来年');
   assert.deepEqual(l5.slice(i, i + 5), ['来年', 'おととし', '再来週', '再来月', '再来年'], 'placed right after 来年');
+});
+t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice lists every line, clips.json files exist', () => {
+  const p5 = zItems.find(it => it.id === 'n:p5');
+  const labels = new Set(Array.from({ length: 400 }, (_, d) => Z.gen(p5, 20000 + d).label));
+  assert.ok(labels.size > 1 && labels.size <= Z.POOL, 'p5 uses at most POOL prices');
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes("fetch('audio/zx/clips.json')") && ui.includes("'audio/zx/' + made"));
+  const listed = new Set(zxSpeeches().speeches), { items } = Z.reference(zItems);
+  for (const it of items) for (let d = 0; d < 60; d++) for (const salt of ['', 'p3']) {
+    const q = Z.gen(it, 20000 + d, salt);
+    assert.ok(listed.has(q.speech) && (!q.hearSpeech || listed.has(q.hearSpeech)), it.id);
+  }
+  const file = path.join(dir, 'audio/zx/clips.json');
+  if (!fs.existsSync(file)) return;
+  for (const [speech, stem] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
+    assert.ok(listed.has(speech), speech);
+    assert.equal(stem, createHash('sha1').update(speech).digest('hex').slice(0, 10));
+    for (const g of ['m', 'w']) assert(fs.statSync(path.join(dir, 'audio/zx', stem + '-' + g + '.mp3')).size > 500, speech);
+  }
 });
 
 console.log('\nselfcheck passed: ' + n + ' checks');

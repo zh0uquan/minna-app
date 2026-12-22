@@ -42,6 +42,17 @@ async function page(req) {
     return (await c.match('./index.html')) || (await c.match('./')) || Response.error();
   }
 }
+// 专项录音清单：先走网络（重新生成后能拿到新的），断网时用缓存
+async function list(req) {
+  const c = await caches.open(AUDIO);
+  try {
+    const net = await fetch(req.url, { cache: 'no-cache' });
+    if (net.ok) await c.put(req.url, net.clone());
+    return net;
+  } catch (e) {
+    return (await c.match(req.url)) || Response.error();
+  }
+}
 async function asset(req) {
   return (await caches.match(req, { ignoreSearch: true })) || fetch(req);
 }
@@ -51,7 +62,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Gist 同步（api.github.com）直连网络
   const scope = new URL(self.registration.scope).pathname, rel = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : null;
   if (rel === null) return;
-  if (/^audio\/(kana\/[a-z]+|words\/[a-f0-9]{10}-[mw])\.mp3$/.test(rel)) return e.respondWith(audio(req));
+  if (/^audio\/(kana\/[a-z]+|(words|zx)\/[a-f0-9]{10}-[mw])\.mp3$/.test(rel)) return e.respondWith(audio(req));
+  if (rel === 'audio/zx/clips.json') return e.respondWith(list(req));
   if (req.mode === 'navigate' || rel === '' || rel === 'index.html') return e.respondWith(page(req));
   if (PRECACHE.includes('./' + rel)) return e.respondWith(asset(req));
 });

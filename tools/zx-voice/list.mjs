@@ -1,0 +1,36 @@
+// 列出专项会读的每一句（读音），以及当声音样本用的单词录音。
+// node tools/zx-voice/list.mjs > list.json
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const coreSrc = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const vocab = html.match(/<script type="text\/plain" id="vocab">\n([\s\S]*?)<\/script>/)[1];
+const numSrc = html.match(/<script id="num-core">([\s\S]*?)<\/script>/)[1];
+const Core = new Function(coreSrc + '\nreturn Core;')();
+const { NumCore: N, ZxCore: Z } = new Function('Core', numSrc + '\nreturn { NumCore, ZxCore };')(Core);
+const clips = JSON.parse(html.match(/const wordClips = (\{[\s\S]*?\}); \/\/ end clips/)[1]);
+const synthetic = new Set(JSON.parse(html.match(/const syntheticWords = new Set\((\[.*?\])\);/)[1]));
+
+export function speeches() {
+  const { words } = Core.parseVocab(vocab);
+  const { items } = Z.reference(Z.build(words));
+  const out = new Set();
+  for (const it of items) {
+    if (it.speech) out.add(it.speech);
+    if (it.sample) out.add(it.sample.reading);
+    // 和 ZxCore.gen 一样的种子：卡 id + '|v' + 0..POOL-1
+    if (it.gen) for (let i = 0; i < Z.POOL; i++) {
+      const q = it.gen(N.rng(it.id + '|v' + i));
+      out.add(q.speech);
+      if (q.hearSpeech) out.add(q.hearSpeech);
+    }
+  }
+  // 声音样本：专项里和单词表共用、有真人录音的词
+  const refs = [...new Set(items.filter(it => it.wordId && clips[it.wordId] && !synthetic.has(it.wordId)).map(it => clips[it.wordId]))];
+  return { speeches: [...out].filter(Boolean).sort(), refs };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.stdout.write(JSON.stringify(speeches(), null, 1) + '\n');

@@ -4117,8 +4117,10 @@ const ZxCore = (() => {
       pickArt: st ? { t: 'strip', unit: st[0], from: st[1], n: it.gn, at: it.gi } : it.group === 'week' ? { t: 'week', at: (it.gi + 1) % 7 } : { t: 'meaning', text: w.meaning },
       ans: it.ans || null, label: w.base, speech: w.speech });
   }
-  // 当天的题：种子 = 卡 id + 日期；复测、刷新都出同一个数
-  const gen = (it, day, salt) => it.gen(N.rng(it.id + '|' + day + (salt ? '|' + salt : '')));
+  // 当天的题：卡 id + 日期选出这张卡 POOL 个固定数里的一个；复测、刷新都出同一个数。
+  // 数是固定的，tools/zx-voice 才能把每一句都先录好（audio/zx）
+  const POOL = 30;
+  const gen = (it, day, salt) => it.gen(N.rng(it.id + '|v' + Math.floor(N.rng(it.id + '|' + day + (salt ? '|' + salt : ''))() * POOL)));
 
   // ---- 进度：共用词读写单词记录（jazh/zhja），规则卡读写 zx.cards（read/hear）----
   const DIR = { read: 'jazh', hear: 'zhja' };
@@ -4337,7 +4339,7 @@ const ZxCore = (() => {
     return { groups, items: [...items.values()], byTopic };
   }
 
-  return { KEY, SESSION, TOPICS, SPEC, build, reference, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
+  return { KEY, SESSION, POOL, TOPICS, SPEC, build, reference, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
 })();
 </script>
 
@@ -6617,6 +6619,9 @@ const Art = (() => {
   const syntheticWords = new Set(["1|エンジニア|エンジニア","2|テレホンカード|テレホンカード","2|テープ|テープ","2|テープレコーダー|テープレコーダー","2|ほんの気持ちです|ほんのきもちです","2|こちらこそよろしく|こちらこそよろしく","4|〜分|〜ふん／〜ぷん","4|夜|よる","4|お問い合わせの番号|おといあわせのばんごう","6|じゃ、また|じゃ、また","7|ファクス|ファクス","7|ワープロ|ワープロ","7|おじゃまします|おじゃまします","8|暑い|あつい","8|寮|りょう","8|勉強|べんきょう","8|琵琶湖|びわこ","9|家内|かない","9|残念です|ざんねんです","10|フィルム|フィルム","10|ビル|ビル","10|県|けん","10|〜や〜など|〜や〜など","10|〜段目|〜だんめ","10|チリソース|チリソース","11|〜匹|〜ひき","11|〜頭|〜とう","11|〜羽|〜わ","11|〜番|〜ばん","11|〜足|〜そく","11|〜度|〜ど","11|〜キロメートル|〜キロメートル","11|〜キログラム|〜キログラム","11|〜リットル|〜リットル","11|エアメール|エアメール","11|二十歳|はたち","12|祇園祭|ぎおんまつり","13|登録|とうろく","13|おなかがすきました|おなかがすきました","13|のどがかわきました|のどがかわきました","15|服|ふく","15|床屋|とこや","15|プレイガイド|プレイガイド","15|ご家族|ごかぞく","16|見物します|けんぶつします","16|まだまだです|まだまだです","18|牧場|ぼくじょう","19|練習します|れんしゅうします","19|パチンコ|パチンコ","19|乾杯|かんぱい","20|ううん|ううん","20|サラリーマン|サラリーマン","20|単語|たんご","20|国へ帰るの|くにへかえるの","20|どうするの|どうするの","20|どうしようかな|どうしようかな","21|お話|おはなし","21|しかたがありません|しかたがありません","21|しばらくですね|しばらくですね","21|見なくちゃ|みなくちゃ","22|よろしかったら|よろしかったら","23|引っ越しします|ひっこしします","23|電気屋|でんきや","23|つまみ|つまみ","23|何度も|なんども","24|ワゴン車|ワゴンしゃ","25|大使館|たいしかん","25|グループ|グループ","25|いくら〜ても|いくら〜ても","25|一杯飲みましょう|いっぱいのみましょう","25|最後|さいご"]);
   const modes = { alt:'男女交替', m:'男声', w:'女声', original:'仅真人录音', off:'系统朗读' };
   let mode = 'alt', recording = null, ticket = 0;
+  // 专项的句子（读音 → 文件名），由 tools/zx-voice 生成；没有这个文件时照旧用系统朗读
+  let zxClips = {};
+  fetch('audio/zx/clips.json').then(r => (r.ok ? r.json() : {})).then(o => { zxClips = o; }).catch(() => {});
   const lastVoice = new Map();
   try {
     const pref = localStorage.getItem('minna-recordings');
@@ -6660,11 +6665,11 @@ const Art = (() => {
     stopRecording();
     if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
     if (clip) clip.pause();
-    const stem = wordClips[w.id];
-    if (!stem || mode === 'off' || window.lessonOne || (mode === 'original' && syntheticWords.has(w.id))) return speak(w, rate, done);
+    const stem = wordClips[w.id], made = !stem && zxClips[w.speech], key = w.id || w.speech;
+    if (!(stem || made) || mode === 'off' || window.lessonOne || (mode === 'original' && (made || syntheticWords.has(w.id)))) return speak(w, rate, done);
     const question = S?.mode === 'listen' && S.queue[S.i];
     const voice = question && mode === 'alt' ? question.voice :
-      mode === 'alt' || mode === 'original' ? (lastVoice.get(w.id) === 'm' ? 'w' : 'm') : mode;
+      mode === 'alt' || mode === 'original' ? (lastVoice.get(key) === 'm' ? 'w' : 'm') : mode;
     const current = ticket;
     let settled = false;
     const fallback = () => {
@@ -6677,9 +6682,9 @@ const Art = (() => {
       if (!recording) recording = new Audio();
       recording.onended = done ? () => { if (ticket === current && !settled) { settled = true; done(true); } } : null;
       recording.onerror = done ? fallback : null;
-      recording.src = 'audio/words/' + stem + '-' + voice + '.mp3';
+      recording.src = (made ? 'audio/zx/' + made : 'audio/words/' + stem) + '-' + voice + '.mp3';
       recording.playbackRate = rate;
-      lastVoice.set(w.id, voice);
+      lastVoice.set(key, voice);
       recording.play().catch(fallback);
     } catch (_) { fallback(); }
   }
@@ -7254,7 +7259,7 @@ const Art = (() => {
     zap: d => { S.ap = d.ap; for (const b of document.querySelectorAll('[data-act="zap"]')) b.setAttribute('aria-pressed', b.dataset.ap === S.ap); const p = document.getElementById('tprev'); if (p) p.textContent = timePrev(); },
     zpick: d => { const c = S.queue[S.i]; if (S.picked != null) return; S.picked = +d.k; record(c.opts[S.picked] === c.w); render(); zSpeak(); zKeepBtn(); },
     znext: () => { next(); cue(); },
-    zsayq: d => { const x = zLast && zLast[+d.i]; if (x) speak({ speech: x.q.speech }); },
+    zsayq: d => { const x = zLast && zLast[+d.i]; if (x) say({ speech: x.q.speech }); },
     zreset: () => { if (confirm('确定清空专项进度？和单词表共用的词（如 先週、14日）属于单词进度，不会清空。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { zx = Core.blankZx(); zx.resetAt = Date.now(); saveZx(); settings(); scheduleSync(300); } },
     kreset: () => { if (confirm('确定清空假名学习进度？单词进度不受影响。此操作不可撤销。' + (sync.token ? '已连接同步：另一台设备也会被清空。' : ''))) { kana = KanaCore.blankState(); kana.resetAt = Date.now(); kseg = null; saveKana(); settings(); scheduleSync(300); } },
     furi: toggleFuri,
