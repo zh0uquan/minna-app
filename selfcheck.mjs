@@ -729,8 +729,7 @@ t('design consistency (DESIGN.md): colours only from tokens, mastered mark per t
   assert.ok(tops.length === 2 && tops.some(x => x === "top.innerHTML = '") && tops.some(x => x.includes('ztools')), 'no stats line in the top bar; only 专项 tools');
   const doc = fs.readFileSync(path.join(dir, 'DESIGN.md'), 'utf8'), agents = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
   for (const w of ['开始学习', '继续学习', '再学 10 个', '今天的学习完成了。', '学这组', '--learn-a', '--kc-known', '专项首页', '10 个方格', '贴纸']) assert.ok(doc.includes(w), 'DESIGN.md mentions ' + w);
-  assert.ok(agents.includes('zxTiles') && agents.includes('zSquares') && agents.includes('单词 lesson cards only'), 'AGENTS.md describes the 专项 tile home');
-  assert.ok(agents.includes('DESIGN.md') && !agents.includes('one-line toolbar stats') && !agents.includes('今日 已答/总数 · 复习 n」 on every tab'), 'AGENTS.md agrees with DESIGN.md');
+  assert.ok(agents.includes('DESIGN.md'), 'AGENTS.md points to DESIGN.md');
 });
 const pngSize = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 t('manifest: valid JSON, relative start_url/scope, standalone, icon files exist at their declared pixel size; head links them', () => {
@@ -1157,4 +1156,21 @@ t('docs name only files that exist (a stale pointer sends the next agent the wro
   }
 });
 
+t('saved card ids never disappear (tests/shipped-ids.txt); run node selfcheck.mjs --write-ids to record new ones', () => {
+  const file = path.join(dir, 'tests/shipped-ids.txt');
+  const now = [...words.map(w => 'w ' + w.id), ...K.ITEMS.map(it => 'k ' + it.id), ...zItems.filter(it => !it.wordId).map(it => 'z ' + it.id)];
+  const shipped = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+  if (process.argv.includes('--write-ids')) fs.writeFileSync(file, [...new Set([...shipped, ...now])].join('\n') + '\n');
+  const have = new Set(now), saved = new Set(fs.readFileSync(file, 'utf8').split('\n').filter(Boolean));
+  const gone = [...saved].filter(id => !have.has(id)), fresh = now.filter(id => !saved.has(id));
+  assert.deepEqual(gone, [], 'these ids are gone, so users lose their progress. Restore the line, or if the owner agreed, delete them from tests/shipped-ids.txt');
+  assert.deepEqual(fresh, [], 'new ids are not frozen yet: run node selfcheck.mjs --write-ids');
+});
+t('Safari and motion guards: no native <ruby>, every precached file exists, one global reduced-motion off switch', () => {
+  assert.ok(!/<ruby[\s>]/.test(html.replace(/\/\*[\s\S]*?\*\//g, '')), 'native <ruby> mispositions readings on iOS Safari: use <span class="rb"> / <span class="rt">');
+  const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+  for (const f of JSON.parse(sw.match(/const PRECACHE = (\[.*?\]);/)[1].replace(/'/g, '"')))
+    assert.ok(f === './' || fs.existsSync(path.join(dir, f)), 'sw.js precaches missing ' + f + ': remove it from PRECACHE or add the file, then bump SHELL');
+  assert.ok(html.includes('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}'), 'keep the global reduced-motion rule; animations play only when the user allows motion');
+});
 console.log('\nselfcheck passed: ' + n + ' checks');

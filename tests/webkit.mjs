@@ -52,6 +52,13 @@ function problems(vw) { // vw = 设备宽度；手机视口会被太宽的内容
   return { overflow: [...new Set(overflow)].slice(0, 5), small: [...new Set(small)].slice(0, 5), clipped: [...new Set(clipped)].slice(0, 5) };
 }
 
+const FIX = {
+  overflow: 'element wider than the screen: give the flex/grid child min-width:0, or let it wrap',
+  small: 'tap target under 44pt: min-height:44px (and min-width for icon buttons)',
+  clipped: 'text cut off by its box: let it wrap, shorten it, or give the box room (cards stay equal height, content on top)',
+  errors: 'the page threw: read the message, it is a real bug',
+};
+
 const browser = await webkit.launch();
 let failed = 0;
 for (const [seed, store] of Object.entries(SEEDS)) for (const dev of DEVICES) for (const scheme of ['light', 'dark']) {
@@ -70,7 +77,7 @@ for (const [seed, store] of Object.entries(SEEDS)) for (const dev of DEVICES) fo
     await p.screenshot({ path: path.join(out, shot), fullPage: true });
     const r = { ...(await p.evaluate(problems, devices[dev].viewport.width)), errors };
     const bad = Object.entries(r).filter(([, v]) => v.length);
-    if (bad.length) { failed++; console.log('FAIL', shot, JSON.stringify(Object.fromEntries(bad))); }
+    if (bad.length) { failed++; console.log('FAIL', shot, JSON.stringify(Object.fromEntries(bad))); for (const [k] of bad) console.log('  fix:', FIX[k]); }
     await p.close();
   }
   await ctx.close();

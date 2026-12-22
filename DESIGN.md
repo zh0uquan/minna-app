@@ -7,7 +7,7 @@
 | 规则 | 说明 |
 |---|---|
 | 用 Apple 的设计规范 | 参照 Apple Human Interface Guidelines：系统颜色、44pt 点击区、浅色 / 深色 / 增强对比度三套颜色都要有 |
-| 主要用在 iPhone Safari | 也要能在 iPad 上用。改了界面，必须在 Playwright WebKit 的 iPhone 15 Pro 和 iPad Pro 11 上测：竖屏、横屏、浅色、深色，不能有页面报错。只在桌面 Chrome 测过不算修好 |
+| 主要用在 iPhone Safari | 也要能在 iPad 上用。改了界面，必须过 `tests/webkit.mjs`（Safari 引擎，iPhone 和 iPad，竖屏、横屏、浅色、深色）。只在桌面 Chrome 测过不算修好 |
 | 用最普通的 HTML / CSS | 各浏览器显示一样。不用原生 `<ruby>`（iOS Safari 注音会错位） |
 | 少即是多 | 没用了的东西就删掉。状态文字只出现一次（不在每一行重复） |
 | 给真实用户的文字 | 简体中文，简短直白。不写技术词（gist、token、JSON、localStorage、语音厂商、致谢名单） |
@@ -177,5 +177,5 @@
 1. 改界面前先读这份 `DESIGN.md`。新的做法和这里不一样，就先改这份，再改代码。
 2. 大改动先给主人看预览或方案。
 3. 颜色只用 token；按钮和完成文字只用第 4 节的表。
-4. 改完跑 `node selfcheck.mjs`：它检查 token 外没有颜色值、没有"已掌握"徽章或行底色（假名格子除外）、进度条只在单词课卡片、专项首页每个专项都有贴纸和 10 个方格、没有旧的按钮和完成文字、顶栏没有统计数字、这份文档和 `AGENTS.md` 说的一样。
-5. 在 Playwright WebKit 的 iPhone 和 iPad 上截图，浅色、深色都看一遍，再用 apple-design skill 复查。
+4. 改完跑 `node selfcheck.mjs` 和 `node tests/webkit.mjs`，两个都要过（每次推送 CI 也会跑）。能检查的规则都在这两个文件里；同一个错出现第二次，就加一条检查，不只是写进文档。
+5. 自己看一遍截图（浅色、深色、iPhone、iPad），再用 apple-design skill 复查。
