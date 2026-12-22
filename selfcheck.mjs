@@ -1145,4 +1145,16 @@ t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice li
   }
 });
 
+t('docs name only files that exist (a stale pointer sends the next agent the wrong way)', () => {
+  const generated = new Set(['audio/zx/clips.json']); // tools/zx-voice/run.sh writes it on the GPU PC
+  for (const f of ['AGENTS.md', 'DESIGN.md', 'README.md']) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const [, p] of text.matchAll(/`([\w./-]+\.(?:md|mjs|js|sh|json|html|py|webmanifest))`/g)) {
+      const top = p.split('/')[0];
+      if (generated.has(p) || (p.includes('/') && !fs.existsSync(path.join(dir, top)))) continue; // other repos: raw/, skills/
+      assert.ok(fs.existsSync(path.join(dir, p)), f + ' names missing file ' + p);
+    }
+  }
+});
+
 console.log('\nselfcheck passed: ' + n + ' checks');

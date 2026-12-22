@@ -6996,7 +6996,6 @@ const Art = (() => {
   }
   // 三个标签共用的完成文字
   const doneLine = (done, due) => done ? '今天的学习完成了。' : due ? '还有 ' + due + ' 个要复习。' : '今天的目标还没完成。';
-  const taskHTML = (title, sub, mascot = Art.oni('cheer')) => '<div class="done">' + mascot + '<div><p class="task">' + title + '</p><p class="muted">' + sub + '</p></div></div>';
   const emptyHTML = (mood, html) => '<div class="empty">' + Art.oni(mood) + '<div>' + html + '</div></div>';
   function notice(msg, back, mood) { show('<div class="card">' + emptyHTML(mood || 'smile', '<p>' + esc(msg) + '</p>') + '<div class="btns"><button data-act="' + (back || 'home') + '">返回首页</button></div></div>'); }
 

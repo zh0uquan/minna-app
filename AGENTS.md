@@ -17,12 +17,12 @@ Study app for 《大家的日语》初级Ⅰ and Ⅱ (lessons 1–50), used main
 
 Logic goes in `core` / `kana-core` / `num-core` as pure functions with a selfcheck assert; `ui` only wires it.
 
-Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-screen app), `audio/kana/*.mp3` (one clip per kana sound, see `audio/CREDITS.md`), `design-drill-numbers-time.md` (the 专项 design).
+Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-screen app), `audio/kana/*.mp3` (one clip per kana sound, see `audio/CREDITS.md`), `tools/zx-voice/` (makes the 专项 clips), `tests/webkit.mjs` (iPhone/iPad layout check).
 
 ## Checks before you finish
 
 1. `node selfcheck.mjs` passes. Add an assert for any new logic.
-2. Any layout or CSS change is checked in the Safari engine: Playwright `webkit` with the `iPhone 15 Pro` and `iPad Pro 11` device profiles, each in portrait and landscape (`… landscape`), light and dark, no page errors. Desktop Chrome alone is not enough; iOS Safari has broken "fixed" layouts before. The splash plays in every fresh context: set `sessionStorage['minna-splash-v1']` in `addInitScript` unless you are testing the splash.
+2. `node tests/webkit.mjs` passes (setup in `README.md`; CI runs it on every push and keeps the screenshots as an artifact). It fails on overflow, buttons under 44pt, clipped text and page errors. When a layout bug gets past it, add the case to the check. Any layout or CSS change is checked in the Safari engine: Playwright `webkit` with the `iPhone 15 Pro` and `iPad Pro 11` device profiles, each in portrait and landscape (`… landscape`), light and dark, no page errors. Desktop Chrome alone is not enough; iOS Safari has broken "fixed" layouts before. The splash plays in every fresh context: set `sessionStorage['minna-splash-v1']` in `addInitScript` unless you are testing the splash.
 3. Every text/background pair reaches 4.5:1 in light, dark and increased contrast; graphics 3:1.
 4. Look at the screenshots yourself before calling the work done.
 
@@ -63,7 +63,7 @@ The owner's design rules (colours, progress model, page layouts, sound, content)
 
 ## Recorded word audio (private, not in this repo)
 
-Full-lesson word recordings (《大家的日语》 第1–50课, from 喜马拉雅 album 24761128) live in the **private** repo [zh0uquan/minna-audio](https://github.com/zh0uquan/minna-audio): `raw/lesson-NN.mp3` plus `tracks.tsv`; its README says where they came from. Get them with `gh repo clone zh0uquan/minna-audio ~/minna-audio`. To cut them into per-word clips, follow `skills/split-word-audio/SKILL.md` in that repo. This repo and its Pages site are public, so never commit those recordings, or clips cut from them, here. On the owner's Windows PC a working copy also sits in `C:\Users\k64154312\Documents\minna-audio\`.
+Full-lesson word recordings (《大家的日语》 第1–50课, from 喜马拉雅 album 24761128) live in the **private** repo [zh0uquan/minna-audio](https://github.com/zh0uquan/minna-audio): `raw/lesson-NN.mp3` plus `tracks.tsv`; its README says where they came from. Get them with `gh repo clone zh0uquan/minna-audio ~/minna-audio`. To cut them into per-word clips, follow `skills/split-word-audio/SKILL.md` in that repo. The cut per-word clips are committed here in `audio/words/<stem>-m|w.mp3` and ship with the Pages site (the owner's choice for personal study; words with no recording use Kokoro-synthesized voices). Never commit the full-lesson recordings (`raw/`) here. On the owner's Windows PC a working copy also sits in `C:\Users\k64154312\Documents\minna-audio\`.
 
 ## Deploy
 
