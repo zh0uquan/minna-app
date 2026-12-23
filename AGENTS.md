@@ -42,7 +42,7 @@ Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-
 - **Copy** is Simplified Chinese, short, and about what happens to the user's progress. No developer words in the UI (gist id, JSON, localStorage, voice vendors). Remove UI that stops serving a purpose.
 - **Content** comes from people or licensed sources, never generated text. 专项 readings come from the `NumCore` rules. The word list was compiled from memory and not checked against the book; example sentences cover lesson 1 only.
 - **Study flow** is recall → reveal → self-grade. No romaji on vocab screens. Kana 抄写 is practice only, never saved or scored.
-- **Voices**: a recorded clip first, TTS as fallback. TTS gets the kana reading, never digits, so it cannot guess a wrong reading. A change to 专项 readings or cards needs `tools/zx-voice/run.sh` rerun on the owner's GPU PC.
+- **Voices**: a recorded clip first, TTS as fallback. TTS gets the kana reading, never digits, so it cannot guess a wrong reading. `tools/zx-voice` makes cloned m/w voices for every 专项 line, synthetic words, the lesson 1 examples and the kana; a change to any of them needs `tools/zx-voice/run.sh` rerun on the owner's GPU PC.
 - **Service worker**: bump `SHELL` in `sw.js` when the precached shell changes. `index.html` is network-first so deploys reach users.
 
 ## Recorded word audio

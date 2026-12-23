@@ -1131,6 +1131,11 @@ t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice li
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   assert.ok(ui.includes("fetch('audio/zx/clips.json')") && ui.includes("'audio/zx/' + made"));
   const listed = new Set(zxSpeeches().speeches), { items } = Z.reference(zItems);
+  const synth = JSON.parse(html.match(/const syntheticWords = new Set\((\[.*?\])\);/)[1]);
+  for (const w of words.filter(w => synth.includes(w.id))) assert.ok(listed.has(w.speech), 'tools/zx-voice/list.mjs misses synthetic word ' + w.id);
+  for (const e of Core.examples.values()) assert.ok(listed.has(e.jp), 'tools/zx-voice/list.mjs misses example ' + e.jp);
+  for (const it of K.ITEMS) assert.ok(listed.has(K.toKata(it.speech)), 'tools/zx-voice/list.mjs misses kana ' + it.kana);
+  assert.ok(ui.includes('zxClips[KanaCore.toKata(it.speech)]') && ui.includes('(!stem || syntheticWords.has(w.id)) && zxClips[w.speech]') && ui.includes('say({ speech: Core.examples'), 'kana, synthetic words and examples play the cloned voice when it exists');
   for (const it of items) for (let d = 0; d < 60; d++) for (const salt of ['', 'p3']) {
     const q = Z.gen(it, 20000 + d, salt);
     assert.ok(listed.has(q.speech) && (!q.hearSpeech || listed.has(q.hearSpeech)), it.id);

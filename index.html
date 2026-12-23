@@ -6665,7 +6665,7 @@ const Art = (() => {
     stopRecording();
     if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
     if (clip) clip.pause();
-    const stem = wordClips[w.id], made = !stem && zxClips[w.speech], key = w.id || w.speech;
+    const stem = wordClips[w.id], made = (!stem || syntheticWords.has(w.id)) && zxClips[w.speech], key = w.id || w.speech;
     if (!(stem || made) || mode === 'off' || window.lessonOne || (mode === 'original' && (made || syntheticWords.has(w.id)))) return speak(w, rate, done);
     const question = S?.mode === 'listen' && S.queue[S.i];
     const voice = question && mode === 'alt' ? question.voice :
@@ -6699,7 +6699,8 @@ const Art = (() => {
         clip.addEventListener('error', () => clipFail(clipFor));
         clip.addEventListener('playing', () => { clipFor = null; });
       }
-      const src = KanaCore.audioPath(it);
+      const made = mode !== 'original' && mode !== 'off' && zxClips[KanaCore.toKata(it.speech)];
+      const src = made ? 'audio/zx/' + made + '-' + (mode === 'm' || mode === 'w' ? mode : Math.random() < .5 ? 'm' : 'w') + '.mp3' : KanaCore.audioPath(it);
       clipFor = it;
       if (clip.getAttribute('src') !== src || clip.error) clip.src = src;
       else { clip.pause(); clip.currentTime = 0; }
@@ -7172,7 +7173,7 @@ const Art = (() => {
     say: d => { const w = byId.get(d.id); if (w) say(w); },
     buddy: (_,b) => { b.querySelector('.oni').outerHTML = Art.oni('cheer','greet'); },
     slow: d => say(byId.get(d.id), .75),
-    example: d => { stopRecording(); speak({speech:Core.examples.get(byId.get(d.id).base).jp}); },
+    example: d => say({ speech: Core.examples.get(byId.get(d.id).base).jp }),
     translate: (_,b) => {
       const zh = document.getElementById('sample-zh');
       zh.hidden = !zh.hidden;
