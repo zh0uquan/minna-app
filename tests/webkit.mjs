@@ -2,12 +2,25 @@
 // Setup once: cd tests && npm install && npx playwright install --with-deps webkit
 // Run: node tests/webkit.mjs   (screenshots go to tests/out/)
 import { webkit, devices } from 'playwright';
-import { mkdirSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdirSync, readFile } from 'node:fs';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const url = pathToFileURL(path.join(dir, '..', 'index.html')).href;
+const root = path.join(dir, '..');
+// Safari blocks fetch() on file://, and users load the site over http(s): serve it on loopback
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = createServer((req, res) => {
+  const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+  readFile(file.endsWith(path.sep) ? path.join(file, 'index.html') : file, (err, body) => {
+    if (err) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body);
+  });
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${server.address().port}/index.html`;
 const out = path.join(dir, 'out');
 mkdirSync(out, { recursive: true });
 
@@ -83,5 +96,6 @@ for (const [seed, store] of Object.entries(SEEDS)) for (const dev of DEVICES) fo
   await ctx.close();
 }
 await browser.close();
+server.close();
 console.log(failed ? `webkit check failed: ${failed} page(s)` : `webkit check passed: ${Object.keys(SEEDS).length * DEVICES.length * 2 * PAGES.length} pages`);
 process.exit(failed ? 1 : 0);
