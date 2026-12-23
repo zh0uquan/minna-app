@@ -32,7 +32,7 @@ Other files: `sw.js` (offline cache), `manifest.webmanifest` and `icons/` (home-
 
 ## Where the rules live
 
-`DESIGN.md` (Chinese) holds the owner's UI rules and every option they rejected. Read it before a UI change. When a rule changes, change `DESIGN.md` first, then the code, then the check.
+`FEATURES.md` (Chinese) lists what the app does, how to reach each feature and which check covers it; a new feature adds its row, and an empty check cell is a gap to close. `DESIGN.md` (Chinese) holds the owner's UI rules and every option they rejected. Read it before a UI change. When a rule changes, change `DESIGN.md` first, then the code, then the check.
 
 ## Judgment the checks cannot make
 
