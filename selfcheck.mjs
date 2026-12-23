@@ -1192,4 +1192,12 @@ t('examples: every word with an example has it in ownExamples, containing the wo
     assert.ok(e.zh && e.jp.length <= 32, id);
   }
 });
+t('word list rows open the word card (chevron shown, 朗读 still plays), card has tools and example, one back only', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes('data-act="wcard"'), 'listRow opens the word card');
+  assert.ok(ui.includes('class="i chev"'), 'rows show the chevron');
+  const fn = ui.slice(ui.indexOf('function wordCard'), ui.indexOf('function wordCard') + 900);
+  assert.ok(fn.includes('sampleHTML(w)') && fn.includes("back: 'wlist'") && !fn.includes('>返回</button>'), 'word card: tools + example, back via toolbar only');
+  assert.ok(ui.includes('点一行看词卡（例句、发音，不计进度）。'), 'list hint says what a row does');
+});
 console.log('\nselfcheck passed: ' + n + ' checks');

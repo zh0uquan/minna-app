@@ -13,6 +13,7 @@ app 现在能做什么、从哪里进去、哪个检查在管它。加功能先�
 | 今日圆环和三格数字 | 单词首页 | selfcheck、webkit:vocab |
 | 各课进度卡片、锁和提前学 | 单词首页右侧（iPhone 在下方） | selfcheck（解锁、提前学）、webkit:vocab |
 | 词表（级别圆点、发音） | 首页 › 第 N 课 · 词表 | selfcheck（读音、注音、录音）、webkit:vocab-list |
+| 词卡（点词表一行：例句、发音、抄写） | 词表 › 点一行 | selfcheck（行点击、词卡内容） |
 | 例句（学习卡片、听音题答完后） | 学习时显示答案 | selfcheck（例句来源、出现位置） |
 | 按课听力 | 首页 › 按课听力 | selfcheck（听力轮次） |
 | 拼写测试 | 首页 › 拼写测试 | selfcheck（假名比较） |

@@ -243,6 +243,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .w{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 .list .jpw{font-size:1.375rem;line-height:2}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
+.list .chev{width:16px;height:16px;flex:none;align-self:center;color:var(--label-2);opacity:.55}
 .list .lv{display:flex;align-items:center;gap:3px;flex:none;height:7px}
 .list .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
 /* 级别圆点：5 级各一个色（OKLCH 等距明度、同一色相，类似 GitHub 贡献图）；亮的点比空点大一号，颜色不是唯一信号 */
@@ -8856,8 +8857,8 @@ const Art = (() => {
   };
   // 词表行：写法 + 意思，右侧纯图标朗读按钮（44×44，有读屏名称）；点整行也发音
   const sayIcon = (id, reading) => '<button class="say ic" data-act="say" data-id="' + esc(id) + '" aria-label="朗读 ' + esc(reading) + '">' + icon('say') + '</button>';
-  const listRow = (w, extra, tail) => '<div class="it" data-act="say" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></div>' +
-    (tail || '') + sayIcon(w.id, w.reading) + '</div>';
+  const listRow = (w, extra, tail) => '<div class="it" data-act="wcard" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></div>' +
+    (tail || '') + sayIcon(w.id, w.reading) + '<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevR + '</svg></div>';
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
   // 工具栏统计只占一行；两个方向的明细放在 title 里（鼠标悬停可见）
@@ -9125,6 +9126,14 @@ const Art = (() => {
   }
 
   // ---------- 词表浏览 ----------
+  function wordCard(w) {
+    S = null; views.vocab = () => wordCard(w);
+    const c = state.cards[w.id] || {};
+    show('<div class="card"><div class="row"><div class="meta"><span class="tag">第' + w.lesson + '课</span>' + lvDots(c) + '</div></div>' +
+      '<div class="stage"><div class="big">' + wordHTML(w) + '</div><div class="ans zh">' + esc(w.meaning) + '</div>' +
+      '<div class="center tools">' + sayBtn(w) + '<button class="slow" data-act="slow" data-id="' + esc(w.id) + '" aria-label="慢速朗读">0.75×</button>' + copyBtn(w) + '</div>' + sampleHTML(w) + '</div></div>',
+      { titleHTML: Art.chip(w.lesson, false) + '第 ' + w.lesson + ' 课', back: 'wlist' });
+  }
   function browse(L) {
     S = null; views.vocab = () => browse(L);
     browseLesson = L;
@@ -9142,7 +9151,7 @@ const Art = (() => {
     show('<div class="card lst">' + (uSet.has(L) ? '' : emptyHTML('sleepy', '<p>本课还没解锁</p><p class="muted">上一课 80% 的词认读到 2 级后自动解锁。想快一点，可以现在提前学。</p>') +
         '<div class="btns"><button class="pri go" data-act="early" data-l="' + L + '">提前学第 ' + L + ' 课</button></div>') +
       (fresh ? '<div class="btns"><button class="pri go" data-act="flashL" data-l="' + L + '">学第 ' + L + ' 课的新词</button></div>' : '') +
-      '<div class="row"><p class="muted" style="margin:0">点一行听发音，不计进度。</p>' +
+      '<div class="row"><p class="muted" style="margin:0">点一行看词卡（例句、发音，不计进度）。</p>' +
       '<button class="small" data-act="addWord" data-l="' + L + '">' + icon('plus') + '添加单词</button></div>' +
       '<div class="list">' + items + '</div></div>', { titleHTML: Art.chip(L, !uSet.has(L)) + sel, back: 'home' });
   }
@@ -9167,6 +9176,7 @@ const Art = (() => {
     toggleSelf: () => { state.prefs.spellSelf = !state.prefs.spellSelf; save(); S.revealed = false; render(); },
     quit: () => { if (S.mode !== 'listen' && S.phase === 'main' && S.wrong.length) { S.i = S.queue.length; return endPhase(); } summary(); },
     say: d => { const w = byId.get(d.id); if (w) say(w); },
+    wcard: d => { const w = byId.get(d.id); if (w) wordCard(w); }, wlist: () => browse(browseLesson),
     buddy: (_,b) => { b.querySelector('.oni').outerHTML = Art.oni('cheer','greet'); },
     slow: d => say(byId.get(d.id), .75),
     example: d => say({ speech: Core.exampleOf(byId.get(d.id)).jp }),
