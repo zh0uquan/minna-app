@@ -243,6 +243,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .w{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 .list .jpw{font-size:1.375rem;line-height:2}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
+.wcard .big{margin:36px 0 18px}.wcard .ans{margin:16px 0 10px;padding-top:30px}.wcard .tools{margin:12px 0 8px}
 .list .chev{width:16px;height:16px;flex:none;align-self:center;color:var(--label-2);opacity:.55}
 .list .lv{display:flex;align-items:center;gap:3px;flex:none;height:7px}
 .list .lv i{width:5px;height:5px;border-radius:50%;background:var(--fill)}
@@ -9129,7 +9130,7 @@ const Art = (() => {
   function wordCard(w) {
     S = null; views.vocab = () => wordCard(w);
     const c = state.cards[w.id] || {};
-    show('<div class="card"><div class="row"><div class="meta"><span class="tag">第' + w.lesson + '课</span>' + lvDots(c) + '</div></div>' +
+    show('<div class="card wcard"><div class="row"><div class="meta"><span class="tag">第' + w.lesson + '课</span>' + lvDots(c) + '</div></div>' +
       '<div class="stage"><div class="big">' + wordHTML(w) + '</div><div class="ans zh">' + esc(w.meaning) + '</div>' +
       '<div class="center tools">' + sayBtn(w) + '<button class="slow" data-act="slow" data-id="' + esc(w.id) + '" aria-label="慢速朗读">0.75×</button>' + copyBtn(w) + '</div>' + sampleHTML(w) + '</div></div>',
       { titleHTML: Art.chip(w.lesson, false) + '第 ' + w.lesson + ' 课', back: 'wlist' });
