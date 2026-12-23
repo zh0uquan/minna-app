@@ -9,6 +9,7 @@
 ```bash
 git clone -b app https://github.com/zh0uquan/minna-app.git ~/minna-app
 ~/minna-app/tools/zx-voice/run.sh --test   # 先做 10 句，听 ~/minna-app/audio/zx/*.mp3
+~/minna-app/tools/zx-voice/run.sh --test '^[ァ-ヶー]{1,3}$'   # 只做假名，听效果
 ~/minna-app/tools/zx-voice/run.sh          # 全部做完，自检，提交并推送到 app 分支
 ```
 

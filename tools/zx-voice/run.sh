@@ -15,6 +15,7 @@ export HF_HUB_ETAG_TIMEOUT="${HF_HUB_ETAG_TIMEOUT:-60}"
 export HF_HUB_DOWNLOAD_TIMEOUT="${HF_HUB_DOWNLOAD_TIMEOUT:-300}"
 test_run=0
 [[ "${1:-}" == "--test" ]] && test_run=1
+only="${2:-}"
 
 say() { printf '\n== %s\n' "$*"; }
 die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
@@ -53,7 +54,7 @@ node "$here/list.mjs" > "$home/list.json"
 
 say "生成录音（男声 + 女声，已有的跳过）"
 if (( test_run )); then
-  "$py" "$here/make.py" --list "$home/list.json" --limit 10
+  "$py" "$here/make.py" --list "$home/list.json" --limit 10 ${only:+--only "$only"}
   say "试做完成：听 $repo/audio/zx/*.mp3。满意就去掉 --test 再跑一次。"
   say "不要的话：git checkout audio/zx; git clean -fd audio/zx"
   exit 0

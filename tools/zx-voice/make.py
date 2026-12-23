@@ -78,10 +78,14 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="make at most N lines (for a quick test)")
+    ap.add_argument("--only", default="", help="make only lines matching this regex (for a quick test)")
     a = ap.parse_args()
 
     data = json.loads(Path(a.list).read_text("utf-8"))
     texts: list[str] = data["speeches"]
+    if a.only:
+        import re
+        texts = [t for t in texts if re.search(a.only, t)]
     if a.limit:
         texts = texts[: a.limit]
     OUT.mkdir(parents=True, exist_ok=True)
