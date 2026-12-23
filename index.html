@@ -3498,6 +3498,13 @@ const Core = (() => {
     const [key, jp, zh] = row.split('|');
     return [key, {jp, zh}];
   }));
+  // 第 2 课起：Tatoeba（CC BY 2.0 FR）的句子，src = [日语句子编号, 中文句子编号]
+  const tatoeba = new Map([
+    ['2|傘|かさ', { jp: 'これは誰の傘ですか。', zh: '这把伞是谁的？', src: [218207, 360560] }],
+    ['4|起きます|おきます', { jp: '毎朝六時に起きます。', zh: '我每天早上六点起床。', src: [10953992, 430952] }],
+    ['6|食べます|たべます', { jp: '肉を食べますか。', zh: '您吃不吃肉？', src: [629035, 427989] }],
+  ]);
+  const exampleOf = w => (w.lesson === 1 ? examples.get(w.base) : tatoeba.get(w.id)) || null;
   function heardToday(cards, id, day) {
     const rec = cards[id]?.hear;
     return rec?.t > 0 && dayNum(new Date(rec.t)) === day;
@@ -3519,7 +3526,7 @@ const Core = (() => {
     }
     return picks;
   }
-  return { examples, heardToday, listeningCount, listeningSet, SKILLS, level, answeredToday, todayQueue, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  return { examples, tatoeba, exampleOf, heardToday, listeningCount, listeningSet, SKILLS, level, answeredToday, todayQueue, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -6914,7 +6921,7 @@ const Art = (() => {
       (q.due > REVIEW_WARN ? '<p class="muted" role="status">待复习有 '+q.due+' 个，建议先复习，再学新词。</p>' : '');
   }
   function sampleHTML(w) {
-    const ex = w.lesson === 1 && Core.examples.get(w.base);
+    const ex = Core.exampleOf(w);
     if (!ex) return '';
     const target = w.base === 'こちらは〜さんです' ? ex.jp.slice(0,-1) : w.base.replace('〜','');
     return '<div class="sample"><div class="row"><b>例句</b><button data-act="example" data-id="' + esc(w.id) + '" aria-label="朗读例句">' + icon('say') + '</button></div>' +
@@ -7124,7 +7131,7 @@ const Art = (() => {
       '<div class="listen-controls"><button class="pri" data-act="say" data-id="' + esc(q.w.id) + '">' + icon('say') + '再听一遍</button>' +
       '<button data-act="slow" data-id="' + esc(q.w.id) + '">0.75× 慢速</button></div>' +
       '<div class="opts listen-choices">' + opts + '</div>' +
-      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div role="status" class="res ' + (q.opts[p] === q.w ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div><div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
+      (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听') : '<div role="status" class="res ' + (q.opts[p] === q.w ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + esc(q.w.meaning) + '</div>' + sampleHTML(q.w) + '<div class="btns"><button class="pri go" data-act="listenNext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题')) +
       '</div></div>');
   }
 
@@ -7173,7 +7180,7 @@ const Art = (() => {
     say: d => { const w = byId.get(d.id); if (w) say(w); },
     buddy: (_,b) => { b.querySelector('.oni').outerHTML = Art.oni('cheer','greet'); },
     slow: d => say(byId.get(d.id), .75),
-    example: d => say({ speech: Core.examples.get(byId.get(d.id).base).jp }),
+    example: d => say({ speech: Core.exampleOf(byId.get(d.id)).jp }),
     translate: (_,b) => {
       const zh = document.getElementById('sample-zh');
       zh.hidden = !zh.hidden;
@@ -7474,7 +7481,8 @@ const Art = (() => {
       (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : '<p class="gf">建议：在 Safari 点“分享”›“添加到主屏幕”，像 App 一样打开，进度更安全。</p>') +
       '<h3 class="gh">关于</h3><div class="group">' +
         '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
-        '<div class="cell"><span>假名发音</span><span class="val">Nanami 录音</span></div></div></div>', { title: '设置', back: 'back', gear: false });
+        '<div class="cell"><span>假名发音</span><span class="val">' + (zxClips[KanaCore.toKata('あ')] ? '合成人声' : 'Nanami 录音') + '</span></div>' +
+        '<div class="cell"><span>例句</span><span class="val">第 2 课起来自 Tatoeba（CC BY 2.0 FR）</span></div></div></div>', { title: '设置', back: 'back', gear: false });
     view = 'settings';
   }
 

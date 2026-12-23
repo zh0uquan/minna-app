@@ -12,7 +12,8 @@ app 现在能做什么、从哪里进去、哪个检查在管它。加功能先�
 | 今日学习（新词 + 复习，含听音题） | 单词首页 › 开始学习 | selfcheck（进度、每日目标、今日队列） |
 | 今日圆环和三格数字 | 单词首页 | selfcheck、webkit:vocab |
 | 各课进度卡片、锁和提前学 | 单词首页右侧（iPhone 在下方） | selfcheck（解锁、提前学）、webkit:vocab |
-| 词表（级别圆点、发音、例句） | 首页 › 第 N 课 · 词表 | selfcheck（读音、注音、录音）、webkit:vocab-list |
+| 词表（级别圆点、发音） | 首页 › 第 N 课 · 词表 | selfcheck（读音、注音、录音）、webkit:vocab-list |
+| 例句（学习卡片、听音题答完后） | 学习时显示答案 | selfcheck（例句来源、出现位置） |
 | 按课听力 | 首页 › 按课听力 | selfcheck（听力轮次） |
 | 拼写测试 | 首页 › 拼写测试 | selfcheck（假名比较） |
 | 添加单词 | 首页 › 添加单词 | selfcheck（校验、重复、同步） |

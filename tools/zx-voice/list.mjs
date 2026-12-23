@@ -30,9 +30,9 @@ export function speeches() {
       if (q.hearSpeech) out.add(q.hearSpeech);
     }
   }
-  // 专项以外还在用合成声音的：没有真人录音的单词、第 1 课例句、假名（片假名，は 读 ha 不读 wa）
+  // 专项以外还在用合成声音的：没有真人录音的单词、例句、假名（片假名，は 读 ha 不读 wa）
   for (const w of words) if (synthetic.has(w.id)) out.add(w.speech);
-  for (const e of Core.examples.values()) out.add(e.jp);
+  for (const w of words) { const e = Core.exampleOf(w); if (e) out.add(e.jp); }
   for (const it of K.ITEMS) out.add(K.toKata(it.speech));
   // 声音样本：专项里和单词表共用、有真人录音的词
   const refs = [...new Set(items.filter(it => it.wordId && clips[it.wordId] && !synthetic.has(it.wordId)).map(it => clips[it.wordId]))];

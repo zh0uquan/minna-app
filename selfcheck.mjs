@@ -1133,9 +1133,9 @@ t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice li
   const listed = new Set(zxSpeeches().speeches), { items } = Z.reference(zItems);
   const synth = JSON.parse(html.match(/const syntheticWords = new Set\((\[.*?\])\);/)[1]);
   for (const w of words.filter(w => synth.includes(w.id))) assert.ok(listed.has(w.speech), 'tools/zx-voice/list.mjs misses synthetic word ' + w.id);
-  for (const e of Core.examples.values()) assert.ok(listed.has(e.jp), 'tools/zx-voice/list.mjs misses example ' + e.jp);
+  for (const w of words) { const e = Core.exampleOf(w); if (e) assert.ok(listed.has(e.jp), 'tools/zx-voice/list.mjs misses example ' + e.jp); }
   for (const it of K.ITEMS) assert.ok(listed.has(K.toKata(it.speech)), 'tools/zx-voice/list.mjs misses kana ' + it.kana);
-  assert.ok(ui.includes('zxClips[KanaCore.toKata(it.speech)]') && ui.includes('(!stem || syntheticWords.has(w.id)) && zxClips[w.speech]') && ui.includes('say({ speech: Core.examples'), 'kana, synthetic words and examples play the cloned voice when it exists');
+  assert.ok(ui.includes('zxClips[KanaCore.toKata(it.speech)]') && ui.includes('(!stem || syntheticWords.has(w.id)) && zxClips[w.speech]') && ui.includes('say({ speech: Core.exampleOf'), 'kana, synthetic words and examples play the cloned voice when it exists');
   for (const it of items) for (let d = 0; d < 60; d++) for (const salt of ['', 'p3']) {
     const q = Z.gen(it, 20000 + d, salt);
     assert.ok(listed.has(q.speech) && (!q.hearSpeech || listed.has(q.hearSpeech)), it.id);
@@ -1177,5 +1177,19 @@ t('Safari and motion guards: no native <ruby>, every precached file exists, one 
   for (const f of JSON.parse(sw.match(/const PRECACHE = (\[.*?\]);/)[1].replace(/'/g, '"')))
     assert.ok(f === './' || fs.existsSync(path.join(dir, f)), 'sw.js precaches missing ' + f + ': remove it from PRECACHE or add the file, then bump SHELL');
   assert.ok(html.includes('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}'), 'keep the global reduced-motion rule; animations play only when the user allows motion');
+});
+t('examples: lesson 2+ come from Tatoeba with sentence numbers, contain their word, and show on the study card and listening result, not in the word list', () => {
+  const ids = new Map(words.map(w => [w.id, w]));
+  for (const [id, e] of Core.tatoeba) {
+    const w = ids.get(id);
+    assert.ok(w && w.lesson > 1, 'Core.tatoeba key ' + id + ' is not a word id from lesson 2 on: copy the id from the word list');
+    assert.ok(e.jp.includes(w.base.replace('〜', '')) && e.zh, id + ': the sentence must contain the word and have Chinese');
+    assert.ok(e.src.length === 2 && e.src.every(n => Number.isInteger(n) && n > 0), id + ': src = [jpn sentence number, cmn sentence number] on tatoeba.org, needed for the CC BY credit');
+    assert.equal(Core.exampleOf(w), e);
+  }
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes("esc(q.w.meaning) + '</div>' + sampleHTML(q.w)"), 'listening result shows the example');
+  assert.ok(!/const listRow = [^\n]*(sampleHTML|exampleOf)/.test(ui), 'the word list shows no examples (owner rule)');
+  assert.ok(ui.includes('来自 Tatoeba（CC BY 2.0 FR）'), 'settings credit Tatoeba (CC BY needs attribution)');
 });
 console.log('\nselfcheck passed: ' + n + ' checks');
