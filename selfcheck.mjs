@@ -1191,5 +1191,12 @@ t('examples: lesson 2+ come from Tatoeba with sentence numbers, contain their wo
   assert.ok(ui.includes("esc(q.w.meaning) + '</div>' + sampleHTML(q.w)"), 'listening result shows the example');
   assert.ok(!/const listRow = [^\n]*(sampleHTML|exampleOf)/.test(ui), 'the word list shows no examples (owner rule)');
   assert.ok(ui.includes('来自 Tatoeba（CC BY 2.0 FR）'), 'settings credit Tatoeba (CC BY needs attribution)');
+  assert.ok(Core.ownExamples.size > 1800, 'ownExamples covers the words without another example: ' + Core.ownExamples.size);
+  for (const [id, e] of Core.ownExamples) {
+    const w = ids.get(id);
+    assert.ok(w, 'ownExamples key ' + id + ' is not a word id');
+    assert.ok(e.jp.includes(w.base) || e.jp.includes(w.reading.split('／')[0]), id + ': the sentence must contain the word');
+    assert.ok(e.zh && e.jp.length <= 32, id);
+  }
 });
 console.log('\nselfcheck passed: ' + n + ' checks');
