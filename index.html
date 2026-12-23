@@ -4185,6 +4185,7 @@ const Core = (() => {
 29|間違えます|まちがえます	私はよく漢字を間違えます。	我常常写错汉字。
 29|駅前|えきまえ	駅前に新しい店ができました。	车站前开了一家新店。
 29|駅員|えきいん	駅員さんに道を聞きました。	我向车站工作人员问了路。
+2|傘|かさ	これは誰の傘ですか。	这把伞是谁的？
 2|あのう|あのう	あのう、これは何ですか。	那个……这是什么？
 2|ありがとうございます|ありがとうございます	コーヒー、ありがとうございます。	谢谢你的咖啡。
 2|あれ|あれ	あれはだれの車ですか。	那是谁的车？
@@ -5152,6 +5153,7 @@ const Core = (() => {
 49|進みます|すすみます	卒業したら大学院に進みます。	毕业后我要读研究生。
 49|過ごします|すごします	夏休みは国で過ごします。	暑假在老家度过。
 49|開発します|かいはつします	新しい薬を開発します。	开发新药。
+4|起きます|おきます	毎朝六時に起きます。	我每天早上六点起床。
 4|あさって|あさって	あさって、会社を休みます。	后天我请假。
 4|えーと|えーと	えーと、今日は木曜日です。	嗯……今天是星期四。
 4|おととい|おととい	おとといは休みでした。	前天休息了。
@@ -5288,6 +5290,7 @@ const Core = (() => {
 5|電車|でんしゃ	電車で会社へ行きます。	坐电车去公司。
 5|飛行機|ひこうき	飛行機で国へ帰ります。	坐飞机回国。
 5|駅|えき	駅まで自転車で行きます。	骑自行车去车站。
+6|食べます|たべます	肉を食べますか。	您吃不吃肉？
 6|CD|シーディー	デパートでCDを買います。	在百货商店买CD。
 6|いいですね|いいですね	お花見ですか。いいですね。	去赏花？好啊。
 6|いっしょに|いっしょに	いっしょに昼ごはんを食べませんか。	一起吃午饭吧？
@@ -5490,13 +5493,7 @@ const Core = (() => {
     const [id, jp, zh] = row.split('\t');
     return [id, { jp, zh }];
   }));
-  // 第 2 课起：Tatoeba（CC BY 2.0 FR）的句子，src = [日语句子编号, 中文句子编号]
-  const tatoeba = new Map([
-    ['2|傘|かさ', { jp: 'これは誰の傘ですか。', zh: '这把伞是谁的？', src: [218207, 360560] }],
-    ['4|起きます|おきます', { jp: '毎朝六時に起きます。', zh: '我每天早上六点起床。', src: [10953992, 430952] }],
-    ['6|食べます|たべます', { jp: '肉を食べますか。', zh: '您吃不吃肉？', src: [629035, 427989] }],
-  ]);
-  const exampleOf = w => (w.lesson === 1 ? examples.get(w.base) : tatoeba.get(w.id) || ownExamples.get(w.id)) || null;
+  const exampleOf = w => (w.lesson === 1 ? examples.get(w.base) : ownExamples.get(w.id)) || null;
   function heardToday(cards, id, day) {
     const rec = cards[id]?.hear;
     return rec?.t > 0 && dayNum(new Date(rec.t)) === day;
@@ -5518,7 +5515,7 @@ const Core = (() => {
     }
     return picks;
   }
-  return { examples, tatoeba, ownExamples, exampleOf, heardToday, listeningCount, listeningSet, SKILLS, level, answeredToday, todayQueue, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
+  return { examples, ownExamples, exampleOf, heardToday, listeningCount, listeningSet, SKILLS, level, answeredToday, todayQueue, INTERVALS, NEW_PER_DAY, MORE, pickMore, lockedFold, HINT_SESSIONS, hintCounts, showHint, parseVocab, parseLine, normKana, checkSpelling, dayNum, dayStr, grade, isDue, isMastered,
     newUsed, applyAnswer, lessonsOf, lessonStats, lessonReady, unlockedLessons, pickNew, dueCards, taskDone, blankState, sanitizeState, sanitizeRec,
     pickVoice, jaVoices, furiSegments, tokenProblem, mergeProgress, mergeState, blankZx, sanitizeZx, mergeZx, sanitizeCustom, mergeCustom, customToWord, withCustom, checkCustom };
 })();
@@ -9474,7 +9471,7 @@ const Art = (() => {
       '<h3 class="gh">关于</h3><div class="group">' +
         '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
         '<div class="cell"><span>假名发音</span><span class="val">' + (zxClips[KanaCore.toKata('あ')] ? '合成人声' : 'Nanami 录音') + '</span></div>' +
-        '<div class="cell"><span>例句</span><span class="val">为本单词表编写 · 3 句来自 Tatoeba（CC BY 2.0 FR）</span></div></div></div>', { title: '设置', back: 'back', gear: false });
+        '<div class="cell"><span>例句</span><span class="val">为本单词表编写</span></div></div></div>', { title: '设置', back: 'back', gear: false });
     view = 'settings';
   }
 

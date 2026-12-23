@@ -1178,19 +1178,12 @@ t('Safari and motion guards: no native <ruby>, every precached file exists, one 
     assert.ok(f === './' || fs.existsSync(path.join(dir, f)), 'sw.js precaches missing ' + f + ': remove it from PRECACHE or add the file, then bump SHELL');
   assert.ok(html.includes('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}'), 'keep the global reduced-motion rule; animations play only when the user allows motion');
 });
-t('examples: lesson 2+ come from Tatoeba with sentence numbers, contain their word, and show on the study card and listening result, not in the word list', () => {
+t('examples: every word with an example has it in ownExamples, containing the word; shown on the study card and listening result, not in the word list', () => {
   const ids = new Map(words.map(w => [w.id, w]));
-  for (const [id, e] of Core.tatoeba) {
-    const w = ids.get(id);
-    assert.ok(w && w.lesson > 1, 'Core.tatoeba key ' + id + ' is not a word id from lesson 2 on: copy the id from the word list');
-    assert.ok(e.jp.includes(w.base.replace('〜', '')) && e.zh, id + ': the sentence must contain the word and have Chinese');
-    assert.ok(e.src.length === 2 && e.src.every(n => Number.isInteger(n) && n > 0), id + ': src = [jpn sentence number, cmn sentence number] on tatoeba.org, needed for the CC BY credit');
-    assert.equal(Core.exampleOf(w), e);
-  }
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   assert.ok(ui.includes("esc(q.w.meaning) + '</div>' + sampleHTML(q.w)"), 'listening result shows the example');
   assert.ok(!/const listRow = [^\n]*(sampleHTML|exampleOf)/.test(ui), 'the word list shows no examples (owner rule)');
-  assert.ok(ui.includes('来自 Tatoeba（CC BY 2.0 FR）'), 'settings credit Tatoeba (CC BY needs attribution)');
+  assert.ok(!/Tatoeba/.test(html), 'no special-cased example source: ownExamples is the only one for lesson 2+');
   assert.ok(Core.ownExamples.size > 1800, 'ownExamples covers the words without another example: ' + Core.ownExamples.size);
   for (const [id, e] of Core.ownExamples) {
     const w = ids.get(id);
