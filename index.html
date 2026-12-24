@@ -544,6 +544,17 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 .fdpic{display:block;width:132px;height:132px;margin:0 auto 6px;fill:none;stroke:var(--label);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .fdpic .f{fill:var(--tint)}.fdpic .c{fill:var(--bg-cell)}.fdpic .k{fill:var(--oni-ink);stroke:none}
 .zst .fdpic{width:62px;height:62px;margin:0;stroke-width:5}
+/* 首页贴纸大小可以不同，但都收在同一条带子里，上下左右留白看起来一样 */
+.ztile .zst{height:68px;min-height:68px;max-height:68px}
+.ztile .zst .clock,.ztile .zst .fdpic{width:52px;height:52px}
+.ztile .zst .stk.plate{font-size:1.125rem;padding:15px 12px}
+.ztile .zst .stk.tag{font-size:1rem;padding:18px 11px 18px 20px}
+.ztile .zst .stk.cal{width:48px}
+.ztile .zst .stk.cal b{font-size:1.15rem;padding:6px 0 7px}
+.ztile .zst .stk.pair{font-size:.8125rem;gap:4px}
+.ztile .zst .stk.pair span{padding:16px 6px}
+.ztile .zst .stk.bars{align-items:center}
+.ztile .zst .stk.bars i{width:8px;height:52px}
 /* 详情页：顶部大贴纸 + 胶囊分组 */
 .zhero{display:flex;align-items:center;gap:14px;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
 .zhero .zst{flex:none;min-height:0}.zhero b{display:block;font-size:1.375rem}.zhero small{display:block;color:var(--label-2);font-size:.875rem;margin-top:2px}
@@ -10127,7 +10138,7 @@ const Art = (() => {
       case 'date': return '<span class="stk cal" lang="ja"><span>5月</span><b>14</b></span>';
       case 'dur': return '<span class="stk plate" lang="ja">3時間</span>';
       case 'rel': return '<span class="stk pair" lang="ja"><span>昨日</span>→<span>明日</span></span>';
-      case 'food': return foodPic('home', '16 30 88 80');
+      case 'food': return foodPic('home', '16 36 88 80');
       default: return '<span class="stk bars" lang="ja"><i></i><i></i><i></i><b>3本</b></span>';
     }
   }
