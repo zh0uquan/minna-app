@@ -543,7 +543,7 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 .zst .clock{width:62px;height:62px}
 .fdpic{display:block;width:132px;height:132px;margin:0 auto 6px;fill:none;stroke:var(--label);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .fdpic .f{fill:var(--tint)}.fdpic .c{fill:var(--bg-cell)}.fdpic .k{fill:var(--oni-ink);stroke:none}
-.zst .fdpic{width:74px;height:74px;margin:0;stroke-width:4.5}
+.zst .fdpic{width:62px;height:62px;margin:0;stroke-width:5}
 /* 详情页：顶部大贴纸 + 胶囊分组 */
 .zhero{display:flex;align-items:center;gap:14px;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
 .zhero .zst{flex:none;min-height:0}.zhero b{display:block;font-size:1.375rem}.zhero small{display:block;color:var(--label-2);font-size:.875rem;margin-top:2px}
@@ -5929,7 +5929,7 @@ const ZxCore = (() => {
     { key: 'dur', name: '时间长短', sub: '几小时、几个月' },
     { key: 'rel', name: '相对时间', sub: '昨天、下周…' },
     { key: 'cnt', name: '量词', sub: '岁、人、个、次…' },
-    { key: 'food', name: '食物', sub: '水果、蔬菜、肉' }
+    { key: 'food', name: '食物', sub: '水果、蔬菜、肉、主食' }
   ];
   const R = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
@@ -6088,17 +6088,18 @@ const ZxCore = (() => {
   }
 
   // 食物：词表里已有的和单词共用进度。其余只在专项里（单词表每条都要有录音，这些还没有）
-  const foodSlug = { 'りんご': 'ringo', 'みかん': 'mikan', 'バナナ': 'banana', 'いちご': 'ichigo', 'ぶどう': 'budou', 'にんじん': 'ninjin', 'キャベツ': 'kyabetsu', 'トマト': 'tomato', 'じゃがいも': 'jagaimo', '豚肉': 'butaniku', '牛肉': 'gyuniku', '鶏肉': 'toriniku' };
-  const foodShared = { '野菜': 6, '肉': 6, '魚': 6, '玉ねぎ': 34 };
+  const foodSlug = { 'りんご': 'ringo', 'みかん': 'mikan', 'バナナ': 'banana', 'いちご': 'ichigo', 'ぶどう': 'budou', '桃': 'momo', '梨': 'nashi', 'スイカ': 'suika', 'レモン': 'remon', 'キウイ': 'kiwi', 'パイナップル': 'pain', 'にんじん': 'ninjin', 'キャベツ': 'kyabetsu', 'トマト': 'tomato', 'じゃがいも': 'jagaimo', 'きゅうり': 'kyuri', 'なす': 'nasu', 'ピーマン': 'piman', '大根': 'daikon', 'レタス': 'retasu', 'ねぎ': 'negi', 'きのこ': 'kinoko', 'かぼちゃ': 'kabocha', '豚肉': 'butaniku', '牛肉': 'gyuniku', '鶏肉': 'toriniku', 'えび': 'ebi', 'ハム': 'hamu', 'ソーセージ': 'soseji', 'ベーコン': 'bekon' };
+  const foodShared = { '野菜': 6, '肉': 6, '魚': 6, '玉ねぎ': 34, 'ごはん': 6, 'パン': 6, '卵': 6, '牛乳': 6 };
   const foodAdd = (group, base, reading, meaning) => {
     const L = foodShared[base];
     if (L) { word('food', L, base, { group }); return; }
     const id = 'n:fd-' + foodSlug[base];
     SPEC.food.push({ id, key: 'fd-' + foodSlug[base], hear: 'pick', group, own: { id, base, reading, speech: reading, meaning, notes: [] } });
   };
-  [['fruit', 'りんご', 'りんご', '苹果'], ['fruit', 'みかん', 'みかん', '橘子'], ['fruit', 'バナナ', 'バナナ', '香蕉'], ['fruit', 'いちご', 'いちご', '草莓'], ['fruit', 'ぶどう', 'ぶどう', '葡萄'],
-   ['veg', '野菜', 'やさい', '蔬菜'], ['veg', 'にんじん', 'にんじん', '胡萝卜'], ['veg', '玉ねぎ', 'たまねぎ', '洋葱'], ['veg', 'キャベツ', 'キャベツ', '卷心菜'], ['veg', 'トマト', 'トマト', '西红柿'], ['veg', 'じゃがいも', 'じゃがいも', '土豆'],
-   ['meat', '肉', 'にく', '肉'], ['meat', '豚肉', 'ぶたにく', '猪肉'], ['meat', '牛肉', 'ぎゅうにく', '牛肉'], ['meat', '鶏肉', 'とりにく', '鸡肉'], ['meat', '魚', 'さかな', '鱼']
+  [['fruit', 'りんご', 'りんご', '苹果'], ['fruit', 'みかん', 'みかん', '橘子'], ['fruit', 'バナナ', 'バナナ', '香蕉'], ['fruit', 'いちご', 'いちご', '草莓'], ['fruit', 'ぶどう', 'ぶどう', '葡萄'], ['fruit', '桃', 'もも', '桃'], ['fruit', '梨', 'なし', '梨'], ['fruit', 'スイカ', 'スイカ', '西瓜'], ['fruit', 'レモン', 'レモン', '柠檬'], ['fruit', 'キウイ', 'キウイ', '猕猴桃'], ['fruit', 'パイナップル', 'パイナップル', '菠萝'],
+   ['veg', '野菜', 'やさい', '蔬菜'], ['veg', 'にんじん', 'にんじん', '胡萝卜'], ['veg', '玉ねぎ', 'たまねぎ', '洋葱'], ['veg', 'キャベツ', 'キャベツ', '卷心菜'], ['veg', 'トマト', 'トマト', '西红柿'], ['veg', 'じゃがいも', 'じゃがいも', '土豆'], ['veg', 'きゅうり', 'きゅうり', '黄瓜'], ['veg', 'なす', 'なす', '茄子'], ['veg', 'ピーマン', 'ピーマン', '青椒'], ['veg', '大根', 'だいこん', '白萝卜'], ['veg', 'レタス', 'レタス', '生菜'], ['veg', 'ねぎ', 'ねぎ', '葱'], ['veg', 'きのこ', 'きのこ', '蘑菇'], ['veg', 'かぼちゃ', 'かぼちゃ', '南瓜'],
+   ['meat', '肉', 'にく', '肉'], ['meat', '豚肉', 'ぶたにく', '猪肉'], ['meat', '牛肉', 'ぎゅうにく', '牛肉'], ['meat', '鶏肉', 'とりにく', '鸡肉'], ['meat', '魚', 'さかな', '鱼'], ['meat', 'えび', 'えび', '虾'], ['meat', 'ハム', 'ハム', '火腿'], ['meat', 'ソーセージ', 'ソーセージ', '香肠'], ['meat', 'ベーコン', 'ベーコン', '培根'], ['meat', '卵', 'たまご', '鸡蛋'],
+   ['staple', 'ごはん', 'ごはん', '米饭'], ['staple', 'パン', 'パン', '面包'], ['staple', '牛乳', 'ぎゅうにゅう', '牛奶']
   ].forEach(([g, b, r, m]) => foodAdd(g, b, r, m));
 
   // 相对时间的题面：一排格子（中间是“现在”），亮的那格是要说的词
@@ -6361,9 +6362,10 @@ const ZxCore = (() => {
         return card;
       }));
     }
-    foods('fruit', '水果', 'りんご みかん バナナ いちご ぶどう');
-    foods('veg', '蔬菜', '野菜 にんじん 玉ねぎ キャベツ トマト じゃがいも');
-    foods('meat', '肉', '肉 豚肉 牛肉 鶏肉 魚');
+    foods('fruit', '水果', 'りんご みかん バナナ いちご ぶどう 桃 梨 スイカ レモン キウイ パイナップル');
+    foods('veg', '蔬菜', '野菜 にんじん 玉ねぎ キャベツ トマト じゃがいも きゅうり なす ピーマン 大根 レタス ねぎ きのこ かぼちゃ');
+    foods('meat', '肉', '肉 豚肉 牛肉 鶏肉 魚 えび ハム ソーセージ ベーコン 卵');
+    foods('staple', '主食', 'ごはん パン 牛乳');
 
     // 分钟可从时刻和时间长短两处进入。两处都显示进度，总数和混合复习只算一次。
     const byTopic = {};
@@ -10092,9 +10094,30 @@ const Art = (() => {
     '豚肉': '<rect class="f" x="60" y="90" width="12" height="16" rx="6"/><rect class="f" x="88" y="88" width="12" height="16" rx="6"/><ellipse class="f" cx="82" cy="74" rx="30" ry="22"/><circle class="f" cx="48" cy="66" r="22"/><path class="f" style="stroke:none" d="M54 52c8 2 14 10 14 20 0 8-4 16-12 18-2-10-2-28-2-38z"/><path class="f" d="M40 48c0-18 20-22 26-6-8 3-18 5-26 6z"/><path class="f" style="stroke:none" d="M44 50h14v8H44z"/><ellipse class="c" cx="28" cy="74" rx="13" ry="10"/><ellipse cx="23" cy="74" rx="2.2" ry="2.6"/><ellipse cx="32" cy="74" rx="2.2" ry="2.6"/><circle class="k" cx="44" cy="62" r="3.3"/><path d="M108 62c8-1 12-10 6-14-4-3-8 0-7 4"/>',
     '牛肉': '<rect class="f" x="58" y="88" width="11" height="16" rx="5"/><rect class="f" x="84" y="86" width="11" height="16" rx="5"/><ellipse class="f" cx="78" cy="72" rx="28" ry="20"/><circle class="f" cx="46" cy="64" r="18"/><path class="f" d="M36 50c-8-12 2-18 8-8M50 48c6-14 16-12 12 0"/><path class="f" style="stroke:none" d="M50 52h16v16H50z"/><ellipse class="c" cx="30" cy="70" rx="10" ry="7"/><circle class="k" cx="42" cy="60" r="2.8"/><path d="M104 60c8 0 10-8 4-10"/>',
     '鶏肉': '<path class="f" d="M86 24c18 10 22 32 8 46L58 102c-8 6-18-2-14-12l8-10c6-2 10-12 8-22-2-14 8-28 26-34z"/><circle class="c" cx="92" cy="40" r="7"/><path d="M44 92c-10 8-12 16-4 18 10 2 16-8 12-16"/>',
-    '魚': '<path class="f" d="M18 62c18-22 46-26 70-12 10 6 18 4 24-2-4 14 2 22 10 26-12 6-20 0-26-6-22 16-50 14-70 0-4-2-6-4-8-6z"/><circle class="k" cx="40" cy="58" r="3.2"/><path d="M96 44c12-10 20-6 18 4"/>'
+    '魚': '<path class="f" d="M18 62c18-22 46-26 70-12 10 6 18 4 24-2-4 14 2 22 10 26-12 6-20 0-26-6-22 16-50 14-70 0-4-2-6-4-8-6z"/><circle class="k" cx="40" cy="58" r="3.2"/><path d="M96 44c12-10 20-6 18 4"/>',
+    '桃': '<path class="f" d="M60 36c-22 4-36 24-34 46 2 20 16 32 34 32s32-12 34-32c2-22-12-42-34-46z"/><path d="M60 36c2 16 2 28 0 40"/><path class="c" d="M60 34c8-12 20-12 24-4-8 6-18 8-24 4z"/>',
+    '梨': '<path class="f" d="M60 28c-8 8-10 18-8 28-14 8-22 22-18 36 4 16 20 24 32 22 16-2 28-14 28-32 0-14-8-24-18-30 2-10 0-20-4-24-4 0-8 0-12 0z"/><path d="M64 26c2-10 8-14 12-8"/>',
+    'スイカ': '<circle class="f" cx="60" cy="64" r="36"/><path d="M60 28c-8 16-8 40 0 72M60 28c8 16 8 40 0 72M28 52c16 8 40 10 64 0M26 78c18-6 42-6 68 4"/>',
+    'レモン': '<path class="f" d="M34 60c0-18 12-32 26-32 8 0 14 4 18 4 10 0 20 10 20 28s-10 28-20 28c-4 0-10 4-18 4-14 0-26-14-26-32z"/><path d="M78 36c8-2 14 2 16 8M78 84c8 2 14-2 16-8"/>',
+    'キウイ': '<ellipse class="f" cx="60" cy="64" rx="30" ry="36"/><ellipse class="c" cx="60" cy="66" rx="16" ry="20"/><circle class="k" cx="54" cy="58" r="2"/><circle class="k" cx="66" cy="60" r="2"/><circle class="k" cx="58" cy="72" r="2"/><circle class="k" cx="68" cy="74" r="2"/>',
+    'パイナップル': '<path class="f" d="M40 48h40l8 16c4 20-4 40-28 44S28 90 32 68z"/><path d="M48 48c0-16 6-26 12-30 6 4 12 14 12 30M52 64l8 10M68 64l-8 10M50 82h20"/>',
+    'きゅうり': '<path class="f" d="M28 78c8-28 22-46 40-52 10 8 14 22 8 40-8 22-28 32-48 12z"/><path d="M40 70c8-6 16-8 26-6"/>',
+    'なす': '<path class="f" d="M48 40c-16 8-24 28-18 48 6 18 28 26 42 16 16-12 18-36 8-52-6-4-20-16-32-12z"/><path class="c" d="M46 42c8-14 24-16 32-6-10 4-22 6-32 6z"/>',
+    'ピーマン': '<path class="f" d="M60 36c-18 0-32 16-32 34 0 20 14 34 32 34s32-14 32-34c0-18-14-34-32-34z"/><path d="M60 36c-6 12-4 22 0 30M60 36c6 12 4 22 0 30"/><path class="c" d="M52 30c2-8 6-12 8-12s6 4 8 12c-4 2-8 2-16 0z"/>',
+    '大根': '<path class="c" d="M46 40c-6 16-8 36-4 58 2 8 8 12 18 12s16-4 18-12c4-22 2-42-4-58z"/><path class="f" d="M42 42c-8-16-4-26 6-28 4 8 8 14 12 16 4-2 8-8 12-16 10 2 14 12 6 28"/>',
+    'レタス': '<path class="f" d="M60 34c-8 10-22 14-28 28-8 16 0 34 16 40 8-10 12-10 12 4 0-14 4-14 12-4 16-6 24-24 16-40-6-14-20-18-28-28z"/><path d="M60 40c0 16-2 28 0 40"/>',
+    'ねぎ': '<path class="c" d="M52 56h16l4 48H48z"/><path class="f" d="M50 56c-2-20 2-36 10-44 8 8 12 24 10 44"/>',
+    'きのこ': '<path class="f" d="M28 62c4-24 20-36 32-36s28 12 32 36z"/><path class="c" d="M52 62h16l4 36H48z"/><circle class="k" cx="46" cy="52" r="3"/><circle class="k" cx="62" cy="46" r="2.6"/><circle class="k" cx="74" cy="54" r="2.4"/>',
+    'かぼちゃ': '<circle class="f" cx="60" cy="66" r="34"/><path d="M60 32v68M32 58c16 8 40 8 56 0M34 78c14-4 36-4 52 2"/><path class="c" d="M60 32c-6-10-2-16 0-18 2 2 6 8 0 18z"/>',
+    'えび': '<path class="f" d="M26 70c8-6 14-20 28-24 16-4 28 6 36 18 4 6 10 8 16 4-8 10-16 8-22 2-10 8-24 10-36 6-14-4-22-2-22-6z"/><path d="M30 64c-6 2-10 8-8 12M38 78c-4 6-2 12 4 14"/>',
+    'ハム': '<circle class="f" cx="60" cy="62" r="34"/><circle class="c" cx="60" cy="62" r="10"/>',
+    'ソーセージ': '<path class="f" d="M22 70c0-10 10-16 22-12 8 2 12 2 18-2 12-6 26 0 28 12 2 14-8 22-22 18-8-2-12-2-18 2-14 6-28-4-28-18z"/><path d="M46 60v16M70 56v16"/>',
+    'ベーコン': '<path class="f" d="M24 48c10 8 14 8 24 0s14-8 24 0 14 8 24 0v24c-10 8-14 8-24 0s-14-8-24 0-14 8-24 0z"/><path d="M36 52c4 6 6 14 2 22M60 48c4 8 6 16 2 24M84 52c4 6 6 14 2 22"/>',
+    'ごはん': '<path class="f" d="M26 58h68c-2 26-14 38-34 38S28 84 26 58z"/><ellipse class="c" cx="60" cy="58" rx="34" ry="12"/><circle class="f" cx="48" cy="56" r="6"/><circle class="f" cx="64" cy="52" r="7"/><circle class="f" cx="70" cy="60" r="5"/>',
+    'パン': '<path class="f" d="M22 70c0-20 16-34 38-34s38 14 38 34v22H22z"/><path d="M40 48c2 10 4 16 0 24M60 44v28M80 48c-2 10-4 16 0 24"/>',
+    '牛乳': '<path class="f" d="M36 28h48l8 16v58H28V44z"/><path class="c" d="M36 28l-8 16h64L84 28z"/><rect class="c" x="44" y="58" width="32" height="28" rx="4"/>'
   };
-  const foodPic = base => FOOD_SVG[base] ? '<svg class="fdpic" viewBox="0 0 120 120" aria-hidden="true">' + FOOD_SVG[base] + '</svg>' : '';
+  const foodPic = (base, box) => FOOD_SVG[base] ? '<svg class="fdpic" viewBox="' + (box || '0 0 120 120') + '" aria-hidden="true">' + FOOD_SVG[base] + '</svg>' : '';
   // 专项实物贴纸：每个专项一个现实里的东西
   function zSticker(k) {
     switch (k) {
@@ -10104,7 +10127,7 @@ const Art = (() => {
       case 'date': return '<span class="stk cal" lang="ja"><span>5月</span><b>14</b></span>';
       case 'dur': return '<span class="stk plate" lang="ja">3時間</span>';
       case 'rel': return '<span class="stk pair" lang="ja"><span>昨日</span>→<span>明日</span></span>';
-      case 'food': return foodPic('home');
+      case 'food': return foodPic('home', '16 30 88 80');
       default: return '<span class="stk bars" lang="ja"><i></i><i></i><i></i><b>3本</b></span>';
     }
   }

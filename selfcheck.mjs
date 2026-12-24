@@ -825,10 +825,10 @@ t('专项分组表: ordered groups, complete readings, distinct cards, and the o
   assert.deepEqual(Object.values(groups).map(gs => gs.map(g => g.name).join(' ')), [
     '0–10 十位 百位 千位 万与亿 中间有零 电话', '几百日元 几千日元 几万日元 末位是4',
     '整点 分钟 半点 时段 完整时刻', '几号 星期 月份 年份', '分钟 小时 天 周 月 年',
-    '天 周 月 年 早晚 每天', '人数 年龄 个数 物品 动物 楼层 次数', '水果 蔬菜 肉'
+    '天 周 月 年 早晚 每天', '人数 年龄 个数 物品 动物 楼层 次数', '水果 蔬菜 肉 主食'
   ]);
-  assert.equal(all.length, 42);
-  assert.equal(rows.length, 485);
+  assert.equal(all.length, 43);
+  assert.equal(rows.length, 507);
   assert.equal(new Set(rows.map(it => it.id)).size, rows.length - groups.clock[1].rows.length);
   assert.deepEqual(groups.clock[1].rows.map(it => it.id), groups.dur[0].rows.map(it => it.id));
   assert.deepEqual(items.slice(0, zItems.length), zItems);
@@ -984,9 +984,9 @@ t('reading algorithm: the 104 cases of design doc §5.4 (numbers, counters, date
 t('专项 catalogue: 8 topics in the agreed order, card count per topic, ids unique, every card generates valid kana for 60 days', () => {
   assert.deepEqual(Z.TOPICS.map(x => x.name), ['数字', '价格', '时刻', '日期', '时间长短', '相对时间', '量词', '食物']);
   const per = {}; for (const it of zItems) per[it.topic] = (per[it.topic] || 0) + 1;
-  assert.deepEqual(per, { num: 31, price: 4, clock: 20, date: 27, dur: 18, rel: 23, cnt: 44, food: 16 });
-  assert.equal(zItems.length, 183);
-  assert.equal(new Set(zItems.map(i => i.id)).size, 183);
+  assert.deepEqual(per, { num: 31, price: 4, clock: 20, date: 27, dur: 18, rel: 23, cnt: 44, food: 38 });
+  assert.equal(zItems.length, 205);
+  assert.equal(new Set(zItems.map(i => i.id)).size, 205);
   assert.ok(zItems.every(i => i.wordId || /^n:[\w-]+$/.test(i.id)), 'rule cards use n: ids');
   for (const it of zItems) for (let d = 0; d < 60; d++) {
     const q = Z.gen(it, 20000 + d), rd = q.segs.map(x => x[0]).join('');
@@ -1002,7 +1002,7 @@ t('专项 catalogue: 8 topics in the agreed order, card count per topic, ids uni
 });
 t('专项 shared records: word-list items reuse the word id (relative time, dates, weekdays, つ, 一人/二人, 二十歳, 百/千, 半, 午前/午後…); learning in either tab updates the same record', () => {
   const shared = zItems.filter(i => i.wordId);
-  assert.equal(shared.length, 69);
+  assert.equal(shared.length, 73);
   assert.ok(zTopic('rel').every(i => i.wordId), 'all 相对时间 items are words');
   for (const it of shared) { assert.ok(words.some(w => w.id === it.wordId && w.lesson === it.L), it.wordId); assert.equal(it.id, it.wordId); }
   const ids = shared.map(i => i.wordId);
