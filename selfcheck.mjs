@@ -682,13 +682,21 @@ t('correct answers chime once, including listening and retries; wrong answers st
   assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
 });
 t('mascot: three moods, decorative SVG and accessible greeting even before kana completion', () => {
-  for (const m of ['smile', 'cheer', 'sleepy']) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
-  assert.notEqual(Art.oni('smile'), Art.oni('cheer')); assert.notEqual(Art.oni('cheer'), Art.oni('sleepy'));
+  const MOODS = ['smile', 'cheer', 'sleepy', 'star', 'worry', 'encourage', 'wink'];
+  for (const m of MOODS) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
+  assert.equal(new Set(MOODS.map(m => Art.oni(m))).size, MOODS.length, 'every mood draws a different face');
+  assert.deepEqual(Object.keys(Art.FACE), MOODS, 'FACE holds exactly these moods');
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   assert.ok(ui.includes('aria-label="今日完成 ') && ui.includes('listen-face'));
   const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
-  assert.ok(kanaHome.includes('kDailyPanel(t, u)') && ui.includes("Art.oni(q.pct >= 100 ? 'cheer' : 'smile', 'greet')") && ui.includes('aria-label="今日假名完成 '), 'kana home: same today ring as 单词');
+  assert.ok(kanaHome.includes('kDailyPanel(t, u)') && ui.includes('aria-label="今日假名完成 '), 'kana home: same today ring as 单词');
+  assert.equal((ui.match(/buddyFace\(q\.pct, q\.due\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
+  // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
+  assert.ok(ui.includes("el.classList.add(n === 0 ? 'hop' : 'wave')") && ui.includes("Art.oni('wink')"), 'tap cycles hop / wave / wink');
+  assert.equal((ui.match(/prevOk\(\) \+ prevNg\(\)/g) || []).length, 4, 'every study card can show the encouragement face');
+  assert.ok(ui.includes("Art.oni('encourage','nod')") && ui.includes("partyOni('star')") && ui.includes('S.leveled = c.w'), 'wrong answer encourages, mastering a word celebrates');
+  assert.ok(/const timer = setTimeout\(skip, 1400\)/.test(ui) && ui.includes("app.addEventListener('click', skip"), 'the celebration clears itself and can be tapped away');
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
 t('progress UI: early start for locked lessons and kana groups, soft goals, listening inside the daily queue', () => {
