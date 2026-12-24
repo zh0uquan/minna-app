@@ -2429,3 +2429,15 @@ z n:x-tou
 z n:x-wa
 z n:x-soku
 z n:x-do
+z n:fd-ringo
+z n:fd-mikan
+z n:fd-banana
+z n:fd-ichigo
+z n:fd-budou
+z n:fd-ninjin
+z n:fd-kyabetsu
+z n:fd-tomato
+z n:fd-jagaimo
+z n:fd-butaniku
+z n:fd-gyuniku
+z n:fd-toriniku

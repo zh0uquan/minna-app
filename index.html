@@ -541,6 +541,9 @@ body:has(.zref) .tabbar::before{background:var(--bg-grouped)}
 .stk.pair{display:flex;gap:6px;align-items:center;font-size:.9375rem}.stk.pair span{border:2px solid var(--label);border-radius:8px;padding:6px 7px;background:var(--bg-cell)}.stk.pair span:last-child{background:var(--tint);color:var(--on-tint);border-color:var(--label)}
 .stk.bars{display:flex;flex-direction:row;gap:4px;align-items:flex-end;font-size:1.25rem}.stk.bars i{width:9px;height:34px;border:2px solid var(--label);border-radius:5px;background:var(--tint);display:block}.stk.bars b{margin-left:6px}
 .zst .clock{width:62px;height:62px}
+.fdpic{display:block;width:132px;height:132px;margin:0 auto 6px;fill:none;stroke:var(--label);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fdpic .f{fill:var(--tint)}.fdpic .c{fill:var(--bg-cell)}.fdpic .k{fill:var(--oni-ink);stroke:none}
+.zst .fdpic{width:74px;height:74px;margin:0;stroke-width:4.5}
 /* 详情页：顶部大贴纸 + 胶囊分组 */
 .zhero{display:flex;align-items:center;gap:14px;background:var(--bg-cell);color:var(--label);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
 .zhero .zst{flex:none;min-height:0}.zhero b{display:block;font-size:1.375rem}.zhero small{display:block;color:var(--label-2);font-size:.875rem;margin-top:2px}
@@ -5925,7 +5928,8 @@ const ZxCore = (() => {
     { key: 'date', name: '日期', sub: '星期、几月几号' },
     { key: 'dur', name: '时间长短', sub: '几小时、几个月' },
     { key: 'rel', name: '相对时间', sub: '昨天、下周…' },
-    { key: 'cnt', name: '量词', sub: '岁、人、个、次…' }
+    { key: 'cnt', name: '量词', sub: '岁、人、个、次…' },
+    { key: 'food', name: '食物', sub: '水果、蔬菜、肉' }
   ];
   const R = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
@@ -5972,7 +5976,7 @@ const ZxCore = (() => {
   const freqPer = [['1日', 'いちにち', '一天'], ['1週間', 'いっしゅうかん', '一周'], ['1か月', 'いっかげつ', '一个月'], ['1年', 'いちねん', '一年']];
 
   // 卡目录。[key, 课, 标签, 例句读音来源, gen]；shared = 共用单词的写法（课次 + 写法）
-  const SPEC = { num: [], price: [], clock: [], date: [], dur: [], rel: [], cnt: [] };
+  const SPEC = { num: [], price: [], clock: [], date: [], dur: [], rel: [], cnt: [], food: [] };
   const rule = (topic, key, L, label, gen, hear) => SPEC[topic].push({ id: 'n:' + key, key, L, label, gen, hear: hear || 'type' });
   const word = (topic, L, base, o) => SPEC[topic].push(Object.assign({ L, base, hear: 'pick' }, o));
 
@@ -6083,12 +6087,33 @@ const ZxCore = (() => {
     rule('cnt', 'x-' + key, 11, '〜' + unit + '（附录）', r => counterQ(R(r, 1, 10), key, unit, rl, { icon }));
   }
 
+  // 食物：词表里已有的和单词共用进度。其余只在专项里（单词表每条都要有录音，这些还没有）
+  const foodSlug = { 'りんご': 'ringo', 'みかん': 'mikan', 'バナナ': 'banana', 'いちご': 'ichigo', 'ぶどう': 'budou', 'にんじん': 'ninjin', 'キャベツ': 'kyabetsu', 'トマト': 'tomato', 'じゃがいも': 'jagaimo', '豚肉': 'butaniku', '牛肉': 'gyuniku', '鶏肉': 'toriniku' };
+  const foodShared = { '野菜': 6, '肉': 6, '魚': 6, '玉ねぎ': 34 };
+  const foodAdd = (group, base, reading, meaning) => {
+    const L = foodShared[base];
+    if (L) { word('food', L, base, { group }); return; }
+    const id = 'n:fd-' + foodSlug[base];
+    SPEC.food.push({ id, key: 'fd-' + foodSlug[base], hear: 'pick', group, own: { id, base, reading, speech: reading, meaning, notes: [] } });
+  };
+  [['fruit', 'りんご', 'りんご', '苹果'], ['fruit', 'みかん', 'みかん', '橘子'], ['fruit', 'バナナ', 'バナナ', '香蕉'], ['fruit', 'いちご', 'いちご', '草莓'], ['fruit', 'ぶどう', 'ぶどう', '葡萄'],
+   ['veg', '野菜', 'やさい', '蔬菜'], ['veg', 'にんじん', 'にんじん', '胡萝卜'], ['veg', '玉ねぎ', 'たまねぎ', '洋葱'], ['veg', 'キャベツ', 'キャベツ', '卷心菜'], ['veg', 'トマト', 'トマト', '西红柿'], ['veg', 'じゃがいも', 'じゃがいも', '土豆'],
+   ['meat', '肉', 'にく', '肉'], ['meat', '豚肉', 'ぶたにく', '猪肉'], ['meat', '牛肉', 'ぎゅうにく', '牛肉'], ['meat', '鶏肉', 'とりにく', '鸡肉'], ['meat', '魚', 'さかな', '鱼']
+  ].forEach(([g, b, r, m]) => foodAdd(g, b, r, m));
+
   // 相对时间的题面：一排格子（中间是“现在”），亮的那格是要说的词
   const STRIP = { day: ['天', -2], wk: ['周', -1], mo: ['个月', -1], yr: ['年', -2] };
   // 由词表建出全部卡；共用的词找不到时直接报错（selfcheck 会发现）
   function build(words) {
     const items = [];
     for (const t of TOPICS) for (const s of SPEC[t.key]) {
+      if (s.own) {
+        const w = s.own;
+        const it = { topic: t.key, id: s.id, key: s.key, L: 0, group: s.group, hear: s.hear, word: w, label: w.base, speech: w.speech };
+        it.gen = () => wordQ(it);
+        items.push(it);
+        continue;
+      }
       if (!s.base) {
         // 列表里的一行：标签就是一个数（4時、1万）时只写这一段的读音；泛指的卡（其余 〜時、两位数）写一个例子
         const sq = s.gen(N.rng(s.id)), hl = sq.segs.filter(x => x[1]).map(x => x[0]).join(''), fixed = /^\d[\d,]*\D*$/.test(s.label) && !s.label.includes('–');
@@ -6112,7 +6137,7 @@ const ZxCore = (() => {
     const w = it.word, art = it.art ? it.art() : { t: 'word' };
     const st = STRIP[it.group];
     return q({ art, aria: it.aria || '', ask: it.art ? '读出来' : '读出这个词', segs: [[w.reading.replace(/[〜～]/g, ''), 1]], rule: it.rule || [], meaning: w.meaning,
-      pickArt: st ? { t: 'strip', unit: st[0], from: st[1], n: it.gn, at: it.gi } : it.group === 'week' ? { t: 'week', at: (it.gi + 1) % 7 } : { t: 'meaning', text: w.meaning },
+      pickArt: st ? { t: 'strip', unit: st[0], from: st[1], n: it.gn, at: it.gi } : it.group === 'week' ? { t: 'week', at: (it.gi + 1) % 7 } : { t: 'meaning', text: w.meaning, pic: it.topic === 'food' ? w.base : '' },
       ans: it.ans || null, label: w.base, speech: w.speech });
   }
   // 当天的题：卡 id + 日期选出这张卡 POOL 个固定数里的一个；复测、刷新都出同一个数。
@@ -6327,6 +6352,19 @@ const ZxCore = (() => {
     group('cnt', 'times', '次数', [...counter('kai', '回', '次'), ...counter('do', '度', '次'),
       ...[1, 2, 3].map(n => row('cnt', 11, 'ref-weekly-' + n, '週に' + n + '回', 'しゅうに' + N.count(n, 'kai')[0],
         '每周' + n + '次', { ...number(n, '回'), pre: '週に' }, n === 1))]);
+    function foods(key, name, labels) {
+      group('food', key, name, labels.split(' ').map(label => {
+        const it = original.get(label);
+        if (!it) throw new Error('食物缺少：' + label);
+        const card = { ...it, label: it.word.base, speech: it.word.speech, meaning: it.word.meaning, hear: 'pick' };
+        card.gen = () => wordQ(card);
+        return card;
+      }));
+    }
+    foods('fruit', '水果', 'りんご みかん バナナ いちご ぶどう');
+    foods('veg', '蔬菜', '野菜 にんじん 玉ねぎ キャベツ トマト じゃがいも');
+    foods('meat', '肉', '肉 豚肉 牛肉 鶏肉 魚');
+
     // 分钟可从时刻和时间长短两处进入。两处都显示进度，总数和混合复习只算一次。
     const byTopic = {};
     for (const { key } of TOPICS) {
@@ -8837,6 +8875,7 @@ const Art = (() => {
     hourglass: '<path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
     rel: '<line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.5"/><polyline points="6 9 3 12 6 15"/><polyline points="18 9 21 12 18 15"/>',
     layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    bowl: '<path d="M4 10h16c-.4 6-3.2 9-8 9s-7.6-3-8-9z"/><path d="M2 7l20 3M3 4l18 3"/>',
     user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     dot: '<circle cx="12" cy="12" r="7"/>', sheet: '<rect x="5" y="3" width="14" height="18" rx="2"/>',
     chevL: '<polyline points="15 18 9 12 15 6"/>', chevR: '<polyline points="9 18 15 12 9 6"/>', chevD: '<polyline points="6 9 12 15 18 9"/>'
@@ -9827,7 +9866,7 @@ const Art = (() => {
   // ---------- 专项（数字、时间、日期、量词）----------
   // 不分先后、不上锁、没有每日新卡上限；和单词表共用的词读写同一条单词记录
   const ZT = ZxCore.TOPICS, ZT_BY = Object.fromEntries(ZT.map(t => [t.key, t]));
-  const ZT_ICON = { num: 'hash', price: 'tag', clock: 'clockT', date: 'cal', dur: 'hourglass', rel: 'rel', cnt: 'layers' };
+  const ZT_ICON = { num: 'hash', price: 'tag', clock: 'clockT', date: 'cal', dur: 'hourglass', rel: 'rel', cnt: 'layers', food: 'bowl' };
   ICON.tag = Art.LESSON[3][1]; ICON.clockT = Art.LESSON[4][1]; ICON.book = Art.LESSON[2][1]; ICON.cup = Art.LESSON[19][1]; ICON.pencil = ICON.pen;
   const zChip = k => '<span class="chip c-zx" aria-hidden="true">' + icon(ZT_ICON[k]) + '</span>';
   const zOf = (k, L, lesson) => lesson ? zxBase.filter(it => it.topic === k && (!L || it.L === L)) : zxTopics[k];
@@ -10035,6 +10074,27 @@ const Art = (() => {
     rail.scrollLeft = current.offsetLeft + (current.offsetWidth - rail.clientWidth) / 2;
   }
 
+  // 食物的线条图：黑线、白底、专项黄。home 是首页贴纸（筷子和碗）
+  const FOOD_SVG = {
+    home: '<path class="f" d="M28 72h64c-2 22-14 32-32 32S30 94 28 72z"/><ellipse class="c" cx="60" cy="72" rx="32" ry="10"/><path d="M26 38l68 18M26 48l68 18"/>',
+    'りんご': '<path class="f" d="M60 40C42 28 18 36 18 63c0 26 20 44 34 41 4-1 6-3 8-3s4 2 8 3c14 3 34-15 34-41 0-27-24-35-42-23z"/><path d="M60 40c0-10 2-18 7-25"/><path class="c" d="M65 26c8-11 22-12 27-6-8 9-21 11-27 6z"/><path d="M34 60c1-8 6-13 12-15"/>',
+    'みかん': '<circle class="f" cx="60" cy="68" r="34"/><path class="c" d="M48 36c4-14 22-18 28-4-8 4-16 6-28 4z"/><path d="M62 28c2-10 8-14 12-8"/>',
+    'バナナ': '<path class="f" d="M26 78c6 20 30 28 52 16 14-8 22-26 16-42-12 14-24 16-40 8-12-6-22-4-28 18z"/><path d="M82 40c8-10 18-8 20 0"/>',
+    'いちご': '<path class="f" d="M60 108c24 0 38-22 38-42 0-14-8-26-22-32-4 10-12 14-16 14s-12-4-16-14c-14 6-22 18-22 32 0 20 14 42 38 42z"/><path class="c" d="M38 38c6-16 14-22 22-22s16 6 22 22c-8 6-16 8-22 8s-14-2-22-8z"/><circle class="k" cx="46" cy="66" r="2.5"/><circle class="k" cx="64" cy="60" r="2.5"/><circle class="k" cx="56" cy="78" r="2.5"/><circle class="k" cx="74" cy="74" r="2.3"/><circle class="k" cx="44" cy="84" r="2.2"/>',
+    'ぶどう': '<circle class="f" cx="60" cy="52" r="13"/><circle class="f" cx="42" cy="68" r="13"/><circle class="f" cx="78" cy="68" r="13"/><circle class="f" cx="50" cy="86" r="13"/><circle class="f" cx="70" cy="86" r="13"/><path d="M60 40c2-14 10-22 18-24"/><path class="c" d="M74 20c8-8 16-4 14 4-8 2-12 2-14-4z"/>',
+    '野菜': '<path class="f" d="M60 104C40 80 28 58 36 36c10 16 18 24 24 28 6-4 14-12 24-28 8 22-4 44-24 68z"/><path d="M60 64v40"/>',
+    'にんじん': '<path class="f" d="M80 30 28 96c-4 6 2 10 8 4l56-56c6-8-4-22-12-14z"/><path d="M53 64l7 7M65 51l7 7M43 78l6 6"/><path d="M88 32c3-12 11-18 20-19M91 36c9-4 17-2 21 4M85 29c-2-10 0-18 6-23"/>',
+    '玉ねぎ': '<path class="f" d="M36 50c-14 12-16 36-4 50 14 16 42 16 56 0 12-14 10-38-4-50-14-10-34-10-48 0z"/><path d="M60 48c-2-16 2-26 8-32M46 70c8 8 20 8 28 0M60 56v36"/>',
+    'キャベツ': '<circle class="f" cx="60" cy="64" r="36"/><path d="M60 30c-10 18-8 40 0 58M60 30c10 18 8 40 0 58M26 56c18 8 40 8 68 0M28 78c16-6 36-6 64 2"/>',
+    'トマト': '<circle class="f" cx="60" cy="70" r="34"/><path class="c" d="M44 40c4-8 12-14 16-16 4 2 12 8 16 16-6 4-12 6-16 6s-10-2-16-6z"/><path d="M60 24v10"/>',
+    'じゃがいも': '<path class="f" d="M26 68c2-22 18-36 38-34 18 2 30 14 32 30 2 18-10 32-28 34-22 2-40-8-42-30z"/><circle class="k" cx="46" cy="64" r="2.8"/><circle class="k" cx="68" cy="56" r="2.4"/><circle class="k" cx="74" cy="76" r="2.2"/>',
+    '肉': '<path class="f" d="M24 64c2-20 20-34 40-30 18 4 30 18 28 36-2 20-18 32-40 30-22-2-30-16-28-36z"/><ellipse class="c" cx="82" cy="48" rx="12" ry="9"/><path d="M38 72c12 6 24 4 34-6"/>',
+    '豚肉': '<rect class="f" x="60" y="90" width="12" height="16" rx="6"/><rect class="f" x="88" y="88" width="12" height="16" rx="6"/><ellipse class="f" cx="82" cy="74" rx="30" ry="22"/><circle class="f" cx="48" cy="66" r="22"/><path class="f" style="stroke:none" d="M54 52c8 2 14 10 14 20 0 8-4 16-12 18-2-10-2-28-2-38z"/><path class="f" d="M40 48c0-18 20-22 26-6-8 3-18 5-26 6z"/><path class="f" style="stroke:none" d="M44 50h14v8H44z"/><ellipse class="c" cx="28" cy="74" rx="13" ry="10"/><ellipse cx="23" cy="74" rx="2.2" ry="2.6"/><ellipse cx="32" cy="74" rx="2.2" ry="2.6"/><circle class="k" cx="44" cy="62" r="3.3"/><path d="M108 62c8-1 12-10 6-14-4-3-8 0-7 4"/>',
+    '牛肉': '<rect class="f" x="58" y="88" width="11" height="16" rx="5"/><rect class="f" x="84" y="86" width="11" height="16" rx="5"/><ellipse class="f" cx="78" cy="72" rx="28" ry="20"/><circle class="f" cx="46" cy="64" r="18"/><path class="f" d="M36 50c-8-12 2-18 8-8M50 48c6-14 16-12 12 0"/><path class="f" style="stroke:none" d="M50 52h16v16H50z"/><ellipse class="c" cx="30" cy="70" rx="10" ry="7"/><circle class="k" cx="42" cy="60" r="2.8"/><path d="M104 60c8 0 10-8 4-10"/>',
+    '鶏肉': '<path class="f" d="M86 24c18 10 22 32 8 46L58 102c-8 6-18-2-14-12l8-10c6-2 10-12 8-22-2-14 8-28 26-34z"/><circle class="c" cx="92" cy="40" r="7"/><path d="M44 92c-10 8-12 16-4 18 10 2 16-8 12-16"/>',
+    '魚': '<path class="f" d="M18 62c18-22 46-26 70-12 10 6 18 4 24-2-4 14 2 22 10 26-12 6-20 0-26-6-22 16-50 14-70 0-4-2-6-4-8-6z"/><circle class="k" cx="40" cy="58" r="3.2"/><path d="M96 44c12-10 20-6 18 4"/>'
+  };
+  const foodPic = base => FOOD_SVG[base] ? '<svg class="fdpic" viewBox="0 0 120 120" aria-hidden="true">' + FOOD_SVG[base] + '</svg>' : '';
   // 专项实物贴纸：每个专项一个现实里的东西
   function zSticker(k) {
     switch (k) {
@@ -10044,6 +10104,7 @@ const Art = (() => {
       case 'date': return '<span class="stk cal" lang="ja"><span>5月</span><b>14</b></span>';
       case 'dur': return '<span class="stk plate" lang="ja">3時間</span>';
       case 'rel': return '<span class="stk pair" lang="ja"><span>昨日</span>→<span>明日</span></span>';
+      case 'food': return foodPic('home');
       default: return '<span class="stk bars" lang="ja"><i></i><i></i><i></i><b>3本</b></span>';
     }
   }
@@ -10142,7 +10203,7 @@ const Art = (() => {
         '<text x="160" y="76" text-anchor="middle"><tspan class="v"' + (a.text.length > 6 ? ' style="font-size:38px"' : '') + '>' + esc(a.text) + '</tspan><tspan class="u" dx="4" lang="ja">円</tspan></text></svg>';
       case 'cal': return '<div class="calp' + (a.wide ? ' wide' : '') + '" role="img" aria-label="' + lab + '"><div class="mo" lang="ja">' + esc(a.top) + '</div><div class="dd' + (a.big.length > 2 && !a.wide ? ' sm2' : '') + '" lang="ja">' + esc(a.big) + '</div></div>';
       case 'count': return '<div class="cnt" role="img" aria-label="' + lab + '"><div class="ppl" aria-hidden="true">' + icon(a.icon).repeat(a.n) + '</div><div class="nn" lang="ja">' + esc(a.text) + '</div></div>';
-      case 'word': return '<div class="big">' + wordHTML(it.word, !revealed && it.word.reading !== it.word.base) + '</div>';
+      case 'word': return foodPic(it.topic === 'food' && it.word ? it.word.base : '') + '<div class="big">' + wordHTML(it.word, !revealed && it.word.reading !== it.word.base) + '</div>';
       default: return '<div class="tx' + (a.text.length > 5 || a.t === 'phone' ? ' long' : '') + '" role="img" aria-label="' + lab + '" lang="ja">' + esc(a.text) + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>';
     }
   }
@@ -10155,7 +10216,7 @@ const Art = (() => {
       return '<div class="art"><div class="strip" role="img" aria-label="' + esc('时间线：' + desc) + '">' + cells.join('') + '</div><div class="strip-l">一格 = 一' + p.unit + '</div></div>';
     }
     if (p.t === 'week') return '<div class="art"><div class="strip week" role="img" aria-label="' + esc('星期' + '日一二三四五六'[p.at]) + '">' + [...'日一二三四五六'].map((d, i) => '<span class="' + (i === p.at ? 'on' : '') + '">' + d + '</span>').join('') + '</div><div class="strip-l">星期</div></div>';
-    return '<div class="mean">' + esc(p.text) + '</div>';
+    return (p.pic ? foodPic(p.pic) : '') + '<div class="mean">' + esc(p.text) + '</div>';
   }
   function answerHTML(q, it) {
     if (q.art.t === 'word') return '<div class="ans zh">' + esc(q.meaning) + '</div>' + (q.pickArt.t !== 'meaning' ? pickArtHTML(q.pickArt) : '') + (q.rule.length ? '<p class="rule">' + ruleHTML(q.rule) + '</p>' : '');
@@ -10178,7 +10239,7 @@ const Art = (() => {
     const q = c.q;
     const meta = '<div class="row"><div class="meta"><span>' + (S.phase === 'retest' ? '复测' : { read: '认读', type: '听写', pick: '选择' }[kind]) + ' ' + (S.i + 1) + '/' + S.queue.length + '</span>' +
       '<span class="tag">' + ZT_BY[it.topic].name + (S.scope.group ? ' · ' + zGroup.name : '') + '</span>' +
-      (c.isNew ? '<span class="tag">新卡</span>' : '') + (S.scope.group || it.id.startsWith('n:ref-') ? '' : '<span class="tag">第' + it.L + '课</span>') +
+      (c.isNew ? '<span class="tag">新卡</span>' : '') + (S.scope.group || it.id.startsWith('n:ref-') || it.id.startsWith('n:fd-') ? '' : '<span class="tag">第' + it.L + '课</span>') +
       (S.practice ? '<span class="tag">不计进度</span>' : st && st.t ? '<span class="tag">' + st.box + '级</span>' : '') + '</div>' +
       '<button class="small" data-act="quit">结束</button></div>' + (S.phase === 'retest' && S.i === 0 ? '<div class="warn">复测本次答错的卡（不影响进度）</div>' : '');
     let body;
