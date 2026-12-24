@@ -417,9 +417,16 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 /* 点一下圆环里的饭团君：跳 → 挥手 → 眨眼，轮流一种 */
 .oni.wave{animation:wave .5s ease-in-out 2}
 @keyframes wave{30%{transform:rotate(-9deg) translateY(-2px)}70%{transform:rotate(7deg)}}
-/* 里程碑：周围飞出的纸屑，用各标签的级别色 */
-.oni-party{position:relative;display:inline-flex;margin-inline:auto}
-.oni-party .cf{position:absolute;width:6px;height:9px;border-radius:2px;animation:bloom 1.1s ease-out both}
+/* 庆祝：樱花花瓣飘落，和启动画面同一片花瓣。一次性，2.4 秒落完就没了 */
+.celebrate{position:relative;display:flex;justify-content:center}
+.petals{position:absolute;inset:-18px -10px 0;pointer-events:none;overflow:visible}
+.petals svg{position:absolute;top:-10px;width:12px;height:12px;fill:var(--petal);animation:petal-fall 2.4s linear both}
+.petals svg:nth-child(1){left:4%}
+.petals svg:nth-child(2){left:26%;animation-delay:.35s;width:9px;height:9px}
+.petals svg:nth-child(3){left:50%;animation-delay:.12s}
+.petals svg:nth-child(4){left:72%;animation-delay:.6s;width:10px;height:10px}
+.petals svg:nth-child(5){left:94%;animation-delay:.25s;width:8px;height:8px}
+@keyframes petal-fall{from{transform:translate(0,0) rotate(0);opacity:.95}70%{opacity:.95}to{transform:translate(12px,168px) rotate(290deg);opacity:0}}
 svg.ck{width:1.1em;height:1.1em;stroke-width:2.6;vertical-align:-.18em}
 svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 @keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
@@ -775,7 +782,7 @@ body:has(.study) .top,body:has(.today .daily) #top{display:none}
 .study .listen-controls button{font-size:15px;padding:4px}
 }
 .today h2{font-size:1.65rem;margin:5px 0 18px}
-.today .buddy{display:grid;place-content:center;justify-items:center;gap:0;margin:auto;width:144px;height:144px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-cell) 89%,transparent 90%),conic-gradient(var(--bar) var(--pct),var(--tint-bg) 0);color:var(--label);font-size:21px;font-variant-numeric:tabular-nums}
+.today .buddy{position:relative;overflow:visible;display:grid;place-content:center;justify-items:center;gap:0;margin:auto;width:144px;height:144px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-cell) 89%,transparent 90%),conic-gradient(var(--bar) var(--pct),var(--tint-bg) 0);color:var(--label);font-size:21px;font-variant-numeric:tabular-nums}
 .today .buddy .oni{width:68px;height:68px}
 .today .buddy span{font-size:13px;font-weight:500;color:var(--label-2)}
 .today .daily{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0}
@@ -6439,8 +6446,7 @@ const Art = (() => {
     smile: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>',
     cheer: '<path class="line" d="M33.5 48q4.5-6 9 0M53.5 48q4.5-6 9 0"/><path class="ink" d="M42.5 53h11q-1 7-5.5 7t-5.5-7z"/>',
     sleepy: '<path class="line" d="M34 48q4 3 8 0M54 48q4 3 8 0"/><circle class="ink" cx="48" cy="56" r="2.2"/><path class="zz" d="M70 14h7l-7 8h7M80 4h5l-5 6h5"/>',
-    // 今日完成：星星眼。待复习太多：汗滴。答错后：平眉鼓劲。点一下：眨右眼
-    star: '<path class="ink" d="M38 41.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path class="ink" d="M58 41.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path class="ink" d="M42.5 53h11q-1 7-5.5 7t-5.5-7z"/>',
+    // 待复习太多：汗滴。答错后：平眉鼓劲。点一下：眨右眼
     worry: '<circle class="ink" cx="38" cy="48" r="3.4"/><circle class="ink" cx="58" cy="48" r="3.4"/><path class="line" d="M43 57h10"/><path class="zz" d="M73 40c3 4.5 4.5 6.5 4.5 8.5a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8.5z"/>',
     encourage: '<path class="line" d="M32.5 43h10M53.5 43h10"/><circle class="ink" cx="38" cy="49" r="3.2"/><circle class="ink" cx="58" cy="49" r="3.2"/><path class="ink" d="M43 54h10q-1 6-5 6t-5-6z"/>',
     wink: '<circle class="ink" cx="38" cy="47" r="3.6"/><path class="line" d="M53 47q5-5 10 0"/><path class="line" d="M44 54q4 4 8 0"/>'
@@ -8908,11 +8914,11 @@ const Art = (() => {
   const prevOk = () => (S && S.prevOk ? '<span class="prev-ok" aria-hidden="true">' + Art.oni('cheer','greet') + '</span>' : '');
   // 答错后下一张卡顶上鼓劲一下（和答对的对勾同一个位置，纯装饰）
   const prevNg = () => (S && S.prevNg ? '<span class="prev-ok" aria-hidden="true">' + Art.oni('encourage','nod') + '</span>' : '');
-  const partyOni = mood => '<span class="oni-party" aria-hidden="true">' + Art.oni(mood, 'hop') +
-    ['left:-9px;top:8px;background:var(--lv2)', 'left:4px;top:-8px;background:var(--lv4)', 'right:3px;top:-7px;background:var(--lv3)',
-     'right:-10px;top:10px;background:var(--lv5)', 'left:-12px;top:40px;background:var(--lv3)', 'right:-12px;top:42px;background:var(--lv4)']
-      .map((s, i) => '<i class="cf" style="' + s + ';animation-delay:' + (i * .07).toFixed(2) + 's"></i>').join('') + '</span>';
-  // 今日圆环里的脸：学完 = 星星眼撒花，久没来 = 困，待复习太多 = 汗，其余 = 微笑
+  // 庆祝：欢呼 + 跳一下 + 花瓣飘落。花瓣要靠外层的 position:relative 撑开（.today .buddy / .celebrate）
+  const PETAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg>';
+  const petals = () => '<span class="petals" aria-hidden="true">' + PETAL.repeat(5) + '</span>';
+  const partyOni = () => petals() + Art.oni('cheer', 'hop');
+  // 今日圆环里的脸：学完 = 欢呼撒花瓣，久没来 = 困，待复习太多 = 汗，其余 = 微笑
   const lastStudyDay = () => {
     let t = 0;
     for (const c of Object.values(state.cards)) for (const d of ['jazh', 'zhja', 'hear']) if (c[d] && c[d].t > t) t = c[d].t;
@@ -8922,7 +8928,7 @@ const Art = (() => {
   let buddyTap = -1; // 点一下圆环时轮换动作
   const AWAY_DAYS = 3; // 这么多天没学，饭团君打瞌睡
   function buddyFace(pct, due) {
-    if (pct >= 100) return partyOni('star');
+    if (pct >= 100) return partyOni();
     const last = lastStudyDay();
     if (last && today() - last >= AWAY_DAYS) return Art.oni('sleepy');
     return Art.oni(due > REVIEW_WARN ? 'worry' : 'smile', 'greet');
@@ -9264,7 +9270,7 @@ const Art = (() => {
       const go = () => { next(); if (S) { S.prevOk = false; S.prevNg = false; } cue(); };
       if (!lw) return go();
       // 升到 5 级：庆祝一下再继续（1.4 秒，点一下可跳过）
-      show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage center">' + partyOni('star') +
+      show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage center"><div class="celebrate">' + partyOni() + '</div>' +
         '<div class="big">「' + esc(lw.base) + '」升到 5 级了</div><div class="hint">认读、说写、听音都学满，这个词算掌握了。</div></div></div></div>');
       const skip = () => { clearTimeout(timer); app.removeEventListener('click', skip); go(); };
       const timer = setTimeout(skip, 1400);

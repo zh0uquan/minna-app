@@ -682,7 +682,7 @@ t('correct answers chime once, including listening and retries; wrong answers st
   assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
 });
 t('mascot: three moods, decorative SVG and accessible greeting even before kana completion', () => {
-  const MOODS = ['smile', 'cheer', 'sleepy', 'star', 'worry', 'encourage', 'wink'];
+  const MOODS = ['smile', 'cheer', 'sleepy', 'worry', 'encourage', 'wink'];
   for (const m of MOODS) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
   assert.equal(new Set(MOODS.map(m => Art.oni(m))).size, MOODS.length, 'every mood draws a different face');
   assert.deepEqual(Object.keys(Art.FACE), MOODS, 'FACE holds exactly these moods');
@@ -695,7 +695,12 @@ t('mascot: three moods, decorative SVG and accessible greeting even before kana 
   // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
   assert.ok(ui.includes("el.classList.add(n === 0 ? 'hop' : 'wave')") && ui.includes("Art.oni('wink')"), 'tap cycles hop / wave / wink');
   assert.equal((ui.match(/prevOk\(\) \+ prevNg\(\)/g) || []).length, 4, 'every study card can show the encouragement face');
-  assert.ok(ui.includes("Art.oni('encourage','nod')") && ui.includes("partyOni('star')") && ui.includes('S.leveled = c.w'), 'wrong answer encourages, mastering a word celebrates');
+  assert.ok(ui.includes("Art.oni('encourage','nod')") && ui.includes('S.leveled = c.w'), 'wrong answer encourages, mastering a word celebrates');
+  // 庆祝只有一种：欢呼 + 跳一下 + 花瓣飘落（和启动画面同一片花瓣），没有别的彩带
+  assert.ok(ui.includes("const partyOni = () => petals() + Art.oni('cheer', 'hop')") && (ui.match(/partyOni\(\)/g) || []).length === 2, 'one celebration gesture, used by the ring and the mastery card');
+  assert.ok(!/class="cf"|oni-party/.test(html), 'the confetti variant is gone');
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.ok(style.includes('.petals svg{') && style.includes('fill:var(--petal)') && /@keyframes petal-fall\{[\s\S]*?opacity:0\}\}/.test(style), 'petals use the splash petal colour and fade out on their own');
   assert.ok(/const timer = setTimeout\(skip, 1400\)/.test(ui) && ui.includes("app.addEventListener('click', skip"), 'the celebration clears itself and can be tapped away');
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
 });
