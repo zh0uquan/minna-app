@@ -6451,20 +6451,23 @@ const Art = (() => {
     smile: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>',
     cheer: '<path class="line" d="M33.5 48q4.5-6 9 0M53.5 48q4.5-6 9 0"/><path class="ink" d="M42.5 53h11q-1 7-5.5 7t-5.5-7z"/>',
     sleepy: '<path class="line" d="M34 48q4 3 8 0M54 48q4 3 8 0"/><circle class="ink" cx="48" cy="56" r="2.2"/><path class="zz" d="M70 14h7l-7 8h7M80 4h5l-5 6h5"/>',
-    // 待复习太多：戴「必勝」头巾认真学。头巾落在 y=25–39，两端顶到饭团的斜边上
-    // （斜边 x = 36.6 ∓ 26(y−17.4)/44.8，所以 y=25 处 32.2/63.8，y=39 处 24.1/71.9）
-    hachimaki: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>' +
-      '<path class="hb" d="M65 26l15-5 1.7 5.2-14.6 4.8z"/><path class="hb" d="M70.8 36l14 7.6-2.4 4.7-13.3-7.6z"/>' +
-      '<path class="hbw" d="M32.2 25H63.8L71.9 39H24.1Z"/><text class="hbt" x="48" y="36.4" text-anchor="middle" lang="ja">必勝</text>',
+    // 答错后：平眉鼓劲。点一下：眨右眼
     encourage: '<path class="line" d="M32.5 43h10M53.5 43h10"/><circle class="ink" cx="38" cy="49" r="3.2"/><circle class="ink" cx="58" cy="49" r="3.2"/><path class="ink" d="M43 54h10q-1 6-5 6t-5-6z"/>',
     wink: '<circle class="ink" cx="38" cy="47" r="3.6"/><path class="line" d="M53 47q5-5 10 0"/><path class="line" d="M44 54q4 4 8 0"/>'
   };
+  // 佩饰：画在脸之上，和表情分开，所以任何一张脸都能戴。
+  // 「必勝」头巾落在 y=25–39，两端顶到饭团的斜边上（斜边 x = 36.6 ∓ 26(y−17.4)/44.8，
+  // 所以 y=25 处 32.2/63.8，y=39 处 24.1/71.9）；下沿留在眼睛上方
+  const GEAR = {
+    hachimaki: '<path class="hb" d="M65 26l15-5 1.7 5.2-14.6 4.8z"/><path class="hb" d="M70.8 36l14 7.6-2.4 4.7-13.3-7.6z"/>' +
+      '<path class="hbw" d="M32.2 25H63.8L71.9 39H24.1Z"/><text class="hbt" x="48" y="36.4" text-anchor="middle" lang="ja">必勝</text>'
+  };
   const RICE = 'M48 10c5 0 8.6 2.7 11.4 7.4l26 44.8c5.4 9.4-.6 21.8-11.8 21.8H22.4c-11.2 0-17.2-12.4-11.8-21.8l26-44.8C39.4 12.7 43 10 48 10z';
-  const oniInner = mood => '<path class="rice" d="' + RICE + '"/><ellipse class="blush" cx="30" cy="56" rx="5.5" ry="3.2"/><ellipse class="blush" cx="66" cy="56" rx="5.5" ry="3.2"/>' +
-    '<path class="nori" d="M35 64h26v20H35z"/>' + (FACE[mood] || FACE.smile);
-  const oni = (mood, cls) => '<svg class="oni' + (cls ? ' ' + cls : '') + '" viewBox="0 0 96 96" aria-hidden="true">' + oniInner(mood) + '</svg>';
+  const oniInner = (mood, gear) => '<path class="rice" d="' + RICE + '"/><ellipse class="blush" cx="30" cy="56" rx="5.5" ry="3.2"/><ellipse class="blush" cx="66" cy="56" rx="5.5" ry="3.2"/>' +
+    '<path class="nori" d="M35 64h26v20H35z"/>' + (FACE[mood] || FACE.smile) + (GEAR[gear] || '');
+  const oni = (mood, cls, gear) => '<svg class="oni' + (cls ? ' ' + cls : '') + '" viewBox="0 0 96 96" aria-hidden="true">' + oniInner(mood, gear) + '</svg>';
 
-  return { LESSON, CHIPS, chipColor, glyph, chip, FACE, oni, oniInner };
+  return { LESSON, CHIPS, chipColor, glyph, chip, FACE, GEAR, oni, oniInner };
 })();
 </script>
 
@@ -8933,13 +8936,17 @@ const Art = (() => {
     for (const c of Object.values(kana.cards)) for (const d of ['read', 'listen']) if (c[d] && c[d].t > t) t = c[d].t;
     return t ? Core.dayNum(new Date(t)) : 0;
   };
-  let buddyTap = -1, buddyMood = 'smile'; // 点一下圆环时轮换动作；buddyMood = 圆环当前该有的脸
+  // 点一下圆环时轮换动作。buddyGear / buddyPetals = 当前进度带的佩饰和花瓣，换脸时要跟着留下
+  let buddyTap = -1, buddyGear = '', buddyPetals = false;
   const AWAY_DAYS = 3; // 这么多天没学，饭团君打瞌睡
   function buddyFace(pct, due) {
-    const last = lastStudyDay();
-    buddyMood = pct >= 100 ? 'cheer' : last && today() - last >= AWAY_DAYS ? 'sleepy' : due > REVIEW_WARN ? 'hachimaki' : 'smile';
-    if (buddyMood === 'cheer') return partyOni();
-    return Art.oni(buddyMood, buddyMood === 'smile' ? 'greet' : '');
+    const last = lastStudyDay(), away = last && today() - last >= AWAY_DAYS;
+    buddyTap = -1;
+    buddyPetals = pct >= 100;
+    buddyGear = !buddyPetals && !away && due > REVIEW_WARN ? 'hachimaki' : '';
+    if (buddyPetals) return partyOni();
+    if (away) return Art.oni('sleepy');
+    return Art.oni('smile', 'greet', buddyGear);
   }
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别 = 认读、说写、听音中最低的一级；没学过的不显示；三项明细写在读屏文字里
@@ -9290,27 +9297,25 @@ const Art = (() => {
     quit: () => { if (S.mode !== 'listen' && S.phase === 'main' && S.wrong.length) { S.i = S.queue.length; return endPhase(); } summary(); },
     say: d => { const w = byId.get(d.id); if (w) say(w); },
     wcard: d => { const w = byId.get(d.id); if (w) wordCard(w); }, wlist: () => browse(browseLesson),
-    // 点一下：跳 → 挥手 → 眨眼，轮流一种（纯装饰，不计进度）
-    // 脸始终跟着进度：跳和挥手不换脸，所以哪种状态都能用；眨眼会换脸，只给默认的微笑用。
-    // 学完了（100%）点一下就再庆祝一次：跳 + 花瓣重落，脸一直是欢呼
+    // 点一下圆环（纯装饰，不计进度）。进度带来的花瓣和头巾一直留着，只有脸在换：
+    //   学完了 / 待复习多：跳 → 眨眼 → 欢呼
+    //   其余（含睡着）：跳 → 挥手 → 眨眼
     buddy: (_, b) => {
-      const el = b.querySelector('.oni');
+      let el = b.querySelector('.oni');
       if (!el) return;
-      const bounce = () => { el.classList.remove('hop', 'wave'); void el.offsetWidth; el.classList.add('hop'); }; // void 读一次宽度 = 重启动画，连点也会再动
-      if (buddyMood === 'cheer') {
+      if (buddyPetals) { // 花瓣已经落完了，每点一次重新落
         const old = b.querySelector('.petals');
         if (old) old.remove();
         el.insertAdjacentHTML('beforebegin', petals());
-        return bounce();
       }
-      const n = (buddyTap = (buddyTap + 1) % 3);
-      if (n === 2 && buddyMood === 'smile') {
-        el.outerHTML = Art.oni('wink');
-        setTimeout(() => { const cur = b.querySelector('.oni'); if (cur) cur.outerHTML = Art.oni('smile', 'greet'); }, 500);
+      const act = (buddyPetals || buddyGear ? ['hop', 'wink', 'cheer'] : ['hop', 'wave', 'wink'])[buddyTap = (buddyTap + 1) % 3];
+      if (act === 'hop' || act === 'wave') {
+        el.classList.remove('hop', 'wave');
+        void el.offsetWidth; // 读一次宽度把动画重启，连点两次也会再动
+        el.classList.add(act);
         return;
       }
-      if (n === 1) { el.classList.remove('hop', 'wave'); void el.offsetWidth; el.classList.add('wave'); return; }
-      bounce();
+      el.outerHTML = Art.oni(act, 'hop', buddyGear); // 换脸也要把头巾带上
     },
     slow: d => say(byId.get(d.id), .75),
     example: d => say({ speech: Core.exampleOf(byId.get(d.id)).jp }),
