@@ -406,6 +406,11 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .oni .line,.oni .zz{fill:none;stroke:var(--oni-nori);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .oni .zz{stroke:var(--oni-zz);stroke-width:2.5}
 .oni .blush{fill:var(--oni-blush);opacity:.75}
+/* 「必勝」头巾：白巾（米饭色）+ 黑字（海苔色），飘带伸到饭团外面，所以 .oni 要 overflow:visible */
+.oni .hb{fill:var(--oni-nori)}
+.oni .hbw{fill:var(--oni-rice);stroke:var(--oni-nori);stroke-width:2.6;stroke-linejoin:round}
+.oni text{font-family:var(--font-ja);font-size:11px;font-weight:700;letter-spacing:-.5px;stroke:none}
+.oni .hbt{fill:var(--oni-nori)}
 .oni-c{display:flex;justify-content:center;margin:4px 0 8px}
 .done{display:flex;align-items:center;gap:14px}.done .oni{width:72px;height:72px}.done p{margin:0}
 .done .greeting{padding:0;background:none;flex:none}
@@ -6446,8 +6451,11 @@ const Art = (() => {
     smile: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>',
     cheer: '<path class="line" d="M33.5 48q4.5-6 9 0M53.5 48q4.5-6 9 0"/><path class="ink" d="M42.5 53h11q-1 7-5.5 7t-5.5-7z"/>',
     sleepy: '<path class="line" d="M34 48q4 3 8 0M54 48q4 3 8 0"/><circle class="ink" cx="48" cy="56" r="2.2"/><path class="zz" d="M70 14h7l-7 8h7M80 4h5l-5 6h5"/>',
-    // 待复习太多：汗滴。答错后：平眉鼓劲。点一下：眨右眼
-    worry: '<circle class="ink" cx="38" cy="48" r="3.4"/><circle class="ink" cx="58" cy="48" r="3.4"/><path class="line" d="M43 57h10"/><path class="zz" d="M73 40c3 4.5 4.5 6.5 4.5 8.5a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8.5z"/>',
+    // 待复习太多：戴「必勝」头巾认真学。头巾落在 y=25–39，两端顶到饭团的斜边上
+    // （斜边 x = 36.6 ∓ 26(y−17.4)/44.8，所以 y=25 处 32.2/63.8，y=39 处 24.1/71.9）
+    hachimaki: '<circle class="ink" cx="38" cy="47" r="3.6"/><circle class="ink" cx="58" cy="47" r="3.6"/><path class="line" d="M44 54q4 4 8 0"/>' +
+      '<path class="hb" d="M65 26l15-5 1.7 5.2-14.6 4.8z"/><path class="hb" d="M70.8 36l14 7.6-2.4 4.7-13.3-7.6z"/>' +
+      '<path class="hbw" d="M32.2 25H63.8L71.9 39H24.1Z"/><text class="hbt" x="48" y="36.4" text-anchor="middle" lang="ja">必勝</text>',
     encourage: '<path class="line" d="M32.5 43h10M53.5 43h10"/><circle class="ink" cx="38" cy="49" r="3.2"/><circle class="ink" cx="58" cy="49" r="3.2"/><path class="ink" d="M43 54h10q-1 6-5 6t-5-6z"/>',
     wink: '<circle class="ink" cx="38" cy="47" r="3.6"/><path class="line" d="M53 47q5-5 10 0"/><path class="line" d="M44 54q4 4 8 0"/>'
   };
@@ -8931,7 +8939,8 @@ const Art = (() => {
     if (pct >= 100) return partyOni();
     const last = lastStudyDay();
     if (last && today() - last >= AWAY_DAYS) return Art.oni('sleepy');
-    return Art.oni(due > REVIEW_WARN ? 'worry' : 'smile', 'greet');
+    if (due > REVIEW_WARN) return Art.oni('hachimaki');
+    return Art.oni('smile', 'greet');
   }
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别 = 认读、说写、听音中最低的一级；没学过的不显示；三项明细写在读屏文字里

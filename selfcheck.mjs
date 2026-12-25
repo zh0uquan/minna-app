@@ -681,8 +681,17 @@ t('correct answers chime once, including listening and retries; wrong answers st
   assert.deepEqual([sounds, saves], [5, 2]);
   assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
 });
-t('mascot: three moods, decorative SVG and accessible greeting even before kana completion', () => {
-  const MOODS = ['smile', 'cheer', 'sleepy', 'worry', 'encourage', 'wink'];
+t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible greeting even before kana completion', () => {
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const MOODS = ['smile', 'cheer', 'sleepy', 'hachimaki', 'encourage', 'wink'];
+  // 「必勝」头巾：两端要顶到饭团的斜边上（x = 36.6 ∓ 26(y−17.4)/44.8），不然看着像浮在脸上
+  const band = Art.FACE.hachimaki.match(/class="hbw" d="M([\d.]+) (\d+)H([\d.]+)L([\d.]+) (\d+)H([\d.]+)/);
+  assert.ok(band, 'the hachimaki has a band path');
+  const riceEdge = (y, right) => (right ? 59.4 : 36.6) + (right ? 1 : -1) * 26 * (y - 17.4) / 44.8;
+  for (const [x, y, right] of [[+band[1], +band[2], 0], [+band[3], +band[2], 1], [+band[4], +band[5], 1], [+band[6], +band[5], 0]])
+    assert.ok(Math.abs(x - riceEdge(y, right)) < 0.6, 'band corner (' + x + ',' + y + ') sits on the rice edge ' + riceEdge(y, right).toFixed(1));
+  assert.ok(+band[5] < 43.4, 'the band stays above the eyes (top of an r=3.6 eye at cy=47)');
+  assert.ok(Art.FACE.hachimaki.includes('必勝') && style.includes('.oni .hbt{fill:var(--oni-nori)}'), 'white band, black 必勝');
   for (const m of MOODS) { const s = Art.oni(m); assert.ok(s.includes('aria-hidden="true"') && s.includes('class="rice"') && s.includes('class="nori"'), m); }
   assert.equal(new Set(MOODS.map(m => Art.oni(m))).size, MOODS.length, 'every mood draws a different face');
   assert.deepEqual(Object.keys(Art.FACE), MOODS, 'FACE holds exactly these moods');
@@ -699,7 +708,6 @@ t('mascot: three moods, decorative SVG and accessible greeting even before kana 
   // 庆祝只有一种：欢呼 + 跳一下 + 花瓣飘落（和启动画面同一片花瓣），没有别的彩带
   assert.ok(ui.includes("const partyOni = () => petals() + Art.oni('cheer', 'hop')") && (ui.match(/partyOni\(\)/g) || []).length === 2, 'one celebration gesture, used by the ring and the mastery card');
   assert.ok(!/class="cf"|oni-party/.test(html), 'the confetti variant is gone');
-  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.ok(style.includes('.petals svg{') && style.includes('fill:var(--petal)') && /@keyframes petal-fall\{[\s\S]*?opacity:0\}\}/.test(style), 'petals use the splash petal colour and fade out on their own');
   assert.ok(/const timer = setTimeout\(skip, 1400\)/.test(ui) && ui.includes("app.addEventListener('click', skip"), 'the celebration clears itself and can be tapped away');
   assert.ok(!/积分|连胜|徽章|streak/i.test(ui.replace(/\/\/.*$/gm, '')), 'no gamification copy');
