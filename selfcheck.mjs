@@ -701,7 +701,13 @@ t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible g
   assert.ok(ui.includes('aria-label="今日完成 ') && ui.includes('listen-face'));
   const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
   assert.ok(kanaHome.includes('kDailyPanel(t, u)') && ui.includes('aria-label="今日假名完成 '), 'kana home: same today ring as 单词');
-  assert.equal((ui.match(/buddyFace\(q\.pct, q\.due\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule');
+  assert.equal((ui.match(/buddyFace\(q\.pct, q\.due, \w+Started\(\)\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule, each with its own started count');
+  // 「积压」要按自己学过的量算：固定张数在词学得少的时候永远到不了（主人 2026-12-25 指出）
+  const heavy = new Function(ui.match(/const REVIEW_FLOOR = [^;]+;/)[0] + ui.match(/const reviewHeavy = [^;]+;/)[0] + 'return reviewHeavy;')();
+  assert.ok(!heavy(100, 2000) && !heavy(20, 10) && heavy(21, 10) && heavy(120, 200) && !heavy(120, 400),
+    'reviewHeavy scales with what the learner has started, with a floor so a handful never nags');
+  assert.equal((ui.match(/reviewHeavy\((due|q\.due)/g) || []).length, 2, 'the hachimaki and the 建议先复习 hint share one rule');
+  assert.ok(!ui.includes('REVIEW_WARN'), 'the old fixed threshold is gone');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
   // 专项列表：每一行都要有 5 个点，没学过的也画灰的；亮点不加描边（和单词、假名一致）
@@ -728,7 +734,7 @@ t('progress UI: early start for locked lessons and kana groups, soft goals, list
   assert.ok(ui.includes('data-act="kearly"') && ui.includes('kearly: () =>') && ui.includes('KanaCore.pickMoreGroups'));
   assert.ok(ui.includes('data-act="flashL"') && ui.includes("d.dir === 'hear' ? listenQ(d.w, words)"));
   assert.ok(!ui.includes('data-act="daily"') && !ui.includes('LISTEN_PER_DAY'), 'no separate daily listening goal');
-  assert.ok(ui.includes('class="bar seg3"') && ui.includes('REVIEW_WARN = 100'));
+  assert.ok(ui.includes('class="bar seg3"') && ui.includes('const reviewHeavy ='), 'one progress bar, and the backlog hint is relative to what the learner started');
 });
 t('design consistency (DESIGN.md): colours only from tokens, mastered mark per tab, one progress bar, one button and done wording, no top-bar stats', () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];

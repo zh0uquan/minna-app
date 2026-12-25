@@ -8947,11 +8947,12 @@ const Art = (() => {
   // 点一下圆环时轮换动作。buddyGear / buddyPetals = 当前进度带的佩饰和花瓣，换脸时要跟着留下
   let buddyTap = -1, buddyGear = '', buddyPetals = false;
   const AWAY_DAYS = 3; // 这么多天没学，饭团君打瞌睡
-  function buddyFace(pct, due) {
+  // 戴头巾和首页那句「建议先复习」用同一个判断，画面上不会一个说积压一个不说
+  function buddyFace(pct, due, started) {
     const last = lastStudyDay(), away = last && today() - last >= AWAY_DAYS;
     buddyTap = -1;
     buddyPetals = pct >= 100;
-    buddyGear = !buddyPetals && !away && due > REVIEW_WARN ? 'hachimaki' : '';
+    buddyGear = !buddyPetals && !away && reviewHeavy(due, started) ? 'hachimaki' : '';
     if (buddyPetals) return partyOni();
     if (away) return Art.oni('sleepy');
     return Art.oni('smile', 'greet', buddyGear);
@@ -9012,13 +9013,18 @@ const Art = (() => {
     return '<div class="bar seg3" aria-hidden="true"><i style="width:' + pm + '%"></i><i class="learn" style="left:' + pm + '%;width:' + pl + '%"></i></div>' +
       '<div class="ls key" aria-hidden="true"><span><i class="k-m"></i>掌握 ' + s.mastered + '</span><span><i class="k-l"></i>学习中 ' + (s.started - s.mastered) + '</span><span class="tot">共 ' + s.total + ' ' + unit + '</span></div>';
   };
-  const REVIEW_WARN = 100; // 待复习超过这个数，首页提示先复习（不拦着学新词）
+  // 待复习多少算「积压」：按自己学过的量算，不用固定张数——词学得少的时候，固定 100 张永远到不了。
+  // 超过学过的一半就算积压；但 20 张以下不提醒，免得为几张卡唠叨。单词和假名各算各的。
+  const REVIEW_FLOOR = 20;
+  const reviewHeavy = (due, started) => due > Math.max(REVIEW_FLOOR, started / 2);
+  const wordsStarted = () => Object.keys(state.cards).length; // 学过一个词就有一条记录
+  const kanaStarted = () => Object.keys(kana.cards).length;
   function dailyPanel(t, u) {
     const q = Core.todayQueue(words, state, t, u);
     return '<button class="buddy" style="--pct:'+q.pct+'%" data-act="buddy" aria-label="今日完成 '+q.pct+'%，和饭团君打招呼">'+
-      buddyFace(q.pct, q.due)+'<b>'+q.pct+'%</b></button>'+
+      buddyFace(q.pct, q.due, wordsStarted())+'<b>'+q.pct+'%</b></button>'+
       '<div class="daily"><div><b>'+q.done+'/'+q.total+'</b>今日</div><div><b>'+q.used+'/'+Core.NEW_PER_DAY+'</b>新词</div><div><b>'+q.due+'</b>待复习</div></div>'+
-      (q.due > REVIEW_WARN ? '<p class="muted" role="status">待复习有 '+q.due+' 个，建议先复习，再学新词。</p>' : '');
+      (reviewHeavy(q.due, wordsStarted()) ? '<p class="muted" role="status">待复习有 '+q.due+' 个，建议先复习，再学新词。</p>' : '');
   }
   function sampleHTML(w) {
     const ex = Core.exampleOf(w);
@@ -9865,7 +9871,7 @@ const Art = (() => {
   function kDailyPanel(t, u) {
     const q = kToday(t, u);
     return '<button class="buddy" style="--pct:' + q.pct + '%" data-act="buddy" aria-label="今日假名完成 ' + q.pct + '%，和饭团君打招呼">' +
-      buddyFace(q.pct, q.due) + '<b>' + q.pct + '%</b></button>' +
+      buddyFace(q.pct, q.due, kanaStarted()) + '<b>' + q.pct + '%</b></button>' +
       '<div class="daily"><div><b>' + q.done + '/' + q.total + '</b>今日</div><div><b>' + q.used + '/' + GPD + '</b>新组</div><div><b>' + q.due + '</b>待复习</div></div>';
   }
   function kanaHome() {
