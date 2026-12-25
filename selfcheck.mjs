@@ -1231,6 +1231,30 @@ t('word list rows open the word card (chevron shown, 朗读 still plays), card h
   assert.ok(fn.includes('sampleHTML(w)') && fn.includes("back: 'wlist'") && !fn.includes('>返回</button>'), 'word card: tools + example, back via toolbar only');
   assert.ok(ui.includes('点一行看词卡（例句、发音，不计进度）。'), 'list hint says what a row does');
 });
+t('offline audio: the download fills the same cache the Service Worker plays from, the size shown matches audio/, and deleting it leaves progress alone', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+  // 下载进的缓存必须就是 sw.js 播放时读的那个，名字对不上等于白下
+  assert.equal(ui.match(/const AUDIO_CACHE = '([^']+)'/)[1], sw.match(/const AUDIO = '([^']+)'/)[1], 'app and sw.js agree on the audio cache name');
+  // 「约 N MB」要和 audio/ 的真实大小对得上（±12%），录音增删后这里会红
+  const mb = +ui.match(/const AUDIO_MB = (\d+)/)[1];
+  let bytes = 0;
+  for (const d of ['words', 'zx', 'kana']) {
+    const p = path.join(dir, 'audio', d);
+    if (fs.existsSync(p)) for (const f of fs.readdirSync(p)) if (f.endsWith('.mp3')) bytes += fs.statSync(path.join(p, f)).size;
+  }
+  const real = bytes / 1048576;
+  assert.ok(Math.abs(mb - real) / real < 0.12, 'AUDIO_MB ' + mb + ' vs audio/ ' + real.toFixed(0) + ' MB: update the constant');
+  // 列的是全部三种发音，少一种就有词永远下不下来
+  for (const f of ['audio/words/', 'audio/zx/', 'audio/kana/']) assert.ok(ui.includes("out.push('" + f), 'audioUrls lists ' + f);
+  // 断点：缓存里已有的跳过；删除只碰缓存，不碰 localStorage
+  assert.ok(/const miss = list\.filter\(u => !here\.has\(base \+ u\)\)/.test(ui), 'what is already cached is skipped, so a stopped download resumes');
+  const del = ui.match(/dldel: async \(\) => \{[^}]*\}/)[0];
+  assert.ok(del.includes('caches.delete(AUDIO_CACHE)') && !/localStorage|removeItem|state\.|kana\./.test(del), 'deleting the audio never touches saved progress');
+  assert.ok(ui.includes('await zxClipsReady'), 'the count waits for the 专项 clip list, or it undercounts by thousands');
+  // 下载中只改数字，不重建整行：重建会让「停止」丢焦点，读屏也会重念
+  assert.ok(ui.includes('dlTick()') && /function dlTick[\s\S]*?bar\.style\.width/.test(ui) && !/painted % 10 === 0.*outerHTML/.test(ui), 'progress updates in place while downloading');
+});
 t('settings 关于: every number is counted from the data, so adding lessons / topics / examples never leaves it stale', () => {
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   const about = ui.slice(ui.indexOf("'<h3 class=\"gh\">关于</h3>"), ui.indexOf("{ title: '设置'"));

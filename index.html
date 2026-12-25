@@ -406,6 +406,13 @@ canvas.tz{width:76px;height:76px;flex:none;touch-action:none;-webkit-user-select
 .oni .line,.oni .zz{fill:none;stroke:var(--oni-nori);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .oni .zz{stroke:var(--oni-zz);stroke-width:2.5}
 .oni .blush{fill:var(--oni-blush);opacity:.75}
+/* 离线发音：一行里放标题、按钮、进度条、状态 */
+.dlbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0 0}
+.dlbar i{display:block;height:100%;background:var(--tint-fill);border-radius:3px;transition:width .2s}
+.set .cell.dl{display:block}
+.set .cell.dl .row{gap:8px}
+.set .cell.dl small{display:block;color:var(--label-2);font-size:.8125rem;margin-top:2px}
+.set .cell.dl button.danger{color:var(--ng-text)} /* 行内小按钮：.set button.cell.danger 只管整行的那种 */
 /* 「必勝」头巾：白巾（米饭色）+ 黑字（海苔色），飘带伸到饭团外面，所以 .oni 要 overflow:visible */
 .oni .hb{fill:var(--oni-nori)}
 .oni .hbw{fill:var(--oni-rice);stroke:var(--oni-nori);stroke-width:2.6;stroke-linejoin:round}
@@ -8694,7 +8701,8 @@ const Art = (() => {
   let mode = 'alt', recording = null, ticket = 0;
   // 专项的句子（读音 → 文件名），由 tools/zx-voice 生成；没有这个文件时照旧用系统朗读
   let zxClips = {};
-  fetch('audio/zx/clips.json').then(r => (r.ok ? r.json() : {})).then(o => { zxClips = o; }).catch(() => {});
+  // 留着这个 promise：数发音个数要等清单到齐，不然会少算专项那几千个
+  const zxClipsReady = fetch('audio/zx/clips.json').then(r => (r.ok ? r.json() : {})).then(o => { zxClips = o; }).catch(() => {});
   const lastVoice = new Map();
   try {
     const pref = localStorage.getItem('minna-recordings');
@@ -9386,6 +9394,9 @@ const Art = (() => {
       document.getElementById('kgrid').innerHTML = gridHTML(kUnlocked());
     },
     zhome: () => zxTiles(), ztiles: () => zxTiles(),
+    dlstart: () => dlStart(),
+    dlstop: () => { if (dl) dl.stop = true; },
+    dldel: async () => { if ('caches' in window) await caches.delete(AUDIO_CACHE); dl = null; dlPaint(); },
     zoptions: () => zOptions(),
     ztopic: d => zChoose(d.topic, d.group),
     ztable: d => zChoose(d.topic, null, d.from === 'tile' ? null : 'znav'),
@@ -9591,6 +9602,88 @@ const Art = (() => {
   document.addEventListener('input', e => { if (e.target.form && e.target.form.id === 'addf') { document.getElementById('add-done').textContent = ''; addCheck(); } });
   document.addEventListener('change', e => { if (e.target.id === 'f-lesson') addCheck(); });
 
+  // ---------- 离线发音 ----------
+  // 发音文件存在 Service Worker 的 minna-audio-v1 缓存里（名字要和 sw.js 的 AUDIO 一致，selfcheck 会核对），
+  // 和学习进度（localStorage）完全分开。下载 = 把还没缓存的逐个取回来放进同一个缓存；
+  // 缓存本身就是断点，关掉浏览器、重启手机都能接着下。删除只清这个缓存，进度一点不动。
+  const AUDIO_CACHE = 'minna-audio-v1';
+  const AUDIO_MB = 154; // audio/ 里所有 mp3 的实际字节数，selfcheck 会核对（差 12% 以上就红）
+  function audioUrls() {
+    const out = [];
+    for (const stem of new Set(Object.values(wordClips))) for (const g of ['m', 'w']) out.push('audio/words/' + stem + '-' + g + '.mp3');
+    for (const stem of new Set(Object.values(zxClips))) for (const g of ['m', 'w']) out.push('audio/zx/' + stem + '-' + g + '.mp3');
+    for (const it of KanaCore.ITEMS) out.push('audio/kana/' + it.romaji + '.mp3');
+    return [...new Set(out)];
+  }
+  let dl = null; // 下载中：{ total, done, stop, err }
+  async function audioState() {
+    if (!('caches' in window)) return null;
+    await zxClipsReady;
+    const list = audioUrls();
+    if (!list.length) return null;
+    const c = await caches.open(AUDIO_CACHE);
+    const here = new Set((await c.keys()).map(r => new URL(r.url).pathname));
+    const base = new URL('.', location.href).pathname;
+    const miss = list.filter(u => !here.has(base + u));
+    return { total: list.length, done: list.length - miss.length, miss };
+  }
+  const dlMB = (n, total) => Math.round(AUDIO_MB * n / total);
+  function dlRowHTML(st) {
+    if (!st) return '<div class="cell" id="dlrow"><span>离线发音</span><span class="val">这个浏览器不支持</span></div>';
+    const { total, done } = dl || st, pct = total ? Math.round(100 * done / total) : 0;
+    const bar = '<div class="dlbar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
+    if (dl && !dl.stop) return '<div class="cell dl" id="dlrow"><div class="row"><span>正在下载发音</span>' +
+      '<button class="small" data-act="dlstop">停止</button></div>' + bar +
+      '<small role="status">已下载 ' + done + '/' + total + '（约 ' + dlMB(done, total) + ' MB）</small></div>';
+    if (done >= total) return '<div class="cell dl" id="dlrow"><div class="row"><span>发音已存到手机</span>' +
+      '<button class="small danger" data-act="dldel">删除发音</button></div>' +
+      '<small>全部 ' + total + ' 个 · 约 ' + AUDIO_MB + ' MB</small></div>';
+    // 只下了一半也要能删：不然想腾空间得先等它下完
+    return '<div class="cell dl" id="dlrow"><div class="row"><span>下载真人发音</span><span class="row">' +
+      (done ? '<button class="small danger" data-act="dldel">删除发音</button>' : '') +
+      '<button class="small" data-act="dlstart">' + (done ? '继续下载' : '下载') + '</button></span></div>' +
+      (done ? bar : '') +
+      '<small>' + (dl && dl.err ? '网络断了，已存 ' + done + '/' + total + '，点「继续下载」接着下' :
+        done ? '已下载 ' + done + '/' + total + '（约 ' + dlMB(done, total) + ' MB）' :
+        '全部 ' + total + ' 个 · 约 ' + AUDIO_MB + ' MB') + '</small></div>';
+  }
+  async function dlPaint() {
+    const row = document.getElementById('dlrow');
+    if (!row) return; // 已经离开设置页
+    row.outerHTML = dlRowHTML(await audioState());
+  }
+  // 下载中只改进度条和那行字，不重建整行：重建会让「停止」按钮丢焦点，读屏也会把整行重念一遍
+  function dlTick() {
+    const row = document.getElementById('dlrow');
+    if (!row || !dl) return;
+    const bar = row.querySelector('.dlbar i'), txt = row.querySelector('small');
+    if (bar) bar.style.width = Math.round(100 * dl.done / dl.total) + '%';
+    if (txt) txt.textContent = '已下载 ' + dl.done + '/' + dl.total + '（约 ' + dlMB(dl.done, dl.total) + ' MB）';
+  }
+  async function dlStart() {
+    const st = await audioState();
+    if (!st || !st.miss.length) return dlPaint();
+    dl = { total: st.total, done: st.done, stop: false, err: 0 };
+    await dlPaint();
+    const c = await caches.open(AUDIO_CACHE), q = st.miss.slice();
+    let painted = 0;
+    const pull = async () => {
+      while (q.length && !dl.stop) {
+        const u = q.shift();
+        try {
+          const r = await fetch(u);
+          if (!r.ok) throw new Error(r.status);
+          await c.put(u, r);
+        } catch (e) { dl.stop = true; dl.err = 1; q.unshift(u); break; } // 断网就停在这里，已下的留着
+        dl.done++;
+        if (++painted % 10 === 0) dlTick();
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, pull)); // 6 个一起下，再多浏览器也只会排队
+    dl = dl.err ? { total: st.total, done: dl.done, stop: true, err: 1 } : null;
+    dlPaint();
+  }
+
   // ---------- 设置 ----------
   // 设置：iOS 分组列表「发音」「同步」「数据」「关于」，每组一行状态，说明放在组页脚。仍是一个页面：左上角“返回”，不显示统计
   function settings() {
@@ -9604,6 +9697,8 @@ const Art = (() => {
         '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button>' +
         '<div class="cell"><label for="answer-sound" id="sound-label">答对音效</label><button class="sw" id="answer-sound" role="switch" aria-labelledby="sound-label" aria-checked="' + soundOn + '" data-act="answerSound"></button></div></div>' +
       '<p class="gf">选「仅真人录音」时，没有真人录音的词会用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
+      '<h3 class="gh">离线发音</h3><div class="group"><div class="cell" id="dlrow"><span>离线发音</span><span class="val">正在统计…</span></div></div>' +
+      '<p class="gf">发音存在浏览器里，和学习进度分开：删除发音不会动进度。下载中断了，下次点「继续下载」从没下完的地方接着下。</p>' +
       '<h3 class="gh">iPhone 与 iPad 同步</h3>' +
       (sync.token
         ? '<div class="group">' + syncSt() + '<button class="cell" data-act="syncNow">立即同步</button><button class="cell danger" data-act="syncOff">断开</button></div>' +
@@ -9623,6 +9718,7 @@ const Art = (() => {
         '<div class="cell"><span>假名</span><span class="val">五十音 ' + KanaCore.ITEMS.length + ' 个 · ' + KG.length + ' 组</span></div>' +
         '<div class="cell"><span>专项</span><span class="val">' + ZT.length + ' 个专题 · ' + ZT.reduce((n, t) => n + zOf(t.key).length, 0) + ' 张卡</span></div>' +
         '<div class="cell"><span>例句</span><span class="val">' + Core.ownExamples.size + ' 句 · 为本单词表编写</span></div></div></div>', { title: '设置', back: 'back', gear: false });
+    dlPaint();
     view = 'settings';
   }
 
