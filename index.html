@@ -9617,10 +9617,12 @@ const Art = (() => {
         '<button class="cell danger" data-act="reset">重置单词进度</button><button class="cell danger" data-act="kreset">重置假名进度</button><button class="cell danger" data-act="zreset">重置专项进度</button></div>' +
       '<p class="gf">' + (sync.token ? '重置后，另一台设备也会清空。' : '没有同步时，进度只存在这台设备上。') + '</p>' +
       (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : '<p class="gf">建议：在 Safari 点“分享”›“添加到主屏幕”，像 App 一样打开，进度更安全。</p>') +
+      // 「关于」每一行的数字都从数据现算，加课、加专题、加例句都不用再来改这里
       '<h3 class="gh">关于</h3><div class="group">' +
-        '<div class="cell"><span>单词表</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
-        '<div class="cell"><span>假名发音</span><span class="val">' + (zxClips[KanaCore.toKata('あ')] ? '合成人声' : 'Nanami 录音') + '</span></div>' +
-        '<div class="cell"><span>例句</span><span class="val">为本单词表编写</span></div></div></div>', { title: '设置', back: 'back', gear: false });
+        '<div class="cell"><span>单词</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
+        '<div class="cell"><span>假名</span><span class="val">五十音 ' + KanaCore.ITEMS.length + ' 个 · ' + KG.length + ' 组</span></div>' +
+        '<div class="cell"><span>专项</span><span class="val">' + ZT.length + ' 个专题 · ' + ZT.reduce((n, t) => n + zOf(t.key).length, 0) + ' 张卡</span></div>' +
+        '<div class="cell"><span>例句</span><span class="val">' + Core.ownExamples.size + ' 句 · 为本单词表编写</span></div></div></div>', { title: '设置', back: 'back', gear: false });
     view = 'settings';
   }
 

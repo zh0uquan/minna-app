@@ -1231,4 +1231,12 @@ t('word list rows open the word card (chevron shown, 朗读 still plays), card h
   assert.ok(fn.includes('sampleHTML(w)') && fn.includes("back: 'wlist'") && !fn.includes('>返回</button>'), 'word card: tools + example, back via toolbar only');
   assert.ok(ui.includes('点一行看词卡（例句、发音，不计进度）。'), 'list hint says what a row does');
 });
+t('settings 关于: every number is counted from the data, so adding lessons / topics / examples never leaves it stale', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  const about = ui.slice(ui.indexOf("'<h3 class=\"gh\">关于</h3>"), ui.indexOf("{ title: '设置'"));
+  for (const [label, expr] of [['单词', 'words.length'], ['假名', 'KanaCore.ITEMS.length'], ['专项', 'ZT.reduce('], ['例句', 'Core.ownExamples.size']])
+    assert.ok(about.includes(label) && about.includes(expr), '关于 counts ' + label + ' with ' + expr);
+  assert.ok(!/>\s*\d{2,}\s*(词|个|张|句)/.test(about), 'no hard-coded totals in 关于');
+  assert.ok(!/Nanami|合成人声|克隆/.test(ui), 'no stale or internal voice wording in the app');
+});
 console.log('\nselfcheck passed: ' + n + ' checks');
