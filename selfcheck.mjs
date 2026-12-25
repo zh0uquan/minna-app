@@ -704,6 +704,9 @@ t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible g
   assert.equal((ui.match(/buddyFace\(q\.pct, q\.due\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
+  // 专项列表：每一行都要有 5 个点，没学过的也画灰的；亮点不加描边（和单词、假名一致）
+  assert.ok(/const zDots = r => \{\s*const lv = r\.read \? ZxCore\.level\(r\) : 0;/.test(ui), 'every 专项 row draws its dots, studied or not');
+  assert.ok(!/\.zterm \.lv i\.on\{[^}]*box-shadow/.test(style), 'the filled dot has no ring of its own');
   // 点一下只换脸，进度带来的花瓣和头巾要留着
   assert.ok(ui.includes("(buddyPetals || buddyGear ? ['hop', 'wink', 'cheer'] : ['hop', 'wave', 'wink'])"), 'decorated states cycle hop/wink/cheer, the rest hop/wave/wink');
   assert.ok(ui.includes("Art.oni(act, 'hop', buddyGear)"), 'swapping the face keeps the hachimaki');
