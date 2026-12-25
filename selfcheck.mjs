@@ -702,7 +702,11 @@ t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible g
   assert.equal((ui.match(/buddyFace\(q\.pct, q\.due\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
-  assert.ok(ui.includes("el.classList.add(n === 0 ? 'hop' : 'wave')") && ui.includes("Art.oni('wink')"), 'tap cycles hop / wave / wink');
+  // 点一下的脸必须和进度一致：眨眼会换脸，所以只给默认的微笑用；学完了点一下再庆祝一次
+  assert.ok(ui.includes("Art.oni('wink')") && ui.includes("n === 2 && buddyMood === 'smile'"), 'the wink is limited to the neutral face');
+  assert.ok(ui.includes("if (buddyMood === 'cheer')") && /insertAdjacentHTML\('beforebegin', petals\(\)\)/.test(ui), 'tapping at 100% replays the celebration instead of swapping the face');
+  const bf = ui.match(/function buddyFace[\s\S]*?\n  \}/)[0];
+  for (const m of ['cheer', 'sleepy', 'hachimaki', 'smile']) assert.ok(bf.includes("'" + m + "'"), 'buddyFace records the mood ' + m);
   assert.equal((ui.match(/prevOk\(\) \+ prevNg\(\)/g) || []).length, 4, 'every study card can show the encouragement face');
   assert.ok(ui.includes("Art.oni('encourage','nod')") && ui.includes('S.leveled = c.w'), 'wrong answer encourages, mastering a word celebrates');
   // 庆祝只有一种：欢呼 + 跳一下 + 花瓣飘落（和启动画面同一片花瓣），没有别的彩带

@@ -8933,14 +8933,13 @@ const Art = (() => {
     for (const c of Object.values(kana.cards)) for (const d of ['read', 'listen']) if (c[d] && c[d].t > t) t = c[d].t;
     return t ? Core.dayNum(new Date(t)) : 0;
   };
-  let buddyTap = -1; // 点一下圆环时轮换动作
+  let buddyTap = -1, buddyMood = 'smile'; // 点一下圆环时轮换动作；buddyMood = 圆环当前该有的脸
   const AWAY_DAYS = 3; // 这么多天没学，饭团君打瞌睡
   function buddyFace(pct, due) {
-    if (pct >= 100) return partyOni();
     const last = lastStudyDay();
-    if (last && today() - last >= AWAY_DAYS) return Art.oni('sleepy');
-    if (due > REVIEW_WARN) return Art.oni('hachimaki');
-    return Art.oni('smile', 'greet');
+    buddyMood = pct >= 100 ? 'cheer' : last && today() - last >= AWAY_DAYS ? 'sleepy' : due > REVIEW_WARN ? 'hachimaki' : 'smile';
+    if (buddyMood === 'cheer') return partyOni();
+    return Art.oni(buddyMood, buddyMood === 'smile' ? 'greet' : '');
   }
   const boxLabel = st => (st ? st.box + '级 ✓' + st.ok + ' ✗' + st.ng : '未学');
   // 词表里只给学过的词显示一条 5 格级别 = 认读、说写、听音中最低的一级；没学过的不显示；三项明细写在读屏文字里
@@ -9292,18 +9291,26 @@ const Art = (() => {
     say: d => { const w = byId.get(d.id); if (w) say(w); },
     wcard: d => { const w = byId.get(d.id); if (w) wordCard(w); }, wlist: () => browse(browseLesson),
     // 点一下：跳 → 挥手 → 眨眼，轮流一种（纯装饰，不计进度）
+    // 脸始终跟着进度：跳和挥手不换脸，所以哪种状态都能用；眨眼会换脸，只给默认的微笑用。
+    // 学完了（100%）点一下就再庆祝一次：跳 + 花瓣重落，脸一直是欢呼
     buddy: (_, b) => {
       const el = b.querySelector('.oni');
       if (!el) return;
+      const bounce = () => { el.classList.remove('hop', 'wave'); void el.offsetWidth; el.classList.add('hop'); }; // void 读一次宽度 = 重启动画，连点也会再动
+      if (buddyMood === 'cheer') {
+        const old = b.querySelector('.petals');
+        if (old) old.remove();
+        el.insertAdjacentHTML('beforebegin', petals());
+        return bounce();
+      }
       const n = (buddyTap = (buddyTap + 1) % 3);
-      if (n === 2) {
+      if (n === 2 && buddyMood === 'smile') {
         el.outerHTML = Art.oni('wink');
         setTimeout(() => { const cur = b.querySelector('.oni'); if (cur) cur.outerHTML = Art.oni('smile', 'greet'); }, 500);
         return;
       }
-      el.classList.remove('hop', 'wave');
-      void el.offsetWidth; // 重启动画：连点两次也要再动一次
-      el.classList.add(n === 0 ? 'hop' : 'wave');
+      if (n === 1) { el.classList.remove('hop', 'wave'); void el.offsetWidth; el.classList.add('wave'); return; }
+      bounce();
     },
     slow: d => say(byId.get(d.id), .75),
     example: d => say({ speech: Core.exampleOf(byId.get(d.id)).jp }),
