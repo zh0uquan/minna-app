@@ -1258,10 +1258,8 @@ t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice li
   }
   const file = path.join(dir, 'audio/zx/clips.json');
   if (!fs.existsSync(file)) return;
-  // 题面改了、录音还没重做的旧句子：tools/zx-voice/run.sh 重跑后从 clips.json 消失，再从这里删掉
-  const stale = new Set(['しがつさんじゅういちにち', 'ろくがつさんじゅういちにち', 'そのことはよく存じます。']);
   for (const [speech, stem] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
-    assert.ok(listed.has(speech) || stale.has(speech), speech + ' has a clip but nothing plays it: rerun tools/zx-voice/run.sh');
+    assert.ok(listed.has(speech), speech + ' has a clip but nothing plays it: rerun tools/zx-voice/run.sh');
     assert.equal(stem, createHash('sha1').update(speech).digest('hex').slice(0, 10));
     for (const g of ['m', 'w']) assert(fs.statSync(path.join(dir, 'audio/zx', stem + '-' + g + '.mp3')).size > 500, speech);
   }
