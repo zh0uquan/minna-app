@@ -681,7 +681,7 @@ t('correct answers chime once, including listening and retries; wrong answers st
   assert.deepEqual([sounds, saves], [5, 2]);
   assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
 });
-t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible greeting even before kana completion', () => {
+t('mascot: five moods plus the 必勝 hachimaki, decorative SVG and accessible greeting even before kana completion', () => {
   const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const MOODS = ['smile', 'cheer', 'sleepy', 'encourage', 'wink'];
   // 佩饰和表情分开，任何一张脸都能戴头巾
@@ -701,13 +701,18 @@ t('mascot: six moods incl. the 必勝 hachimaki, decorative SVG and accessible g
   assert.ok(ui.includes('aria-label="今日完成 ') && ui.includes('listen-face'));
   const kanaHome = ui.match(/^  function kanaHome\(\) \{[\s\S]*?^  \}/m)[0];
   assert.ok(kanaHome.includes('kDailyPanel(t, u)') && ui.includes('aria-label="今日假名完成 '), 'kana home: same today ring as 单词');
-  assert.equal((ui.match(/buddyFace\(q\.pct, q\.due, \w+Started\(\)\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule, each with its own started count');
-  // 「积压」要按自己学过的量算：固定张数在词学得少的时候永远到不了（主人 2026-12-25 指出）
+  assert.equal((ui.match(/buddyFace\(q\.pct\)/g) || []).length, 2, '单词 and 假名 rings use the same face rule');
+  // 脸只跟今日进度走（主人 2026-12-28 定的）：0% 微笑，1–99% 必勝头巾，100% 欢呼撒花瓣
+  assert.ok(!ui.includes('reviewHeavy(due') && !/buddyGear = [^;]*reviewHeavy/.test(ui), 'the hachimaki no longer depends on the review backlog');
+  assert.ok(/buddyGear = pct > 0 && pct < 100 \? 'hachimaki' : ''/.test(ui), '1–99% wears the hachimaki');
+  assert.ok(/buddyPetals = pct >= 100/.test(ui), '100% celebrates');
+  assert.ok(!ui.includes('kanaStarted'), 'the unused kana started-count is gone');
+  assert.ok(!ui.includes('REVIEW_WARN'), 'the old fixed threshold is gone');
+  // 首页那句「建议先复习」还是按积压算，和脸分开
   const heavy = new Function(ui.match(/const REVIEW_FLOOR = [^;]+;/)[0] + ui.match(/const reviewHeavy = [^;]+;/)[0] + 'return reviewHeavy;')();
   assert.ok(!heavy(100, 2000) && !heavy(20, 10) && heavy(21, 10) && heavy(120, 200) && !heavy(120, 400),
-    'reviewHeavy scales with what the learner has started, with a floor so a handful never nags');
-  assert.equal((ui.match(/reviewHeavy\((due|q\.due)/g) || []).length, 2, 'the hachimaki and the 建议先复习 hint share one rule');
-  assert.ok(!ui.includes('REVIEW_WARN'), 'the old fixed threshold is gone');
+    'the 建议先复习 hint still scales with what the learner has started');
+  assert.equal((ui.match(/reviewHeavy\(q\.due/g) || []).length, 1, 'the backlog rule now drives only the hint');
   assert.ok(ui.includes('和饭团君打招呼') && ui.includes('studyMeter()'));
   // 互动：点一下换动作、答错鼓劲、升到 5 级撒花
   // 专项列表：每一行都要有 5 个点，没学过的也画灰的；亮点不加描边（和单词、假名一致）

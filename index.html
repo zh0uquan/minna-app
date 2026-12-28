@@ -8937,7 +8937,7 @@ const Art = (() => {
   const PETAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 5 7 4 11-1 3-3 5-4 9-1-4-3-6-4-9-1-4 1-8 4-11z"/></svg>';
   const petals = () => '<span class="petals" aria-hidden="true">' + PETAL.repeat(5) + '</span>';
   const partyOni = () => petals() + Art.oni('cheer', 'hop');
-  // 今日圆环里的脸：学完 = 欢呼撒花瓣，久没来 = 困，待复习太多 = 汗，其余 = 微笑
+  // 最后一次作答是哪天（单词和假名一起算），只给「久没来就打瞌睡」用
   const lastStudyDay = () => {
     let t = 0;
     for (const c of Object.values(state.cards)) for (const d of ['jazh', 'zhja', 'hear']) if (c[d] && c[d].t > t) t = c[d].t;
@@ -8947,12 +8947,13 @@ const Art = (() => {
   // 点一下圆环时轮换动作。buddyGear / buddyPetals = 当前进度带的佩饰和花瓣，换脸时要跟着留下
   let buddyTap = -1, buddyGear = '', buddyPetals = false;
   const AWAY_DAYS = 3; // 这么多天没学，饭团君打瞌睡
-  // 戴头巾和首页那句「建议先复习」用同一个判断，画面上不会一个说积压一个不说
-  function buddyFace(pct, due, started) {
+  // 脸只看今日圆环的进度：0% 微笑，1–99% 戴「必勝」头巾（开工了），100% 欢呼撒花瓣。
+  // 「3 天没动就打瞌睡」只会撞上 0%（今天学过就不可能是 0%），所以两条规则不冲突。
+  function buddyFace(pct) {
     const last = lastStudyDay(), away = last && today() - last >= AWAY_DAYS;
     buddyTap = -1;
     buddyPetals = pct >= 100;
-    buddyGear = !buddyPetals && !away && reviewHeavy(due, started) ? 'hachimaki' : '';
+    buddyGear = pct > 0 && pct < 100 ? 'hachimaki' : '';
     if (buddyPetals) return partyOni();
     if (away) return Art.oni('sleepy');
     return Art.oni('smile', 'greet', buddyGear);
@@ -9015,14 +9016,14 @@ const Art = (() => {
   };
   // 待复习多少算「积压」：按自己学过的量算，不用固定张数——词学得少的时候，固定 100 张永远到不了。
   // 超过学过的一半就算积压；但 20 张以下不提醒，免得为几张卡唠叨。单词和假名各算各的。
+  // 只用来出下面那句「建议先复习」；饭团君的脸不看它，只看圆环进度（见 buddyFace）。
   const REVIEW_FLOOR = 20;
   const reviewHeavy = (due, started) => due > Math.max(REVIEW_FLOOR, started / 2);
   const wordsStarted = () => Object.keys(state.cards).length; // 学过一个词就有一条记录
-  const kanaStarted = () => Object.keys(kana.cards).length;
   function dailyPanel(t, u) {
     const q = Core.todayQueue(words, state, t, u);
     return '<button class="buddy" style="--pct:'+q.pct+'%" data-act="buddy" aria-label="今日完成 '+q.pct+'%，和饭团君打招呼">'+
-      buddyFace(q.pct, q.due, wordsStarted())+'<b>'+q.pct+'%</b></button>'+
+      buddyFace(q.pct)+'<b>'+q.pct+'%</b></button>'+
       '<div class="daily"><div><b>'+q.done+'/'+q.total+'</b>今日</div><div><b>'+q.used+'/'+Core.NEW_PER_DAY+'</b>新词</div><div><b>'+q.due+'</b>待复习</div></div>'+
       (reviewHeavy(q.due, wordsStarted()) ? '<p class="muted" role="status">待复习有 '+q.due+' 个，建议先复习，再学新词。</p>' : '');
   }
@@ -9871,7 +9872,7 @@ const Art = (() => {
   function kDailyPanel(t, u) {
     const q = kToday(t, u);
     return '<button class="buddy" style="--pct:' + q.pct + '%" data-act="buddy" aria-label="今日假名完成 ' + q.pct + '%，和饭团君打招呼">' +
-      buddyFace(q.pct, q.due, kanaStarted()) + '<b>' + q.pct + '%</b></button>' +
+      buddyFace(q.pct) + '<b>' + q.pct + '%</b></button>' +
       '<div class="daily"><div><b>' + q.done + '/' + q.total + '</b>今日</div><div><b>' + q.used + '/' + GPD + '</b>新组</div><div><b>' + q.due + '</b>待复习</div></div>';
   }
   function kanaHome() {
