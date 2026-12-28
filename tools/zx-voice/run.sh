@@ -32,6 +32,8 @@ if ! command -v uv >/dev/null; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 cd "$repo"
+branch="$(git branch --show-current)"
+[[ "$branch" == app ]] || die "要在 app 分支上运行（现在是 ${branch:-detached HEAD}）：git switch app"
 [[ -z "$(git status --porcelain -- . ':!audio/zx' ':!tools/zx-voice/run.sh')" ]] || die "minna-app 里有没提交的改动，先处理：git status"
 git pull --ff-only origin app
 
@@ -71,6 +73,8 @@ if git diff --cached --quiet; then
   echo "录音没有变化，不用推送"
 else
   git commit -q -m "专项录音：$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' audio/zx/clips.json) 句（Irodori-TTS，男声 + 女声）"
+  # 生成要跑很久，期间 app 可能有别的推送：先接到最新的 app 上再推
+  git pull --rebase origin app || die "接不上最新的 app（多半是 audio/zx/clips.json 冲突）：解决后 git rebase --continue，或 git rebase --abort 再跑一次 run.sh"
   git push origin HEAD:app
   echo "已推送。约 1 分钟后网站更新：https://zh0uquan.github.io/minna-app/"
 fi

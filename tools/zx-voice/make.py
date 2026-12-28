@@ -7,6 +7,7 @@ Files that already exist are kept, so a rerun only makes the new lines.
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -89,6 +90,8 @@ def main() -> None:
     if a.limit:
         texts = texts[: a.limit]
     OUT.mkdir(parents=True, exist_ok=True)
+    for f in OUT.glob("*.part"):  # left by an interrupted run
+        f.unlink()
     todo = [(t, v) for t in texts for v in ("m", "w") if not (OUT / f"{stem(t)}-{v}.mp3").exists()]
     print(f"{len(texts)} lines, {len(todo)} clips to make", flush=True)
 
@@ -120,8 +123,12 @@ def main() -> None:
                             if not plausible(t, seconds_of(trimmed)):
                                 retry.append(t)
                                 continue
+                            # encode beside the target, then rename: an interrupted run never leaves a partial mp3 that reruns would skip
+                            final = OUT / f"{stem(t)}-{voice}.mp3"
+                            part = final.with_suffix(".mp3.part")
                             ffmpeg("-i", str(trimmed), "-af", "loudnorm=I=-18:TP=-1.5", "-ac", "1", "-ar", "44100",
-                                   "-b:a", "64k", str(OUT / f"{stem(t)}-{voice}.mp3"))
+                                   "-b:a", "64k", "-f", "mp3", str(part))
+                            os.replace(part, final)
                             done += 1
                         print(f"  {voice} try {attempt + 1}: {done}/{len(todo)} done", flush=True)
                     pending = retry
