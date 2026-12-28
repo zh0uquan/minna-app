@@ -722,8 +722,18 @@ t('mascot: five moods plus the 必勝 hachimaki, decorative SVG and accessible g
   assert.ok(ui.includes("(buddyPetals || buddyGear ? ['hop', 'wink', 'cheer'] : ['hop', 'wave', 'wink'])"), 'decorated states cycle hop/wink/cheer, the rest hop/wave/wink');
   assert.ok(ui.includes("Art.oni(act, 'hop', buddyGear)"), 'swapping the face keeps the hachimaki');
   assert.ok(/if \(buddyPetals\) \{[\s\S]*?insertAdjacentHTML\('beforebegin', petals\(\)\)/.test(ui), 'every tap at 100% lets the petals fall again');
+  // 把 buddyFace 整个抠出来真跑一遍，而不是比源码文本：只比文本的话，
+  // 「微笑不带头巾」「睡觉排到 100% 前面」这类回归照样能过（审查时用变异测试验过）
   const bf = ui.match(/function buddyFace[\s\S]*?\n  \}/)[0];
-  assert.ok(bf.includes('buddyTap = -1') && bf.includes('buddyPetals =') && bf.includes('buddyGear ='), 'a re-render resets the tap cycle and re-reads the decoration');
+  const faceRule = away => new Function('Art', 'partyOni', 'lastStudyDay', 'today', 'AWAY_DAYS',
+    'let buddyTap, buddyGear, buddyPetals;' + bf + 'return p => [buddyFace(p), buddyGear, buddyPetals, buddyTap];')(
+    { oni: (m, c, g) => m + '/' + (g || '') }, () => 'party', () => (away ? 1 : 10), () => 10, 3);
+  const fresh = faceRule(false), gone = faceRule(true);
+  assert.deepEqual(fresh(0), ['smile/', '', false, -1], '0%：光微笑，没有头巾');
+  for (const p of [1, 50, 68, 99]) assert.deepEqual(fresh(p), ['smile/hachimaki', 'hachimaki', false, -1], p + '%：微笑戴头巾');
+  assert.deepEqual(fresh(100), ['party', '', true, -1], '100%：欢呼撒花瓣，摘掉头巾');
+  assert.deepEqual(gone(0), ['sleepy/', '', false, -1], '0% 且 3 天没动：睡觉');
+  assert.deepEqual(gone(100), ['party', '', true, -1], '100% 压过「久没来」');
   assert.equal((ui.match(/prevOk\(\) \+ prevNg\(\)/g) || []).length, 4, 'every study card can show the encouragement face');
   assert.ok(ui.includes("Art.oni('encourage','nod')") && ui.includes('S.leveled = c.w'), 'wrong answer encourages, mastering a word celebrates');
   // 庆祝只有一种：欢呼 + 跳一下 + 花瓣飘落（和启动画面同一片花瓣），没有别的彩带
