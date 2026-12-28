@@ -8706,7 +8706,7 @@ const Art = (() => {
   "17|2、3〜|に、さん〜": "4993b1b293"
 }; // end clips
   const syntheticWords = new Set(["1|エンジニア|エンジニア","2|テレホンカード|テレホンカード","2|テープ|テープ","2|テープレコーダー|テープレコーダー","2|ほんの気持ちです|ほんのきもちです","2|こちらこそよろしく|こちらこそよろしく","4|〜分|〜ふん／〜ぷん","4|夜|よる","4|お問い合わせの番号|おといあわせのばんごう","6|じゃ、また|じゃ、また","7|ファクス|ファクス","7|ワープロ|ワープロ","7|おじゃまします|おじゃまします","8|暑い|あつい","8|寮|りょう","8|勉強|べんきょう","8|琵琶湖|びわこ","9|家内|かない","9|残念です|ざんねんです","10|フィルム|フィルム","10|ビル|ビル","10|県|けん","10|〜や〜など|〜や〜など","10|〜段目|〜だんめ","10|チリソース|チリソース","11|〜匹|〜ひき","11|〜頭|〜とう","11|〜羽|〜わ","11|〜番|〜ばん","11|〜足|〜そく","11|〜度|〜ど","11|〜キロメートル|〜キロメートル","11|〜キログラム|〜キログラム","11|〜リットル|〜リットル","11|エアメール|エアメール","11|二十歳|はたち","12|祇園祭|ぎおんまつり","13|登録|とうろく","13|おなかがすきました|おなかがすきました","13|のどがかわきました|のどがかわきました","15|服|ふく","15|床屋|とこや","15|プレイガイド|プレイガイド","15|ご家族|ごかぞく","16|見物します|けんぶつします","16|まだまだです|まだまだです","18|牧場|ぼくじょう","19|練習します|れんしゅうします","19|パチンコ|パチンコ","19|乾杯|かんぱい","20|ううん|ううん","20|サラリーマン|サラリーマン","20|単語|たんご","20|国へ帰るの|くにへかえるの","20|どうするの|どうするの","20|どうしようかな|どうしようかな","21|お話|おはなし","21|しかたがありません|しかたがありません","21|しばらくですね|しばらくですね","21|見なくちゃ|みなくちゃ","22|よろしかったら|よろしかったら","23|引っ越しします|ひっこしします","23|電気屋|でんきや","23|つまみ|つまみ","23|何度も|なんども","24|ワゴン車|ワゴンしゃ","25|大使館|たいしかん","25|グループ|グループ","25|いくら〜ても|いくら〜ても","25|一杯飲みましょう|いっぱいのみましょう","25|最後|さいご","17|2、3〜|に、さん〜"]);
-  const modes = { alt:'男女交替', m:'男声', w:'女声', original:'仅真人录音', off:'系统朗读' };
+  const modes = { alt:'男女交替', m:'男声', w:'女声' };
   let mode = 'alt', recording = null, ticket = 0;
   // 专项的句子（读音 → 文件名），由 tools/zx-voice 生成；没有这个文件时照旧用系统朗读
   let zxClips = {};
@@ -8716,6 +8716,7 @@ const Art = (() => {
   try {
     const pref = localStorage.getItem('minna-recordings');
     if (Object.prototype.hasOwnProperty.call(modes, pref)) mode = pref;
+    else if (pref) { mode = 'alt'; localStorage.setItem('minna-recordings', 'alt'); } // 旧选项已删除，回到男女交替
   } catch (_) {}
   // 答对音效只在这台设备上设置。用独立的短音，不占用朗读和慢放的音频元素。
   const SOUND_KEY = 'minna-answer-sound';
@@ -8756,10 +8757,10 @@ const Art = (() => {
     if (KanaCore.BY_ID.get(w.id) === w) return sayKana(w);
     if (clip) clip.pause();
     const stem = wordClips[w.id], made = (!stem || syntheticWords.has(w.id)) && zxClips[w.speech], key = w.id || w.speech;
-    if (!(stem || made) || mode === 'off' || window.lessonOne || (mode === 'original' && (made || syntheticWords.has(w.id)))) return speak(w, rate, done);
+    if (!(stem || made) || window.lessonOne) return speak(w, rate, done);
     const question = S?.mode === 'listen' && S.queue[S.i];
     const voice = question && mode === 'alt' ? question.voice :
-      mode === 'alt' || mode === 'original' ? (lastVoice.get(key) === 'm' ? 'w' : 'm') : mode;
+      mode === 'alt' ? (lastVoice.get(key) === 'm' ? 'w' : 'm') : mode;
     const current = ticket;
     let settled = false;
     const fallback = () => {
@@ -8789,7 +8790,7 @@ const Art = (() => {
         clip.addEventListener('error', () => clipFail(clipFor));
         clip.addEventListener('playing', () => { clipFor = null; });
       }
-      const made = mode !== 'original' && mode !== 'off' && zxClips[KanaCore.toKata(it.speech)];
+      const made = zxClips[KanaCore.toKata(it.speech)];
       const src = made ? 'audio/zx/' + made + '-' + (mode === 'm' || mode === 'w' ? mode : Math.random() < .5 ? 'm' : 'w') + '.mp3' : KanaCore.audioPath(it);
       clipFor = it;
       if (clip.getAttribute('src') !== src || clip.error) clip.src = src;
@@ -9490,7 +9491,7 @@ const Art = (() => {
       zDisplayLabel();
     }
     if (e.target.id === 'recording-mode') {
-      mode = e.target.value;
+      mode = Object.prototype.hasOwnProperty.call(modes, e.target.value) ? e.target.value : 'alt';
       stopRecording();
       try { localStorage.setItem('minna-recordings', mode); } catch (_) {}
       return;
@@ -9731,7 +9732,7 @@ const Art = (() => {
         '<div class="cell"><span>缺录音时朗读</span><span class="val" data-voice>' + esc(voiceText()) + '</span></div>' + voiceSelect() +
         '<button class="cell" data-act="testVoice">' + icon('say') + '试听</button>' +
         '<div class="cell"><label for="answer-sound" id="sound-label">答对音效</label><button class="sw" id="answer-sound" role="switch" aria-labelledby="sound-label" aria-checked="' + soundOn + '" data-act="answerSound"></button></div></div>' +
-      '<p class="gf">选「仅真人录音」时，没有真人录音的词会用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
+      '<p class="gf">没有录音或加载失败时，会用系统朗读。没有声音？请关掉静音，调大音量。</p>' +
       '<h3 class="gh">离线发音</h3><div class="group"><div class="cell" id="dlrow"><span>离线发音</span><span class="val">正在统计…</span></div></div>' +
       '<p class="gf">发音存在浏览器里，和学习进度分开：删除发音不会动进度。下载中断了，下次点「继续下载」从没下完的地方接着下。</p>' +
       '<h3 class="gh">iPhone 与 iPad 同步</h3>' +

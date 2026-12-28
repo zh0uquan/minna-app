@@ -1372,4 +1372,10 @@ t('settings 关于: every number is counted from the data, so adding lessons / t
   assert.ok(!/>\s*\d{2,}\s*(词|个|张|句)/.test(about), 'no hard-coded totals in 关于');
   assert.ok(!/Nanami|合成人声|克隆/.test(ui), 'no stale or internal voice wording in the app');
 });
+t('settings recording mode offers only 男女交替 / 男声 / 女声', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes("const modes = { alt:'男女交替', m:'男声', w:'女声' };"));
+  assert.ok(!ui.includes('仅真人录音'));
+  assert.ok(ui.includes("Object.entries(modes).map"));
+});
 console.log('\nselfcheck passed: ' + n + ' checks');
