@@ -131,7 +131,7 @@ body.in-session .tabbar{display:none}
 .title{font-weight:600;font-size:1.0625rem;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stats{font-size:.9375rem;color:var(--bar-label-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats b{color:var(--label);font-weight:600}
-body.sub .stats{display:none} /* 子页面（词表、设置…）只留返回和标题 */
+body.sub .stats:not(:has(.ztools)){display:none} /* 子页面（词表、设置…）只留返回和标题；专项详情的连播/显示工具栏要留着 */
 /* 工具栏左侧：返回 + 页面标题（词表页的标题是课次弹出菜单） */
 .tl{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto}
 .back{min-height:44px;min-width:44px;padding:0 8px 0 0;margin-left:-6px;background:none;color:var(--tint-text);font-weight:400;gap:0}
@@ -241,6 +241,7 @@ footer{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
 .list .it{display:flex;gap:8px;align-items:center;border-bottom:.5px solid var(--separator);padding:5px 0;cursor:pointer}
 .list .it:active{background:var(--fill-2)}
 .list .w{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+.list button.w{justify-content:flex-start;min-height:44px;padding:0;gap:0 12px;background:none;border-radius:0;color:inherit;font-weight:inherit;text-align:left;transform:none} /* 整行可用键盘打开词卡，外观不变 */
 .list .jpw{font-size:1.375rem;line-height:2}
 .list .m{font-size:.9375rem;line-height:1.35;margin-top:-10px} /* 换行时贴近上一行：上一行行高 2 的下半截是空白 */
 .wcard .big{margin:36px 0 18px}.wcard .ans{margin:16px 0 10px;padding-top:30px}.wcard .tools{margin:12px 0 8px}
@@ -447,7 +448,7 @@ svg.ck polyline{stroke-dasharray:24;animation:draw .4s ease-out}
 @keyframes fadeout{to{opacity:0}}
 .kc .sakura{position:absolute;top:3px;left:3px;width:16px;height:16px;fill:var(--tint);opacity:0;animation:bloom 1.4s cubic-bezier(.32,.72,0,1) .2s 1}
 @keyframes bloom{0%{opacity:0;transform:scale(.2) rotate(-40deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura{display:none}}
+@media (prefers-reduced-motion:reduce){.prev-ok,.kc .sakura,.petals{display:none}} /* 不动的花瓣只是五个停在半空的点 */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- 专项：题面画成数字所在的实物（钟面、电子钟、日历页、价签、人数），线条语言同各课图标；其余沿用现有组件 ---------- */
@@ -3196,12 +3197,15 @@ const Core = (() => {
     if (!/^(ghp|gho|ghu|github_pat)_[A-Za-z0-9_]{20,250}$/.test(v)) return '这看起来不是 GitHub 令牌（classic 令牌以 ghp_ 开头）。请重新复制粘贴。';
     return '';
   }
+  // 统一全半角、去掉空格和标点；不动平片假名
+  const normWidth = s => String(s).normalize('NFKC').replace(/[\s〜~、。,，.．・?？!！「」]/g, '');
+  // 再把片假名折成平假名：うちゅうすてーしょん、けしごむ 也算对（读音里平片混写，用户不一定照着打）
   function normKana(s) {
-    return String(s).normalize('NFKC').replace(/[\s〜~、。,，.．・?？!！「」]/g, '');
+    return normWidth(s).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
   }
   function checkSpelling(input, word) {
     const v = normKana(input);
-    return v.length > 0 && word.alts.includes(v);
+    return v.length > 0 && word.alts.some(a => normKana(a) === v);
   }
 
   function dayNum(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
@@ -3286,14 +3290,14 @@ const Core = (() => {
       const c = cards[w.id];
       if (!c || !c.jazh) continue; // 还没学的词（只在按课听力里听过）不进复习
       for (const dir of SKILLS) if (isDue(c[dir], today)) out.push({ w, dir });
-      if (c.jazh && !c.hear) out.push({ w, dir: 'hear' }); // 旧记录没有听音：学过的词直接开放听音
+      if (c.zhja && !c.hear) out.push({ w, dir: 'hear' }); // 旧记录有说写没有听音：直接开放听音
     }
     return out;
   }
-  // 今天答过的技能数（每个词每项算一次）
+  // 今天答过的技能数（每个词每项算一次）；还没学的词在按课听力里练过不算
   function answeredToday(words, cards, day) {
     let n = 0;
-    for (const w of words) { const c = cards[w.id]; if (c) for (const d of SKILLS) if (c[d] && c[d].t > 0 && dayNum(new Date(c[d].t)) === day) n++; }
+    for (const w of words) { const c = cards[w.id]; if (c && c.jazh) for (const d of SKILLS) if (c[d] && c[d].t > 0 && dayNum(new Date(c[d].t)) === day) n++; }
     return n;
   }
   // 今日队列：已答 + 待复习 + 今天目标里还没学的新词
@@ -3448,7 +3452,7 @@ const Core = (() => {
     if (!reading && baseKana) reading = base;
     if (!reading) errors.reading = base ? '写法含汉字时，请填写假名读音' : '请填写假名读音';
     else if (!KANA_ONLY.test(reading)) errors.reading = '读音只能用平假名或片假名';
-    else if (baseKana && normKana(reading) !== normKana(base)) errors.reading = '写法已经全是假名，读音应与写法相同（可留空）';
+    else if (baseKana && normWidth(reading) !== normWidth(base)) errors.reading = '写法已经全是假名，读音应与写法相同（可留空）';
     if (!meaning) errors.meaning = '请填写中文意思';
     else if (meaning.length > 60) errors.meaning = '意思太长（最多 60 个字）';
     if (!(Number.isInteger(lesson) && lesson >= 1 && lesson <= 50)) errors.lesson = '请选择第 1~50 课';
@@ -5257,7 +5261,7 @@ const Core = (() => {
 50|参ります|まいります	すぐに参ります。	我马上过去。
 50|叶います|かないます	願いが叶いますように。	愿愿望能够实现。
 50|夢が叶います|ゆめがかないます	がんばれば、きっと夢が叶います。	只要努力，梦想一定会成真。
-50|存じます|ぞんじます	そのことはよく存じます。	那件事我很清楚。
+50|存じます|ぞんじます	そのことはよく存じております。	那件事我很清楚。
 50|心から|こころから	心からお礼を申し上げます。	衷心地向您道谢。
 50|応援します|おうえんします	みんなで応援します。	大家一起为你加油。
 50|感謝します|かんしゃします	みなさまのご協力に感謝します。	感谢大家的协助。
@@ -6071,7 +6075,13 @@ const ZxCore = (() => {
   rule('date', 'gatsux', 5, '其余 〜月', r => monthQ(pickOf(r, [1, 2, 3, 5, 6, 8, 10, 11, 12]), ['其余：数字 ＋ ', ['がつ']]));
   const DAY_RULE = d => (d <= 10 ? ['1–10 号用和语读法：', [N.hi(d)]] : d === 20 ? [['20日'], ' 读 ', ['はつか']] : [[d + '日'], ' 读 ', [N.hi(d)], '，同 4日 ', ['よっか']]);
   for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24]) word('date', 5, d + '日', { gen: r => dateQ(R(r, 1, 12), d, DAY_RULE(d)), hear: 'type' });
-  rule('date', 'hix', 5, '其余 〜日', r => dateQ(R(r, 1, 12), pickOf(r, [11, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31]), ['其余：数字 ＋ ', ['にち'], '（17日 じゅうしちにち、19日 じゅうくにち）']));
+  rule('date', 'hix', 5, '其余 〜日', r => {
+    const ds = [11, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31];
+    const mo = R(r, 1, 12), last = new Date(2001, mo, 0).getDate(); // 这个月最后一天（2 月按平年 28 天）
+    let d = pickOf(r, ds);
+    if (d > last) d = pickOf(r, ds.filter(x => x <= last)); // 没有 4月31日：只重抽不存在的日子，原来合法的题和录音不变
+    return dateQ(mo, d, ['其余：数字 ＋ ', ['にち'], '（17日 じゅうしちにち、19日 じゅうくにち）']);
+  });
   const yearQ = (y, rl) => { const { segs, alts } = cSegs(y, 'nen'); return q({ art: { t: 'cal', top: '年份', big: String(y), wide: 1 }, aria: '年份：' + y + '年', ask: '读出年份', segs, alts, rule: rl, ans: { type: 'num', v: y, suf: '年' }, label: y + '年' }); };
   rule('date', 'year', 5, '西历年份', r => { let y; do y = R(r, 1990, 2030); while (y % 10 === 4); return yearQ(y, ['西历年份：数字 ＋ ', ['ねん']]); });
   rule('date', 'year4', 5, '末位 4 年', r => yearQ(pickOf(r, [1994, 2004, 2014, 2024]), ['末位 4 读 ', ['よねん'], '，不读 よんねん']));
@@ -6234,7 +6244,8 @@ const ZxCore = (() => {
   }
   // 查表和分组练习用同一份固定例子。已有的词或读法沿用原 id。
   // 补充例子单独记进度，避免学会一个例子就点亮整组。混合复习按 id 去重。
-  function reference(base) {
+  // saved = 用户的专项进度：被固定表盖住、退出目录的老卡，只要用户学过（saved.cards 里有记录）就作为 legacy 卡留着，进度看得见、还能复习。
+  function reference(base, saved) {
     const groups = Object.fromEntries(TOPICS.map(t => [t.key, []]));
     const original = new Map(base.map(it => [it.word ? it.word.base : it.key, it]));
     const seq = n => Array.from({ length: n }, (_, i) => i + 1);
@@ -6396,8 +6407,9 @@ const ZxCore = (() => {
     }
     foods('fruit', '水果', 'りんご みかん バナナ いちご ぶどう 桃 梨 スイカ レモン キウイ パイナップル');
     foods('veg', '蔬菜', '野菜 にんじん 玉ねぎ キャベツ トマト じゃがいも きゅうり なす ピーマン 大根 レタス ねぎ きのこ かぼちゃ');
-    foods('meat', '肉', '肉 豚肉 牛肉 鶏肉 魚 えび ハム ソーセージ ベーコン 卵');
-    foods('staple', '主食', 'ごはん パン 牛乳');
+    foods('meat', '肉鱼蛋', '肉 豚肉 牛肉 鶏肉 魚 えび ハム ソーセージ ベーコン 卵');
+    foods('staple', '主食', 'ごはん パン');
+    foods('drink', '饮料', '牛乳');
 
     // 分钟可从时刻和时间长短两处进入。两处都显示进度，总数和混合复习只算一次。
     //
@@ -6442,7 +6454,10 @@ const ZxCore = (() => {
         claimed.set(sig, it.id); // 同一张卡里也不重复放同一个题面
         allowed.push(q);
       }
-      if (!allowed.length) continue; // 整副牌都被固定表盖住：退出目录和混合复习
+      if (!allowed.length) { // 整副牌都被固定表盖住：退出目录和混合复习；学过的人留着原卡
+        if (saved && saved.cards && saved.cards[it.id]) extraCards.push({ ...it, legacy: true });
+        continue;
+      }
       const clone = { ...it };
       clone.gen = rnd => allowed[Math.floor(rnd() * allowed.length)];
       extraCards.push(clone);
@@ -6571,7 +6586,7 @@ const Art = (() => {
   // 专项（minna-zx-v1）：只存规则卡；和单词表共用的词记在 minna-srs-v1 的那条单词记录里
   let zx = load(ZxCore.KEY, Core.sanitizeZx, Core.blankZx);
   const saveZx = () => store(ZxCore.KEY, zx);
-  const { groups: zxGroups, items: zxItems, byTopic: zxTopics } = ZxCore.reference(ZxCore.build(vocabWords));
+  const { groups: zxGroups, items: zxItems, byTopic: zxTopics } = ZxCore.reference(ZxCore.build(vocabWords), zx);
   let words = [], byId = new Map();
   function rebuildWords() {
     words = Core.withCustom(vocabWords, custom);
@@ -9018,7 +9033,7 @@ const Art = (() => {
   };
   // 词表行：写法 + 意思，右侧纯图标朗读按钮（44×44，有读屏名称）；点整行也发音
   const sayIcon = (id, reading) => '<button class="say ic" data-act="say" data-id="' + esc(id) + '" aria-label="朗读 ' + esc(reading) + '">' + icon('say') + '</button>';
-  const listRow = (w, extra, tail) => '<div class="it" data-act="wcard" data-id="' + esc(w.id) + '"><div class="w">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></div>' +
+  const listRow = (w, extra, tail) => '<div class="it" data-act="wcard" data-id="' + esc(w.id) + '"><button class="w" data-act="wcard" data-id="' + esc(w.id) + '">' + wordHTML(w) + '<span class="m">' + esc(w.meaning) + (extra || '') + '</span></button>' +
     (tail || '') + sayIcon(w.id, w.reading) + '<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true">' + ICON.chevR + '</svg></div>';
   function hint(w) { return w.notes.length ? '<div class="hint">提示：' + w.notes.map(n => '（' + esc(n) + '）').join('') + '</div>' : ''; }
 
@@ -9054,6 +9069,9 @@ const Art = (() => {
     if (bar.back) bk.dataset.act = bar.back; else delete bk.dataset.act;
     for (const b of document.querySelectorAll('#tabs button')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     refreshTop(); window.scrollTo(0, 0);
+    // 学习中整页重画会把焦点丢到 body：放回结果或主按钮，键盘和读屏接着用
+    const f = S && (app.querySelector('.res') || app.querySelector('button.pri'));
+    if (f) { if (!f.matches('button')) f.tabIndex = -1; f.focus({ preventScroll: true }); }
   }
 
   // ---------- 首页 ----------
@@ -9197,7 +9215,7 @@ const Art = (() => {
         '<input type="text" id="sp" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
         '<div class="btns two"><button type="button" data-act="giveUp">不会</button><button class="pri" type="submit">提交</button></div></form>';
     } else {
-      body = '<div class="res ' + (r.ok ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '</div>' + (r.ok ? '' : '<div class="hint">你的答案：' + esc(r.val || '（空）') + '</div>') +
+      body = '<div role="status" class="res ' + (r.ok ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '</div>' + (r.ok ? '' : '<div class="hint">你的答案：' + esc(r.val || '（空）') + '</div>') +
         '<div class="ans">' + wordHTML(w) + '</div><div class="center tools">' + sayBtn(w) + copyBtn(w) + '</div>' + copyHTML(w) +
         '<div class="btns"><button class="pri go" data-act="next">下一个</button></div>' + kbd('<kbd>回车</kbd> 下一个 · <kbd>R</kbd> 朗读');
     }
@@ -9212,8 +9230,8 @@ const Art = (() => {
     if (S.mode === 'listen') {
       if (ok) S.ok++;
       else { S.ng++; if (!c.retry) S.missed.push({ ...c, opts: shuffle(c.opts), retry: true }); }
-      Core.applyAnswer(state, c.w, 'hear', ok, today(), Date.now(), true);
-      save();
+      // 复听不计进度；同一天再听同一个词也只记第一次，不会一天把听音刷到 5 级
+      if (!c.retry && !Core.heardToday(state.cards, c.w.id, today())) { Core.applyAnswer(state, c.w, 'hear', ok, today(), Date.now(), true); save(); }
       return;
     }
     if (S.phase === 'main') {
@@ -9302,7 +9320,7 @@ const Art = (() => {
     const c = state.cards[w.id] || {};
     show('<div class="card wcard"><div class="row"><div class="meta"><span class="tag">第' + w.lesson + '课</span>' + lvDots(c) + '</div></div>' +
       '<div class="stage"><div class="big">' + wordHTML(w) + '</div><div class="ans zh">' + esc(w.meaning) + '</div>' +
-      '<div class="center tools">' + sayBtn(w) + '<button class="slow" data-act="slow" data-id="' + esc(w.id) + '" aria-label="慢速朗读">0.75×</button>' + copyBtn(w) + '</div>' + sampleHTML(w) + '</div></div>',
+      '<div class="center tools">' + sayBtn(w) + '<button class="slow" data-act="slow" data-id="' + esc(w.id) + '" aria-label="慢速朗读">0.75×</button>' + copyBtn(w) + '</div>' + sampleHTML(w) + copyHTML(w) + '</div></div>',
       { titleHTML: Art.chip(w.lesson, false) + '第 ' + w.lesson + ' 课', back: 'wlist' });
   }
   function browse(L) {
@@ -9351,7 +9369,11 @@ const Art = (() => {
       // 升到 5 级：庆祝一下再继续（1.4 秒，点一下可跳过）
       show('<div class="session"><div class="card">' + cardMeta() + '<div class="stage center"><div class="celebrate">' + partyOni() + '</div>' +
         '<div class="big">「' + esc(lw.base) + '」升到 5 级了</div><div class="hint">认读、说写、听音都学满，这个词算掌握了。</div></div></div></div>');
-      const skip = () => { clearTimeout(timer); app.removeEventListener('click', skip); go(); };
+      // 庆祝时按键不再评分、不跳卡；点击和定时器只会让 go() 跑一次
+      const s0 = S;
+      S.party = true;
+      let fired = false;
+      const skip = () => { if (fired) return; fired = true; clearTimeout(timer); app.removeEventListener('click', skip); if (S !== s0) return; S.party = false; go(); };
       const timer = setTimeout(skip, 1400);
       app.addEventListener('click', skip, { once: true });
     },
@@ -9360,7 +9382,7 @@ const Art = (() => {
     toggleSelf: () => { state.prefs.spellSelf = !state.prefs.spellSelf; save(); S.revealed = false; render(); },
     quit: () => { if (S.mode !== 'listen' && S.phase === 'main' && S.wrong.length) { S.i = S.queue.length; return endPhase(); } summary(); },
     say: d => { const w = byId.get(d.id); if (w) say(w); },
-    wcard: d => { const w = byId.get(d.id); if (w) wordCard(w); }, wlist: () => browse(browseLesson),
+    wcard: d => { const w = byId.get(d.id); if (!w) return; if (sheet.open) sheet.close(); tab = 'vocab'; wordCard(w); }, wlist: () => browse(browseLesson), // 从假名/专项打开词卡也回到单词标签
     // 点一下圆环（纯装饰，不计进度）。进度带来的花瓣和头巾一直留着，只有脸在换：
     //   学完了（100%）/ 戴头巾（1–99%）：跳 → 眨眼 → 欢呼
     //   其余（含睡着）：跳 → 挥手 → 眨眼
@@ -9452,7 +9474,7 @@ const Art = (() => {
     zhome: () => zxTiles(), ztiles: () => zxTiles(),
     dlstart: () => dlStart(),
     dlstop: () => { if (dl) dl.stop = true; },
-    dldel: async () => { if ('caches' in window) await caches.delete(AUDIO_CACHE); dl = null; dlPaint(); },
+    dldel: async () => { if (dl) dl.stop = true; if ('caches' in window) await caches.delete(AUDIO_CACHE); dl = null; dlPaint(); },
     zoptions: () => zOptions(),
     ztopic: d => zChoose(d.topic, d.group),
     ztable: d => zChoose(d.topic, null, d.from === 'tile' ? null : 'znav'),
@@ -9569,7 +9591,7 @@ const Art = (() => {
     buttons[j].focus(); buttons[j].click();
   });
   document.addEventListener('keydown', e => {
-    if (!S || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    if (!S || S.party || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const tag = e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -9699,7 +9721,8 @@ const Art = (() => {
       (done ? '<button class="small danger" data-act="dldel">删除发音</button>' : '') +
       '<button class="small" data-act="dlstart">' + (done ? '继续下载' : '下载') + '</button></span></div>' +
       (done ? bar : '') +
-      '<small>' + (dl && dl.err ? '网络断了，已存 ' + done + '/' + total + '，点「继续下载」接着下' :
+      '<small>' + (dl && dl.err === 'full' ? '手机存储空间不够了，已存 ' + done + '/' + total + '。腾出空间后点「继续下载」' :
+        dl && dl.err ? '网络断了，已存 ' + done + '/' + total + '，点「继续下载」接着下' :
         done ? '已下载 ' + done + '/' + total + '（约 ' + dlMB(done, total) + ' MB）' :
         '全部 ' + total + ' 个 · 约 ' + AUDIO_MB + ' MB') + '</small></div>';
   }
@@ -9716,28 +9739,38 @@ const Art = (() => {
     if (bar) bar.style.width = Math.round(100 * dl.done / dl.total) + '%';
     if (txt) txt.textContent = '已下载 ' + dl.done + '/' + dl.total + '（约 ' + dlMB(dl.done, dl.total) + ' MB）';
   }
+  let dlBusy = false;
   async function dlStart() {
-    const st = await audioState();
-    if (!st || !st.miss.length) return dlPaint();
-    dl = { total: st.total, done: st.done, stop: false, err: 0 };
-    await dlPaint();
-    const c = await caches.open(AUDIO_CACHE), q = st.miss.slice();
-    let painted = 0;
-    const pull = async () => {
-      while (q.length && !dl.stop) {
-        const u = q.shift();
-        try {
-          const r = await fetch(u);
-          if (!r.ok) throw new Error(r.status);
-          await c.put(u, r);
-        } catch (e) { dl.stop = true; dl.err = 1; q.unshift(u); break; } // 断网就停在这里，已下的留着
-        dl.done++;
-        if (++painted % 10 === 0) dlTick();
-      }
-    };
-    await Promise.all(Array.from({ length: 6 }, pull)); // 6 个一起下，再多浏览器也只会排队
-    dl = dl.err ? { total: st.total, done: dl.done, stop: true, err: 1 } : null;
-    dlPaint();
+    if (dlBusy) return; // 连点两下只下一份：第一个 await 之前就占住
+    dlBusy = true;
+    try {
+      // 打开页面时没拿到专项清单：再取一次。取不到就停，不下一套缺了专项录音的
+      let listed = Object.keys(zxClips).length > 0;
+      if (!listed) try { const r = await fetch('audio/zx/clips.json'); if (r.ok) { zxClips = await r.json(); listed = true; } } catch (e) { /* 断网 */ }
+      const st = await audioState();
+      if (!st) return dlPaint();
+      if (!listed) { dl = { total: st.total, done: st.done, stop: true, err: 'net' }; return dlPaint(); }
+      if (!st.miss.length) return dlPaint();
+      const job = dl = { total: st.total, done: st.done, stop: false, err: 0 }; // 本次下载自己的进度，后来的调用改不到它
+      await dlPaint();
+      const c = await caches.open(AUDIO_CACHE), q = st.miss.slice();
+      let painted = 0;
+      const pull = async () => {
+        while (q.length && !job.stop) {
+          const u = q.shift();
+          try {
+            const r = await fetch(u);
+            if (!r.ok) throw new Error(r.status);
+            await c.put(u, r);
+          } catch (e) { job.stop = true; job.err = e && e.name === 'QuotaExceededError' ? 'full' : 'net'; q.unshift(u); break; } // 断网或存满就停在这里，已下的留着
+          job.done++;
+          if (++painted % 10 === 0 && dl === job) dlTick();
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, pull)); // 6 个一起下，再多浏览器也只会排队
+      if (dl === job) dl = job.err ? { total: st.total, done: job.done, stop: true, err: job.err } : null;
+      dlPaint();
+    } finally { dlBusy = false; }
   }
 
   // ---------- 设置 ----------
@@ -10087,7 +10120,7 @@ const Art = (() => {
         (noJaVoice() ? '<div class="hint">提示：' + esc(it.romaji) + '</div>' : '') +
         '<div class="opts">' + opts + '</div>' +
         (p == null ? kbd('<kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>R</kbd> 再听')
-          : '<div class="res ' + (c.opts[p] === it ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + ja(it.kana) + (showRomaji() ? ' ' + esc(it.romaji) : '') + '</div>' +
+          : '<div role="status" class="res ' + (c.opts[p] === it ? 'y">' + okMark + '正确' : 'n">✗ 不对') + '：' + ja(it.kana) + (showRomaji() ? ' ' + esc(it.romaji) : '') + '</div>' +
             '<div class="btns"><button class="pri go" data-act="knext">下一题</button></div>' + kbd('<kbd>回车</kbd> 下一题'));
     }
     show('<div class="session"><div class="card">' + meta + body + '</div></div>');
@@ -10525,7 +10558,9 @@ const Art = (() => {
           ? '<div class="btns two"><button class="ng" data-act="grade" data-ok="0">✗ 答错</button><button class="ok" data-act="grade" data-ok="1">✓ 答对</button></div>' + kbd('<kbd>←</kbd> 答错 · <kbd>→</kbd> 答对 · <kbd>R</kbd> 朗读')
           : '<div class="btns"><button class="pri go" data-act="reveal">显示读音</button></div>' + kbd('<kbd>空格</kbd> 显示读音' + (q.art.t === 'word' ? ' · <kbd>F</kbd> 读音' : '')));
     } else if (kind === 'pick') {
-      if (!c.opts) c.opts = ZxCore.options(it, S.scope.group ? zPool(S.scope) : zxItems, Math.random);
+      // 不到 4 张的小组（主食、饮料）凑不齐选项：从全部卡里取同类（ごはん パン 牛乳 同属主食类）
+      const gp = S.scope.group && zPool(S.scope);
+      if (!c.opts) c.opts = ZxCore.options(it, gp && gp.length >= 4 ? gp : zxItems, Math.random);
       const p = S.picked;
       const opts = c.opts.map((o, k) => '<button class="opt' + (p == null ? '' : o === it ? ' right' : k === p ? ' wrongpick' : '') + '" data-act="zpick" data-k="' + k + '"' + (p == null ? '' : ' disabled') + '>' + wordHTML(o.word) + '</button>').join('');
       body = '<div class="stage">' + pickArtHTML(q.pickArt) + '<p class="ask">选出对应的词</p><div class="opts zopts">' + opts + '</div>' +

@@ -108,6 +108,11 @@ t('normKana: spaces, full/half width, 〜, punctuation', () => {
   assert.ok(Core.checkSpelling('〜さん', find(1, '〜さん：〜先生/女士')));
   assert.ok(Core.checkSpelling('あれ?', find(14, 'あれ？：咦？')));
   assert.equal(Core.normKana('ＡＢｃ　１２'), 'ABc12');
+  // 读音平片混写，用户打另一种也算对（normKana 把片假名折成平假名）；id 不变
+  const station = words.find(x => x.raw === '宇宙ステーション（うちゅうすてーしょん）：空间站'), eraser = find(7, '消しゴム（けしゴム）：橡皮');
+  for (const v of ['うちゅうステーション', 'うちゅうすてーしょん']) assert.ok(Core.checkSpelling(v, station), v);
+  for (const v of ['けしごむ', 'けしゴム', 'ケシゴム']) assert.ok(Core.checkSpelling(v, eraser), v);
+  assert.equal(eraser.id, '7|消しゴム|けしゴム');
 });
 
 // ---- Leitner ----
@@ -200,10 +205,12 @@ t('taskDone: due reviewed + new quota used', () => {
   assert.ok(!Core.taskDone(words, st, 601), 'zhja due next day');
   assert.deepEqual([...new Set(Core.dueCards(words, st.cards, 601).map(d => d.dir))].sort(), ['hear', 'zhja'], 'listening is in the daily queue');
 });
-t('dueCards: old records without hear get listening opened; todayQueue counts answered + due + new', () => {
+t('dueCards: old records with zhja but no hear get listening opened (jazh alone does not); todayQueue counts answered + due + new', () => {
   const l1 = words.filter(w => w.lesson === 1), st = Core.blankState(), day = 700, now = Date.UTC(2026, 0, 1, 4);
   const d0 = Core.dayNum(new Date(now));
-  st.cards[l1[0].id] = { jazh: { box: 2, due: d0 + 5, t: 1 } };
+  st.cards[l1[0].id] = { jazh: { box: 1, due: d0 + 5, t: 1 } };
+  assert.deepEqual(Core.dueCards(words, st.cards, d0), [], 'never answered 认读 right: no 说写, so no 听音 either (check c.zhja, not c.jazh)');
+  st.cards[l1[0].id] = { jazh: { box: 2, due: d0 + 5, t: 1 }, zhja: { box: 1, due: d0 + 5, t: 0 } };
   assert.deepEqual(Core.dueCards(words, st.cards, d0).map(d => d.dir), ['hear']);
   let q = Core.todayQueue(words, st, d0, [1]);
   assert.deepEqual([q.done, q.due, q.fresh, q.total, q.pct], [0, 1, 20, 21, 0]);
@@ -642,7 +649,7 @@ t('today queue: listening before learning stays out of reviews; extra study coun
   const q = () => Core.todayQueue(pool, st, day, [1]);
   Core.applyAnswer(st, pool[0], 'hear', true, day, +now, true);
   assert.equal(Core.dueCards(pool, st.cards, day + 1).length, 0, 'heard but not learned: no review');
-  assert.deepEqual([q().done, q().due, q().fresh], [1, 0, 20]);
+  assert.deepEqual([q().done, q().due, q().fresh], [0, 0, 20], '按课听力 on an unstudied word does not fill the today ring (answeredToday counts only cards with jazh)');
   pool.slice(0, 30).forEach(w => Core.applyAnswer(st, w, 'jazh', true, day, +now));
   assert.deepEqual([q().done, q().used, q().fresh, q().pct], [31, 30, 0, 100]);
   assert.equal(Core.lessonStats(pool, st.cards, 1).started, 30);
@@ -672,13 +679,21 @@ t('correct answers chime once, including listening and retries; wrong answers st
   assert.deepEqual([sounds, saves, s.ng, s.missed.length], [0, 1, 1, 1]);
   s.queue = s.missed;
   record(true);
-  assert.deepEqual([sounds, saves, s.ok, st.cards[w.id].hear.lastOk], [1, 2, 1, true]);
+  assert.deepEqual([sounds, saves, s.ok, st.cards[w.id].hear.lastOk], [1, 1, 1, false], '复听 (retry) chimes but writes no progress: apply only when !c.retry');
+  s.queue = [q];
+  const box = st.cards[w.id].hear.box;
+  record(true); record(true);
+  assert.deepEqual([saves, st.cards[w.id].hear.box], [1, box], '按课听力 again the same day does not raise the 听音 box: apply only when !Core.heardToday');
+  const w2 = words[1];
+  s.queue = [{ w: w2, opts: words.slice(0, 4) }];
+  record(true);
+  assert.deepEqual([saves, st.cards[w2.id].hear.lastOk], [2, true], 'first listen of the day still counts');
   for (const mode of ['flash', 'spell', 'kana', 'zx']) {
     Object.assign(s, { mode, practice: true, phase: 'main', wrong: [] });
     record(true);
     record(false);
   }
-  assert.deepEqual([sounds, saves], [5, 2]);
+  assert.deepEqual([sounds, saves], [8, 2]);
   assert.ok(ui.includes('data-act="answerSound"') && ui.includes('minna-answer-sound'));
 });
 t('mascot: five moods plus the 必勝 hachimaki, decorative SVG and accessible greeting even before kana completion', () => {
@@ -812,7 +827,7 @@ await ta('sw.js: parses; precaches files that exist; never touches api.github.co
   const sb = { self: { addEventListener: (t, f) => { ls[t] = f; }, location: new URL('https://x.io/minna-app/sw.js'), registration: { scope: 'https://x.io/minna-app/' }, skipWaiting: () => {}, clients: { claim: () => {} } },
     caches: { open: async () => cache, keys: async () => [], delete: async () => true, match: (r) => cache.match(r.url || r) },
     fetch: async (u) => { const url = String(u.url || u); fetched.push(url); if (!online) throw new TypeError('offline'); return new Response(url.endsWith('.mp3') ? new Uint8Array(100) : 'net:' + url, { status: 200, headers: { 'Content-Type': url.endsWith('.mp3') ? 'audio/mpeg' : 'text/html' } }); },
-    Response, Request, Headers, URL };
+    Response, Request, Headers, URL, AbortController, setTimeout, clearTimeout };
   vm.runInNewContext(src, sb);
   const PRE = vm.runInNewContext(src + ';PRECACHE', Object.assign({}, sb, { self: Object.assign({}, sb.self, { addEventListener() {} }) }));
   for (const f of PRE) if (f !== './') assert.ok(fs.existsSync(path.join(dir, f)), 'precache file exists: ' + f);
@@ -843,7 +858,7 @@ t('every new colour token has light, dark, increased-contrast light and increase
   for (const [mode, b] of Object.entries(blocks)) for (const k of NEW) assert.match(b, new RegExp(k + ':(#[0-9a-f]{6}|rgba\\([^)]*\\))(?:[;}\\s]|$)', 'i'), mode + ' ' + k);
   assert.ok(css.includes('body.tab-kana{--bar:var(--pink-fill);--tint:var(--pink)') && css.includes('body.tab-kana{--bar:var(--pink)}'), 'kana tab tint and today ring = pink');
   for (const m of ['.chip', '.oni.hop', 'svg.ck polyline', '.kc .sakura']) assert.ok(css.includes(m), m);
-  assert.ok(/@media \(prefers-reduced-motion:reduce\)\{\.prev-ok,\.kc \.sakura\{display:none\}\}/.test(css), 'decorative motion hidden under reduced motion');
+  assert.ok(/@media \(prefers-reduced-motion:reduce\)\{\.prev-ok,\.kc \.sakura,\.petals\{display:none\}\}/.test(css), 'decorative motion hidden under reduced motion; .petals too, or five petals hang still above the ring');
 });
 
 t('sync token check: gist id / url rejected with a clear hint; real token shapes accepted', () => {
@@ -871,15 +886,18 @@ const { NumCore: N, ZxCore: Z } = new Function('Core', numSrc + '\nreturn { NumC
 const zItems = Z.build(words);
 const zTopic = k => zItems.filter(it => it.topic === k);
 
+// 被固定表整副盖住、退出目录的老卡：用户学过的才以 legacy 卡回来
+const LEGACY = ['n:gatsux', 'n:hix', 'n:nichi', 'n:jikanx', 'n:shux', 'n:kagetsux', 'n:kaiFx', 'n:kaix', 'n:x-ko', 'n:x-do'];
 t('专项分组表: fixed table is canonical, old generic cards only fill gaps, no duplicate questions', () => {
   const { groups, items } = Z.reference(zItems), all = Object.values(groups).flat(), rows = all.flatMap(g => g.rows);
   assert.deepEqual(Object.keys(groups), Z.TOPICS.map(t => t.key));
   assert.deepEqual(Object.values(groups).map(gs => gs.map(g => g.name).join(' ')), [
     '0–10 十位 百位 千位 万与亿 中间有零 电话', '几百日元 几千日元 几万日元 末位是4',
     '整点 分钟 半点 时段 完整时刻', '几号 星期 月份 年份', '分钟 小时 天 周 月 年',
-    '天 周 月 年 早晚 每天', '人数 年龄 个数 物品 动物 楼层 次数', '水果 蔬菜 肉 主食'
+    '天 周 月 年 早晚 每天', '人数 年龄 个数 物品 动物 楼层 次数', '水果 蔬菜 肉鱼蛋 主食 饮料'
   ]);
-  assert.equal(all.length, 43);
+  assert.deepEqual(groups.food.map(g => g.rows.length), [11, 14, 10, 2, 1], '牛乳 moved out of 主食 into 饮料');
+  assert.equal(all.length, 44);
   assert.equal(rows.length, 507);
   // 分钟 19 张、2–10 日 9 张分别在两个专题里共用同一个 id
   assert.equal(new Set(rows.map(it => it.id)).size, rows.length - groups.clock[1].rows.length - 9);
@@ -887,7 +905,8 @@ t('专项分组表: fixed table is canonical, old generic cards only fill gaps, 
   assert.deepEqual(groups.dur[2].rows.slice(1, 10).map(it => it.id), groups.date[0].rows.slice(1, 10).map(it => it.id));
   assert.ok(groups.dur[2].rows.slice(1, 10).every((it, i) => it.wordId === groups.date[0].rows[i + 1].wordId), '2–10 号和 2–10 天共用单词进度');
   assert.equal(new Set(items.map(it => it.id)).size, items.length);
-  for (const id of ['n:gatsux', 'n:hix', 'n:nichi', 'n:jikanx', 'n:shux', 'n:kagetsux', 'n:kaiFx', 'n:kaix', 'n:x-ko', 'n:x-do'])
+  assert.equal(items.length, 510, 'reference(base) without saved progress is the canonical catalogue');
+  for (const id of LEGACY)
     assert.ok(!items.some(it => it.id === id), id + ' is fully covered by the fixed table');
   // 30 天题池里，同一个题面（读音 + 听写答案）只属于一个 id
   const seenQ = new Map();
@@ -916,7 +935,7 @@ t('专项分组表: fixed table is canonical, old generic cards only fill gaps, 
         assert.deepEqual(Z.gen(it, 20501, 'practice'), q, 'group drill keeps its displayed example');
         if (it.hear === 'pick') {
           assert.equal(q.pickArt.text, it.meaning);
-          for (const pool of [g.rows, items]) {
+          for (const pool of [g.rows.length >= 4 ? g.rows : items, items]) { // 同 UI：不到 4 张的小组从全部卡里取同类选项
             const opts = Z.options(it, pool, Math.random);
             assert.ok(opts.includes(it) && opts.length >= 2 && opts.length <= 4);
             assert.equal(new Set(opts.map(o => o.id)).size, opts.length);
@@ -1014,6 +1033,33 @@ t('专项分组表: continue in group, shared word progress, backup, and no doub
   assert.equal(due.filter(c => c.w.id === min.id).length, 1);
   assert.ok(due.some(c => c.w.id === extra.id));
   assert.deepEqual(st.newLog, Core.blankState().newLog);
+});
+t('专项 legacy cards: a card the fixed table covers comes back (once, legacy) when the user has a saved record, with valid dates', () => {
+  const plain = Z.reference(zItems);
+  const zx = Core.blankZx();
+  zx.cards['n:hix'] = { read: { box: 3, due: 20510, ok: 2, ng: 0, lastOk: true, t: 1 } };
+  zx.cards['n:x-do'] = { read: { box: 1, due: 20501, ok: 0, ng: 1, lastOk: false, t: 1 } };
+  const { items, byTopic } = Z.reference(zItems, Core.sanitizeZx(JSON.parse(JSON.stringify(zx))));
+  assert.equal(items.length, plain.items.length + 2, 'only the two saved legacy cards are added');
+  assert.equal(new Set(items.map(it => it.id)).size, items.length, 'no duplicate id');
+  for (const id of ['n:hix', 'n:x-do']) {
+    const it = items.find(c => c.id === id);
+    assert.ok(it && it.legacy, id + ' is back as legacy: pass the saved zx to ZxCore.reference(base, saved)');
+    assert.equal(byTopic[it.topic].filter(c => c.id === id).length, 1, id + ' listed once in its topic');
+    assert.ok(Z.stats([it], Core.blankState(), zx).started === 1, id + ' keeps its progress');
+  }
+  assert.ok(LEGACY.filter(id => !['n:hix', 'n:x-do'].includes(id)).every(id => !items.some(c => c.id === id)), 'unsaved legacy cards stay out');
+  assert.ok(Z.reference(zItems, Core.blankZx()).items.length === plain.items.length && Z.reference(zItems, null).items.length === plain.items.length);
+  // n:hix 以前会出 4月31日、6月31日
+  const hix = zItems.find(it => it.id === 'n:hix');
+  for (let d = 0; d < 400; d++) {
+    const q = Z.gen(hix, 20000 + d, d % 2 ? 'p3' : ''), [mo, day] = q.label.match(/\d+/g).map(Number);
+    assert.ok(day <= new Date(2001, mo, 0).getDate(), 'n:hix asks for ' + q.label + ', a day that month does not have');
+    if (hix.hear === 'type') assert.ok(q.ans, 'n:hix 听写 needs an answer');
+  }
+  for (const it of items) if (it.hear === 'type') for (let v = 0; v < Z.POOL; v++) assert.ok(Z.gen(it, 20500, v).ans, it.id + ' is a 听写 card but has no answer');
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes('ZxCore.reference(ZxCore.build(vocabWords), zx)'), 'the app passes saved 专项 progress to reference()');
 });
 console.log('\n专项: ' + Z.reference(zItems).items.length + ' canonical cards (' + zItems.length + ' in the lesson catalogue), ' + zItems.filter(i => i.wordId).length + ' shared with the word list');
 
@@ -1212,8 +1258,10 @@ t('专项 recordings: each card draws from POOL fixed numbers, tools/zx-voice li
   }
   const file = path.join(dir, 'audio/zx/clips.json');
   if (!fs.existsSync(file)) return;
+  // 题面改了、录音还没重做的旧句子：tools/zx-voice/run.sh 重跑后从 clips.json 消失，再从这里删掉
+  const stale = new Set(['しがつさんじゅういちにち', 'ろくがつさんじゅういちにち', 'そのことはよく存じます。']);
   for (const [speech, stem] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
-    assert.ok(listed.has(speech), speech);
+    assert.ok(listed.has(speech) || stale.has(speech), speech + ' has a clip but nothing plays it: rerun tools/zx-voice/run.sh');
     assert.equal(stem, createHash('sha1').update(speech).digest('hex').slice(0, 10));
     for (const g of ['m', 'w']) assert(fs.statSync(path.join(dir, 'audio/zx', stem + '-' + g + '.mp3')).size > 500, speech);
   }
@@ -1233,7 +1281,7 @@ t('docs name only files that exist (a stale pointer sends the next agent the wro
 
 t('saved card ids never disappear (tests/shipped-ids.txt); run node selfcheck.mjs --write-ids to record new ones', () => {
   const file = path.join(dir, 'tests/shipped-ids.txt');
-  const now = [...words.map(w => 'w ' + w.id), ...K.ITEMS.map(it => 'k ' + it.id), ...zItems.filter(it => !it.wordId).map(it => 'z ' + it.id)];
+  const now = [...words.map(w => 'w ' + w.id), ...K.ITEMS.map(it => 'k ' + it.id), ...Z.reference(Z.build(words)).items.filter(it => !it.wordId).map(it => 'z ' + it.id)]; // 目录里真正出现的卡：从目录掉出去的卡也会被抓到
   const shipped = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
   if (process.argv.includes('--write-ids')) fs.writeFileSync(file, [...new Set([...shipped, ...now])].join('\n') + '\n');
   const have = new Set(now), saved = new Set(fs.readFileSync(file, 'utf8').split('\n').filter(Boolean));
@@ -1258,9 +1306,11 @@ t('examples: every word with an example has it in ownExamples, containing the wo
   for (const [id, e] of Core.ownExamples) {
     const w = ids.get(id);
     assert.ok(w, 'ownExamples key ' + id + ' is not a word id');
-    assert.ok(e.jp.includes(w.base) || e.jp.includes(w.reading.split('／')[0]), id + ': the sentence must contain the word');
+    const stem = /ます$/.test(w.base) && w.base.slice(0, -2) + 'て'; // 存じます → 存じております
+    assert.ok(e.jp.includes(w.base) || e.jp.includes(w.reading.split('／')[0]) || (stem && e.jp.includes(stem)), id + ': the sentence must contain the word');
     assert.ok(e.zh && e.jp.length <= 32, id);
   }
+  assert.equal(Core.ownExamples.get('50|存じます|ぞんじます').jp, 'そのことはよく存じております。', '「よく存じます」 sounds unnatural; the humble form is 存じております');
 });
 t('word list rows open the word card (chevron shown, 朗读 still plays), card has tools and example, one back only', () => {
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
@@ -1268,6 +1318,13 @@ t('word list rows open the word card (chevron shown, 朗读 still plays), card h
   assert.ok(ui.includes('class="i chev"'), 'rows show the chevron');
   const fn = ui.slice(ui.indexOf('function wordCard'), ui.indexOf('function wordCard') + 900);
   assert.ok(fn.includes('sampleHTML(w)') && fn.includes("back: 'wlist'") && !fn.includes('>返回</button>'), 'word card: tools + example, back via toolbar only');
+  assert.ok(fn.includes('sampleHTML(w) + copyHTML(w)'), 'word card has the 抄写 box after the example, or its 抄写 button opens nothing');
+  // 行内的写法和意思是一个按钮，键盘能 Tab 到；朗读按钮是兄弟元素，不嵌套
+  const row = ui.match(/^  const listRow = [^\n]*\n[^\n]*/m)[0];
+  assert.ok(row.includes('<button class="w" data-act="wcard" data-id="') && /<\/span><\/button>' \+\s*\(tail \|\| ''\) \+ sayIcon/.test(row), 'listRow: .w is a button (keyboard reachable), 朗读 stays a sibling');
+  assert.ok(/\.list button\.w\{[^}]*background:none[^}]*\}/.test(html), 'the row button looks like plain text');
+  assert.ok(/wcard: d => \{[^\n]*sheet\.close\(\); tab = 'vocab'; wordCard\(w\)/.test(ui), 'opening a word from 假名/专项 closes the sheet and switches to the 单词 tab first');
+  assert.ok(html.includes('body.sub .stats:not(:has(.ztools)){display:none}'), '专项 detail keeps its 连播/显示 toolbar (#top is .stats)');
   assert.ok(ui.includes('点一行看词卡（例句、发音，不计进度）。'), 'list hint says what a row does');
 });
 t('offline audio: the download fills the same cache the Service Worker plays from, the size shown matches audio/, and deleting it leaves progress alone', () => {
@@ -1292,7 +1349,22 @@ t('offline audio: the download fills the same cache the Service Worker plays fro
   assert.ok(del.includes('caches.delete(AUDIO_CACHE)') && !/localStorage|removeItem|state\.|kana\./.test(del), 'deleting the audio never touches saved progress');
   assert.ok(ui.includes('await zxClipsReady'), 'the count waits for the 专项 clip list, or it undercounts by thousands');
   // 下载中只改数字，不重建整行：重建会让「停止」丢焦点，读屏也会重念
+  // 连点两下只下一份；清单没拿到先重取；存满不说成断网
+  const start = ui.match(/^  async function dlStart\(\) \{[\s\S]*?^  \}/m)[0];
+  assert.ok(/^\s*if \(dlBusy\) return;[^\n]*\n\s*dlBusy = true;\n\s*try \{/m.test(start) && start.indexOf('dlBusy = true') < start.search(/\bawait [a-z(]/) && /finally \{ dlBusy = false; \}/.test(start), 'dlStart takes the busy flag before its first await and frees it in finally');
+  assert.ok(/const job = dl = /.test(start) && /while \(q\.length && !job\.stop\)/.test(start) && !/\bdl\.(stop|err|done)\b/.test(start), 'pull works on its own job object, not the shared dl');
+  assert.ok(start.indexOf("fetch('audio/zx/clips.json')") < start.indexOf('audioState()') && /if \(!listed\) \{ dl = \{[^}]*err: 'net'/.test(start), 'an empty 专项 clip list is fetched again, and a failed fetch stops instead of downloading without 专项');
+  assert.ok(start.includes("'QuotaExceededError' ? 'full'") && ui.includes("dl.err === 'full' ? '手机存储空间不够了"), 'a full disk says so, not 网络断了');
   assert.ok(ui.includes('dlTick()') && /function dlTick[\s\S]*?bar\.style\.width/.test(ui) && !/painted % 10 === 0.*outerHTML/.test(ui), 'progress updates in place while downloading');
+});
+t('session guards: 升到5级 celebration ignores keys and moves on once; focus comes back after a redraw; results are announced', () => {
+  const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
+  assert.ok(ui.includes('if (!S || S.party ||'), 'keys during the celebration neither grade again nor skip a card');
+  const grade = ui.slice(ui.indexOf('    grade: d => {'), ui.indexOf('    giveUp:'));
+  assert.ok(grade.includes('S.party = true;') && /const skip = \(\) => \{ if \(fired\) return; fired = true;/.test(grade) && grade.includes('S.party = false; go();'), 'timer and click call go() once');
+  const show = ui.match(/^  function show\(html, bar\) \{[\s\S]*?^  \}/m)[0];
+  assert.ok(/const f = S && \(app\.querySelector\('\.res'\) \|\| app\.querySelector\('button\.pri'\)\)/.test(show) && show.includes('f.focus({ preventScroll: true })'), 'show() puts focus back on the result or primary button during a session');
+  for (const m of ui.matchAll(/'<div (role="status" )?class="res '/g)) assert.ok(m[1] || ui.slice(m.index, m.index + 120).includes('role="status"'), 'every answer result .res has role="status": ' + ui.slice(m.index, m.index + 60));
 });
 t('settings 关于: every number is counted from the data, so adding lessons / topics / examples never leaves it stale', () => {
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
