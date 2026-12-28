@@ -871,7 +871,7 @@ const { NumCore: N, ZxCore: Z } = new Function('Core', numSrc + '\nreturn { NumC
 const zItems = Z.build(words);
 const zTopic = k => zItems.filter(it => it.topic === k);
 
-t('专项分组表: ordered groups, complete readings, distinct cards, and the original lesson catalogue', () => {
+t('专项分组表: fixed table is canonical, old generic cards only fill gaps, no duplicate questions', () => {
   const { groups, items } = Z.reference(zItems), all = Object.values(groups).flat(), rows = all.flatMap(g => g.rows);
   assert.deepEqual(Object.keys(groups), Z.TOPICS.map(t => t.key));
   assert.deepEqual(Object.values(groups).map(gs => gs.map(g => g.name).join(' ')), [
@@ -881,10 +881,26 @@ t('专项分组表: ordered groups, complete readings, distinct cards, and the o
   ]);
   assert.equal(all.length, 43);
   assert.equal(rows.length, 507);
-  assert.equal(new Set(rows.map(it => it.id)).size, rows.length - groups.clock[1].rows.length);
+  // 分钟 19 张、2–10 日 9 张分别在两个专题里共用同一个 id
+  assert.equal(new Set(rows.map(it => it.id)).size, rows.length - groups.clock[1].rows.length - 9);
   assert.deepEqual(groups.clock[1].rows.map(it => it.id), groups.dur[0].rows.map(it => it.id));
-  assert.deepEqual(items.slice(0, zItems.length), zItems);
+  assert.deepEqual(groups.dur[2].rows.slice(1, 10).map(it => it.id), groups.date[0].rows.slice(1, 10).map(it => it.id));
+  assert.ok(groups.dur[2].rows.slice(1, 10).every((it, i) => it.wordId === groups.date[0].rows[i + 1].wordId), '2–10 号和 2–10 天共用单词进度');
   assert.equal(new Set(items.map(it => it.id)).size, items.length);
+  for (const id of ['n:gatsux', 'n:hix', 'n:nichi', 'n:jikanx', 'n:shux', 'n:kagetsux', 'n:kaiFx', 'n:kaix', 'n:x-ko', 'n:x-do'])
+    assert.ok(!items.some(it => it.id === id), id + ' is fully covered by the fixed table');
+  // 30 天题池里，同一个题面（读音 + 听写答案）只属于一个 id
+  const seenQ = new Map();
+  for (const it of items) for (let d = 0; d < Z.POOL; d++) {
+    const q = Z.gen(it, 20500, d);
+    assert.ok(it.hear !== 'type' || q.ans, it.id + ' is a 听写 card but has no answer');
+    const a = q.ans, ansKey = !a ? '' : a.type === 'num' ? ['num', a.v, a.suf || '', a.pre || ''].join('|')
+      : a.type === 'time' ? ['time', a.h, a.m, a.ap || ''].join('|')
+      : a.type === 'digits' ? ['digits', a.v].join('|') : JSON.stringify(a);
+    const sig = JSON.stringify([q.hearSpeech || q.speech || '', ansKey]);
+    assert.ok(!seenQ.has(sig) || seenQ.get(sig) === it.id, seenQ.get(sig) + ' and ' + it.id + ' both ask ' + q.label);
+    seenQ.set(sig, it.id);
+  }
   for (const [key, gs] of Object.entries(groups)) {
     assert.equal(new Set(gs.map(g => g.key)).size, gs.length);
     for (const g of gs) {
@@ -982,22 +998,24 @@ t('专项分组表: continue in group, shared word progress, backup, and no doub
   assert.deepEqual(seen, dates.map(it => it.id));
   assert.equal(Z.queue(dates, st, zx, day).list.length, 0);
   assert.ok(st.cards[dates[0].wordId].jazh);
-  assert.equal(Z.stats(groups.dur[2].rows, st, zx).started, 0, '1号 and 1天 have separate progress');
+  assert.equal(Z.stats(groups.dur[2].rows.slice(0, 1), st, zx).started, 0, '1号 and 1天 have separate progress');
+  assert.equal(Z.stats(groups.dur[2].rows.slice(1, 2), st, zx).started, 1, '2号 and 2天 share one progress');
   const min = groups.dur[0].rows.at(-1), extra = groups.rel[0].rows[0];
   for (const it of [min, extra]) assert.equal(Z.apply(it, 'read', true, st, zx, day, 3000), 'zx');
   const saved = Core.sanitizeZx(JSON.parse(JSON.stringify(zx)));
   assert.equal(Z.stats(groups.clock[1].rows, st, saved).started, 1);
   for (const key of ['clock', 'dur']) {
-    assert.equal(Z.stats(byTopic[key], st, saved).started, 1);
     assert.ok(byTopic[key].every(it => it.topic === key));
     assert.equal(byTopic[key].filter(it => it.id === min.id).length, 1);
   }
+  assert.equal(Z.stats(byTopic.clock, st, saved).started, 1);
+  assert.equal(Z.stats(byTopic.dur, st, saved).started, 10, '分钟 1 张 + 日期学过的 2–10 日 9 张，共用进度');
   const due = Z.due(items, st, saved, day + 1, 'hear');
   assert.equal(due.filter(c => c.w.id === min.id).length, 1);
   assert.ok(due.some(c => c.w.id === extra.id));
   assert.deepEqual(st.newLog, Core.blankState().newLog);
 });
-console.log('\n专项: ' + zItems.length + ' cards, ' + zItems.filter(i => i.wordId).length + ' shared with the word list');
+console.log('\n专项: ' + Z.reference(zItems).items.length + ' canonical cards (' + zItems.length + ' in the lesson catalogue), ' + zItems.filter(i => i.wordId).length + ' shared with the word list');
 
 t('reading algorithm: the 104 cases of design doc §5.4 (numbers, counters, dates, times, phone, parsing, seeded rng, range)', () => {
   let cases = 0;
@@ -1279,7 +1297,7 @@ t('offline audio: the download fills the same cache the Service Worker plays fro
 t('settings 关于: every number is counted from the data, so adding lessons / topics / examples never leaves it stale', () => {
   const ui = html.match(/<script id="ui">([\s\S]*?)<\/script>/)[1];
   const about = ui.slice(ui.indexOf("'<h3 class=\"gh\">关于</h3>"), ui.indexOf("{ title: '设置'"));
-  for (const [label, expr] of [['单词', 'words.length'], ['假名', 'KanaCore.ITEMS.length'], ['专项', 'ZT.reduce('], ['例句', 'Core.ownExamples.size']])
+  for (const [label, expr] of [['单词', 'words.length'], ['假名', 'KanaCore.ITEMS.length'], ['专项', 'zxItems.length'], ['例句', 'Core.ownExamples.size']])
     assert.ok(about.includes(label) && about.includes(expr), '关于 counts ' + label + ' with ' + expr);
   assert.ok(!/>\s*\d{2,}\s*(词|个|张|句)/.test(about), 'no hard-coded totals in 关于');
   assert.ok(!/Nanami|合成人声|克隆/.test(ui), 'no stale or internal voice wording in the app');

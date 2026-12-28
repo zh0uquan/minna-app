@@ -18,7 +18,9 @@ const synthetic = new Set(JSON.parse(html.match(/const syntheticWords = new Set\
 
 export function speeches() {
   const { words } = Core.parseVocab(vocab);
-  const { items } = Z.reference(Z.build(words));
+  // 录音清单是超集：老的规则卡和固定表都列出来，删掉重复卡时不用重新生成已经有的录音。
+  const base = Z.build(words), { groups } = Z.reference(base);
+  const items = [...base, ...Object.values(groups).flat().flatMap(g => g.rows)];
   const out = new Set();
   for (const it of items) {
     if (it.speech) out.add(it.speech);

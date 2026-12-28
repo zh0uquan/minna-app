@@ -6058,7 +6058,7 @@ const ZxCore = (() => {
   for (const d of [1, 3, 4, 6, 8, 10]) rule('clock', 'fun' + d, 4, d + '分', r => timeQ(pickOf(r, H12), d === 10 ? pickOf(r, [10, 10, 20, 40, 50]) : d + 10 * R(r, 0, 5), null, 'fun', cRule(d, 'fun', '分')));
   rule('clock', 'funF', 4, '2、5、7、9 分', r => timeQ(pickOf(r, H12), pickOf(r, [2, 5, 7, 9]) + 10 * R(r, 0, 5), null, 'fun', ['2、5、7、9 分读 ', ['ふん'], '：にふん、ごふん、ななふん、きゅうふん']));
   rule('clock', 'funT', 4, '整十分', r => timeQ(pickOf(r, H12), pickOf(r, [20, 40, 50]), null, 'fun', ['整十分读 ', ['〜じゅっぷん']]));
-  word('clock', 4, '半', { gen: r => timeQ(pickOf(r, H12), 30, null, 'fun', ['30 分读 ', ['はん'], '（半）']), hear: 'type' });
+  word('clock', 4, '半', { gen: r => timeQ(pickOf(r, H12), 30, null, 'fun', ['30 分读 ', ['はん'], '（半）']), hear: 'type', ans: { type: 'num', v: 30, suf: '分' } });
   word('clock', 4, '午前', { group: 'part' }); word('clock', 4, '午後', { group: 'part' });
   rule('clock', 'ampm', 4, '午前／午後 ＋ 时刻', r => timeQ(pickOf(r, H12), 5 * R(r, 0, 11), r() < 0.5 ? 'am' : 'pm', 'ap', ['上午 ', ['ごぜん'], '、下午 ', ['ごご'], '，放在时刻前面']));
   for (const b of ['朝', '昼', '晩', '夜']) word('clock', 4, b, { group: 'part' });
@@ -6236,14 +6236,12 @@ const ZxCore = (() => {
   // 补充例子单独记进度，避免学会一个例子就点亮整组。混合复习按 id 去重。
   function reference(base) {
     const groups = Object.fromEntries(TOPICS.map(t => [t.key, []]));
-    const items = new Map(base.map(it => [it.id, it]));
     const original = new Map(base.map(it => [it.word ? it.word.base : it.key, it]));
     const seq = n => Array.from({ length: n }, (_, i) => i + 1);
     const ten = seq(10), cn = '零一二三四五六七八九十';
     const number = (v, suf = '') => ({ type: 'num', v, suf });
     function group(topic, key, name, rows, hint = '') {
       groups[topic].push({ key, name, rows, hint });
-      for (const row of rows) if (!items.has(row.id)) items.set(row.id, row);
     }
     function row(topic, L, key, label, reading, meaning, ans, special = false, sub = '') {
       const source = original.get(key);
@@ -6355,7 +6353,9 @@ const ZxCore = (() => {
     });
     group('dur', 'minutes', '分钟', minutes('dur'));
     group('dur', 'hours', '小时', counts('dur', 'jikan', '時間', '小时', H12));
-    group('dur', 'days', '天', ten.map(n => row('dur', 11, n === 1 ? 'nichi1' : 'ref-days-' + n,
+    // 2–10 日和日期的读音一样，沿用日期那张单词卡的 id（和单词进度也共用），只换题面和意思。
+    // 1 日不共用：1 号 ついたち、1 天 いちにち。
+    group('dur', 'days', '天', ten.map(n => row('dur', 11, n === 1 ? 'nichi1' : n <= 10 && original.has(n + '日') ? n + '日' : 'ref-days-' + n,
       n + '日', N.nichikan(n), n + '天', number(n, '日'), n === 1, '天数')), '这里的「日」表示天数。');
     group('dur', 'weeks', '周', counts('dur', 'shu', '週間', '周'));
     group('dur', 'months', '月', counts('dur', 'kagetsu', 'か月', '个月', H12));
@@ -6400,13 +6400,62 @@ const ZxCore = (() => {
     foods('staple', '主食', 'ごはん パン 牛乳');
 
     // 分钟可从时刻和时间长短两处进入。两处都显示进度，总数和混合复习只算一次。
+    //
+    // 固定分组表是题目的主人：同一个题面（读音 + 听写答案）只留一张卡。
+    // 老的「其余／随机」规则卡只保留固定表没有的题；整副牌都被固定表盖住就不再进目录。
+    // 这样「11時間」不会同时来自「其余〜時間」和固定表，「2日」也不会记成两套进度。
+    const ansKey = a => !a ? '' : a.type === 'num' ? ['num', a.v, a.suf || '', a.pre || ''].join('|')
+      : a.type === 'time' ? ['time', a.h, a.m, a.ap || ''].join('|')
+      : a.type === 'digits' ? ['digits', a.v].join('|') : JSON.stringify(a);
+    // 听写放的是 hearSpeech || speech；按实际播的音去重，避免「10月11日」和「11日」在听写里撞题
+    const sigOf = q => JSON.stringify([q.hearSpeech || q.speech || '', ansKey(q.ans)]);
+    const poolOf = it => {
+      const out = [], seen = new Set();
+      for (let v = 0; v < POOL; v++) {
+        const q = it.gen(N.rng(it.id + '|v' + v)), sig = sigOf(q);
+        if (!seen.has(sig)) { seen.add(sig); out.push({ q, sig }); }
+      }
+      return out;
+    };
+    // 每个 id 只留一张进混合复习；同一 id 在两个专题里出现（分钟、2–10 日）仍算一张。
+    const fixedById = new Map();
+    for (const { key } of TOPICS) for (const g of groups[key]) for (const it of g.rows) if (!fixedById.has(it.id)) fixedById.set(it.id, it);
+    const claimed = new Map(); // 题面 → id
+    for (const it of fixedById.values()) for (const { sig } of poolOf(it)) if (!claimed.has(sig)) claimed.set(sig, it.id);
+
+    const extraCards = [];
+    for (const it of base) {
+      if (fixedById.has(it.id)) continue; // 分组表里已有这张 id，用固定题，不用老的随机题
+      // 单词卡（如「半」）保留词卡本身，不拿它的随机时刻去和固定表撞题
+      if (it.wordId) {
+        const clone = { ...it };
+        clone.gen = () => wordQ(clone);
+        const sig = sigOf(clone.gen());
+        if (claimed.has(sig)) continue;
+        claimed.set(sig, clone.id);
+        extraCards.push(clone);
+        continue;
+      }
+      const allowed = [];
+      for (const { q, sig } of poolOf(it)) {
+        if (claimed.has(sig)) continue;
+        claimed.set(sig, it.id); // 同一张卡里也不重复放同一个题面
+        allowed.push(q);
+      }
+      if (!allowed.length) continue; // 整副牌都被固定表盖住：退出目录和混合复习
+      const clone = { ...it };
+      clone.gen = rnd => allowed[Math.floor(rnd() * allowed.length)];
+      extraCards.push(clone);
+    }
+
     const byTopic = {};
     for (const { key } of TOPICS) {
-      const cards = new Map(base.filter(it => it.topic === key).map(it => [it.id, it]));
+      const cards = new Map();
       for (const g of groups[key]) for (const it of g.rows) if (!cards.has(it.id)) cards.set(it.id, it);
+      for (const it of extraCards) if (it.topic === key) cards.set(it.id, it);
       byTopic[key] = [...cards.values()];
     }
-    return { groups, items: [...items.values()], byTopic };
+    return { groups, items: [...fixedById.values(), ...extraCards], byTopic };
   }
 
   return { KEY, SESSION, POOL, TOPICS, SPEC, build, reference, gen, recOf, apply, level, isMastered, stats, due, queue, options, check, fmt };
@@ -6522,8 +6571,7 @@ const Art = (() => {
   // 专项（minna-zx-v1）：只存规则卡；和单词表共用的词记在 minna-srs-v1 的那条单词记录里
   let zx = load(ZxCore.KEY, Core.sanitizeZx, Core.blankZx);
   const saveZx = () => store(ZxCore.KEY, zx);
-  const zxBase = ZxCore.build(vocabWords);
-  const { groups: zxGroups, items: zxItems, byTopic: zxTopics } = ZxCore.reference(zxBase);
+  const { groups: zxGroups, items: zxItems, byTopic: zxTopics } = ZxCore.reference(ZxCore.build(vocabWords));
   let words = [], byId = new Map();
   function rebuildWords() {
     words = Core.withCustom(vocabWords, custom);
@@ -9724,7 +9772,7 @@ const Art = (() => {
       '<h3 class="gh">关于</h3><div class="group">' +
         '<div class="cell"><span>单词</span><span class="val">第' + lessons[0] + '~' + lessons[lessons.length - 1] + '课 · ' + words.length + ' 词' + (nCustom > 0 ? '（含自加 ' + nCustom + '）' : '') + '</span></div>' +
         '<div class="cell"><span>假名</span><span class="val">五十音 ' + KanaCore.ITEMS.length + ' 个 · ' + KG.length + ' 组</span></div>' +
-        '<div class="cell"><span>专项</span><span class="val">' + ZT.length + ' 个专题 · ' + ZT.reduce((n, t) => n + zOf(t.key).length, 0) + ' 张卡</span></div>' +
+        '<div class="cell"><span>专项</span><span class="val">' + ZT.length + ' 个专题 · ' + zxItems.length + ' 张卡</span></div>' +
         '<div class="cell"><span>例句</span><span class="val">' + Core.ownExamples.size + ' 句 · 为本单词表编写</span></div></div></div>', { title: '设置', back: 'back', gear: false });
     dlPaint();
     view = 'settings';
@@ -10074,7 +10122,7 @@ const Art = (() => {
   const ZT_ICON = { num: 'hash', price: 'tag', clock: 'clockT', date: 'cal', dur: 'hourglass', rel: 'rel', cnt: 'layers', food: 'bowl' };
   ICON.tag = Art.LESSON[3][1]; ICON.clockT = Art.LESSON[4][1]; ICON.book = Art.LESSON[2][1]; ICON.cup = Art.LESSON[19][1]; ICON.pencil = ICON.pen;
   const zChip = k => '<span class="chip c-zx" aria-hidden="true">' + icon(ZT_ICON[k]) + '</span>';
-  const zOf = (k, L, lesson) => lesson ? zxBase.filter(it => it.topic === k && (!L || it.L === L)) : zxTopics[k];
+  const zOf = (k, L, lesson) => lesson ? zxTopics[k].filter(it => !L || it.L === L) : zxTopics[k];
   const zRec = it => ZxCore.recOf(it, state, zx);
   const zDue = () => ZxCore.due(zxItems, state, zx, today());
   let zScope = { topic: 'num', L: 0 }, zLast = null;
